@@ -2,13 +2,17 @@
 
 **Leaf** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
 ## 1. Goal
 
-One reader app, used by one person on two devices. Open a book on the phone and continue on the desktop at the same place. Select a sentence and see it translated. No server to run and no monthly bill.
+One reader app, used by one person on two devices. Open a book on the phone and continue on the desktop at the same place. Select a sentence and see it translated. No server to run, no monthly bill, and no payment card at any signup.
 
-**Top priority: lightweight.** Small install, fast start, low memory. When two choices conflict, the lighter one wins, even if it means using young or experimental technology.
+**Top priority: it feels fast on the phone.** The phone is a slow one (section 9). Install size and memory use do not matter. When two choices conflict, the one that feels faster to the person using it wins.
+
+**Second priority: nothing on screen that is not needed.** Leaf is designed for one person's comfort. It has no options for other people's tastes, and it decides things itself instead of asking.
+
+The owner does not read or maintain the code. Claude builds and maintains all of it, so the code is written for that: tests for everything that can be tested, and screenshot checks of every screen.
 
 ## 2. Scope
 
@@ -16,9 +20,11 @@ One reader app, used by one person on two devices. Open a book on the phone and 
 
 - Open EPUB and PDF files
 - Library screen with covers and reading progress
+- Reading by one continuous scroll, in both formats
 - Light and dark mode
-- Translate selected text (word, sentence or paragraph) with DeepL
-- Sync book files and reading position through Cloudflare R2
+- Translate selected text (word, sentence or paragraph)
+- Note links inside a book: tapping a note number shows the note
+- Sync book files and reading position through Backblaze B2
 - Linux desktop and Android
 - Interface in English only
 
@@ -26,86 +32,99 @@ One reader app, used by one person on two devices. Open a book on the phone and 
 
 - Highlights and notes
 - Whole-book translation
-- Interface languages other than English (no localization system)
+- Interface languages other than English
 - Accounts, multi-user features, a backend server
 - Windows, macOS, iOS
 - Offline translation models
+- A page-turning reading mode
+- A choice of storage or translation provider in the interface
+- A "Look up word" button and a dictionary
+- Search inside a book (revisit only if it is missed)
+- Editing a book's title, author or cover
+- Other formats (MOBI, AZW3, CBZ, TXT)
+- A sepia theme
+- Local backup and restore (the bucket already holds everything)
 
-## 3. Lightweight targets
+## 3. Responsiveness targets
 
-These are estimates, not measurements. Measure at the end of each milestone and adjust.
+These are targets, not measurements. They are measured on the phone at the end of every milestone, and a miss is treated as a bug.
 
-| Measure | Target |
+| Measure | Target on the phone |
 |---|---|
-| Install size | Under 10 MB on each platform |
-| Cold start to library | Under 0.5 seconds on the desktop, under 1 second on the phone |
-| Open a book | Under 0.5 seconds |
-| Memory while reading | Under 60 MB, aiming for 40 MB |
-| Background activity | None; sync runs only on open, close and manual request |
+| Cold start to library | About 1 second |
+| Open a book at the saved place | Under 0.5 seconds |
+| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms |
+| Response to a tap | Under 0.1 seconds |
+| Translation appears | Under 1 second on a normal connection, instant from the cache |
+| Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it |
 
-Where memory goes in a reader, and how each part is kept small:
+How Leaf stays fast:
 
-- **Page images.** One full-screen page is about 10 MB on a phone and 15 MB on a large monitor. Keep only the current page and the next one; drop the rest.
-- **Graphics driver.** A GPU context often costs tens of MB by itself. Leaf draws on the CPU, which is enough for mostly static pages.
-- **Rendering engine.** No browser engine and no large C library; small pure-Rust parts only.
-- **Book data.** Read chapters on demand from the file instead of loading the whole book.
-- **Covers.** Stored as small thumbnails and decoded only when visible.
-- **Everything else.** No database engine, no localization tables, no analytics, no auto-updater, few dependencies.
+- **Drawing.** Everything is drawn on the GPU.
+- **Opening.** A book is parsed once, when it is added. Opening it later only reads the parsed text from disk.
+- **Scrolling.** Only the text near the screen is built, with a margin above and below kept ready.
+- **Heavy work.** Unzipping, parsing, hashing, thumbnails and all network calls run off the interface thread.
+- **PDF pages.** Pages ahead of the scroll direction are drawn before they are reached.
+- **Memory.** Used freely for caches. It is not a constraint.
 
 ## 4. Technology stack
 
-Everything is written in Rust and compiled into one binary per platform.
+One codebase in Dart, built with Flutter for both platforms.
 
 | Layer | Choice | Maturity | Role |
 |---|---|---|---|
-| Language | Rust | Stable | The whole app |
-| Interface | Slint with its software renderer | Stable; Android support is newer | Native UI drawn on the CPU, no GPU needed |
-| PDF | hayro | Experimental | Pure-Rust PDF renderer, CPU only |
-| EPUB | Own small layout engine on Parley | To be built | Lays out chapter text; handles novels, not complex layouts |
+| Framework | Flutter 3.50 (Dart 3.14) | Stable, with two open concerns (section 11) | Interface and app logic on Linux and Android |
+| EPUB | Own small parser feeding Flutter's text layout | To be built | Turns each chapter into paragraphs, headings, images and so on |
+| PDF | pdfrx 3.2, built on PDFium | Stable | Scrolling viewer with zoom and text selection |
 | Local data | Plain JSON files | Simple | Same layout as the cloud bucket, no database |
-| Sync and storage | Cloudflare R2 (S3 API) | Stable | Book files and small JSON state files |
-| Translation | DeepL API Free | Stable | Selected text only |
-| Credentials | System keychain | Stable | Secret Service on Linux, Keystore on Android |
-| Packaging | APK, AppImage or Flatpak | Stable | Installed directly, no app stores |
+| Sync and storage | Backblaze B2, through its S3-compatible API | Stable | Book files and small JSON state files |
+| Translation | Google Translate's keyless web endpoint | Unofficial | Selected text only |
+| Credentials | System keychain (flutter_secure_storage) | Stable | Secret Service on Linux, Keystore on Android |
+| Fonts | Literata for reading, Inter for the interface, both bundled | Stable | Same look on both devices |
+| Packaging | APK (64-bit ARM) and a Linux bundle with a desktop entry | Stable | Installed directly, no app stores |
+| Licence | MIT | | Only matters if the repository is published |
 
-Free allowances at the time of planning: R2 gives 10 GB of storage, DeepL gives 500,000 characters a month.
+Free allowances at the time of planning: B2 gives 10 GB of storage with free transactions. Its signup page says no credit card is required. Its help pages say a phone number must be verified by SMS.
 
 ### Why these choices
 
-- **Slint software renderer** instead of a GPU renderer: avoids graphics driver memory, and a reader repaints rarely. Slint can also repaint only the part of the screen that changed.
-- **hayro** instead of MuPDF for PDF: no C library to cross-compile for Android, a smaller binary, and a permissive licence. It is young, so some PDFs may render incorrectly.
-- **Own EPUB layout** instead of MuPDF or a browser engine: an EPUB novel is mostly paragraphs, headings, emphasis and a few images. Laying that out directly is far lighter than a full HTML engine, and because Leaf places every word itself, it knows where each word is, which makes text selection for translation simple.
-- **JSON files** instead of SQLite: the library is dozens of books, not thousands. The local folder mirrors the bucket, so sync is a file comparison.
+- **Flutter** instead of Rust and Slint: the earlier stack was chosen to be small, and three of its parts were experimental or still to be written (the Slint Android backend, the hayro PDF renderer, an own text layout engine). Size no longer matters, so those parts only added risk. Flutter brings scrolling, text selection with handles, file pickers and keychain access ready-made.
+- **PDFium** instead of hayro: PDFium is the PDF engine in Chrome. It is fast and handles scanned books, which are half of the test PDFs.
+- **Flutter's text layout** instead of an own layout engine: Leaf only decides what the paragraphs are. Line breaking, shaping and selection come from the framework.
+- **JSON files** instead of a database: the library is dozens of books. The local folder mirrors the bucket, so sync is a file comparison.
+- **Google's keyless endpoint** instead of DeepL: DeepL closed its free plan to new accounts, and the replacement is capped at 1,000,000 characters in total. Google's endpoint needs no account and answered in about 0.2 seconds in a test from the desktop. It is the same endpoint Readest's Google translator uses.
+- **Backblaze B2** instead of Cloudflare R2: R2 has to be switched on through a checkout step, and the owner will not give a card. B2 is storage built for apps, with a documented API and a European region.
 
 ### Fallbacks
 
-Each experimental part has a proven replacement that can be swapped in without changing the rest.
-
 | If this fails | Switch to | Cost |
 |---|---|---|
-| hayro renders your PDFs badly | MuPDF | Larger binary, C build for Android, AGPL licence |
-| Own EPUB layout cannot handle your books | MuPDF, or Blitz (a young Rust HTML/CSS engine) | More memory; Blitz currently needs a GPU |
-| Slint blocks progress on Android | Flutter for the interface | About 15 to 20 MB more, second language |
-| Software rendering feels slow on the phone | Slint's FemtoVG renderer (OpenGL) | More memory |
+| Flutter's default renderer (Impeller) stutters on the phone's GPU | Flutter's older Skia renderer, switched on in the Android manifest | That switch is deprecated, so the Flutter version would be frozen |
+| Both Flutter renderers stutter on the phone | A native Android interface for the phone, Flutter kept on the desktop | Two interfaces to build |
+| Flutter 3.50 misbehaves on Plasma Wayland | Run the desktop app through XWayland, or build with Flutter 3.47 | None the owner would notice |
+| Google refuses the keyless endpoint, or the quality disappoints | Gemini API free tier, with a key from the owner's Google account | Slower replies, one key to create |
+| B2 signup does not work | Koofr free plan over WebDAV | Its free-plan WebDAV access is unconfirmed |
+| pdfrx's selection does not fit the translation panel | PDFium's text API directly, with an own selection layer | More work |
 
 ## 5. Architecture
 
 ```
-+-----------------------------+
-| Slint UI (.slint files)     |  library, reader view, settings, themes
-+-----------------------------+
-| Rust app                    |
-|  - library   (JSON files)   |
-|  - pdf       (hayro)        |
-|  - epub      (own layout)   |
-|  - sync      (S3 client)    |
-|  - translate (DeepL)        |
-+------+---------------+------+
-       |               |
-  Cloudflare R2     DeepL API
++----------------------------------+
+| Flutter interface                |  library, reader, settings, themes
++----------------------------------+
+| Dart app                         |
+|  - library   (JSON files)        |
+|  - epub      (own parser)        |
+|  - pdf       (pdfrx / PDFium)    |
+|  - sync      (S3 client)         |
+|  - translate (Google endpoint)   |
++--------+----------------+--------+
+         |                |
+   Backblaze B2    Google Translate
 ```
 
-- The app is local-first: everything works offline, sync runs on top.
+- The app is local-first: everything works offline, and sync runs on top.
+- Each outside service sits behind one small interface, so it can be replaced without touching the rest.
 
 ## 6. Data and sync design
 
@@ -118,199 +137,193 @@ Each book is identified by the SHA-256 hash of its file, so both devices agree o
 ```
 books/<hash>.epub | .pdf      the book file
 covers/<hash>.jpg             cover thumbnail
-state/<hash>.json             reading position and timestamp
-library.json                  list of books and metadata
+meta/<hash>.json              title, author, format, size, date added, removed flag
+state/<hash>.json             reading position, time, device name
 ```
 
-Local only: `settings.json` (theme, font size, target language) and `translations/<hash>.json` (translation cache per book).
+There is one small `meta` file per book instead of a shared library list, so two devices never write the same file for different books.
+
+Local only: `settings.json` (theme, text size, target language), `translations/<hash>.json` (translation cache per book) and `parsed/<hash>/` (the parsed chapters of an EPUB).
 
 ### Reading position
 
-- EPUB: chapter plus character offset, not a page number, because pages differ per screen size.
-- PDF: page number plus scroll offset.
+- EPUB: chapter, block within the chapter and character within the block. It survives a change of text size or screen.
+- PDF: page number plus how far down the page.
+- Progress is a percentage: by characters in an EPUB, by pages in a PDF.
 
 ### Sync rules
 
-- Push the position when a book is closed or the app goes to the background.
-- Pull when the app starts and when a book is opened.
-- Conflict rule: the newest timestamp wins. If the remote position is further ahead, offer "jump to where you left off on your other device".
-- Book files upload once and download on demand, with a Wi-Fi-only option on Android.
+- Sync runs when the app starts, when a book is opened or closed, when the app goes to the background, and on "Sync now" in settings. There is no background sync.
+- Conflict rule per book: the newest position wins. When the other device has a newer position, the book opens there and shows a brief "Undo".
+- Book files upload once. New books download in the background on Wi-Fi; on mobile data a book downloads when it is opened.
+- Removing a book removes it everywhere, after a confirmation. The `meta` file stays behind with a removed flag so the other device does not upload the book again.
 - Changes made offline are queued and sent when the network returns.
+
+### Backblaze B2 setup
+
+- Account in the EU Central region (Amsterdam). The region is chosen at signup and cannot be changed later.
+- One private bucket, and one application key limited to that bucket.
+- Lifecycle setting "Keep only the last version of the file". B2 buckets always keep old versions, and the position files are rewritten often.
+- The desktop is set up first. The phone receives the same settings as one setup code, so nothing long is typed on the phone.
 
 ## 7. Translation design
 
-- The interface is English only. The translation target language is a separate setting (for example English to Turkish).
-- The DeepL API key is pasted in settings and stored in the system keychain.
-- Selecting text shows a panel with the translation plus Copy and Look up word.
-- Every result is cached locally, so re-reading never spends characters twice.
-- Settings show a usage meter from DeepL's usage endpoint.
-- When the monthly cap is reached, show a clear message. Nothing is charged on the free plan.
+- Selecting text shows the translation. There is no button to press.
+- The target language is a setting, initially Turkish. The source language is detected.
+- For a single word, the panel also shows other meanings when Google returns them. This is tried in M4 and kept only if it reads well.
+- Every result is cached per book, so the same selection is instant the second time.
+- When there is no connection, or Google refuses, the panel says so in one line.
+- The Google endpoint is unofficial. Requests are sent one at a time and only for selections, never for whole pages.
 
 ## 8. Screens
 
-Concept mockups are on the design canvas (library, reader with translation, sync settings, dark mode).
+The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
-1. Library: cover grid, continue-reading card, search, add book, sync status
-2. Reader: text, table of contents, text size, theme switch, progress bar
-3. Translation panel: appears on text selection
-4. Settings: sync (R2 credentials), translation (DeepL key, target language, usage), appearance
+1. **Library.** Only the cover grid, most recently read first, with a thin progress line under each cover. A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
+2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title, contents, text size, light or dark, percentage.
+3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
+4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
 
-## 9. Milestones
+Automatic instead of optional:
 
-Each milestone ends with something usable and a measurement against section 3.
+- The theme follows the system until the reader's light or dark toggle is used.
+- In dark mode PDF pages are shown with inverted colours. How scanned pages look this way is judged by eye in M2.
 
-### M0. Setup and proof
+## 9. Devices and test library
 
-- [ ] Create Cloudflare account, R2 bucket and a token scoped to that bucket
-- [ ] Create DeepL API Free account and key
-- [ ] Install Rust and the Android toolchain
-- [ ] Empty Slint window with the software renderer on Linux and on an Android phone
-- [ ] Render ten of your own PDFs with hayro and check them by eye
-- [ ] Decide: keep each experimental part or take its fallback
+### Devices
 
-### M1. Read a book on Linux
+- **Phone:** General Mobile GM 20 (model G301). MediaTek MT6762-class chip with eight Cortex-A53 cores, PowerVR GE8320 GPU, 4 GB RAM, 720×1560 screen, 64-bit Android 11.
+- **Desktop:** Arch Linux, KDE Plasma on Wayland, AMD integrated graphics, 16 threads, 30 GB RAM.
 
-- [ ] PDF: show pages, zoom, page turning
-- [ ] EPUB: unzip, read the chapter list, parse chapter text
-- [ ] EPUB layout: paragraphs, headings, italics and bold, images, adjustable text size
-- [ ] Table of contents and progress bar
-- [ ] Text selection in EPUB
+### Test library
 
-### M2. Library
+Twenty of the owner's books in `~/Books`, surveyed on 2026-12-01. They are never copied into the repository.
 
-- [ ] Import files, compute hash, extract title, author and cover
-- [ ] `library.json` and the library grid
-- [ ] Remember and restore reading position locally
-- [ ] Light and dark themes for the app and the reading surface
+**EPUB, 10 books**
 
-### M3. Android
+- Nine are EPUB 2 and one is EPUB 3. None has copy protection. All have a table of contents.
+- Seven are in English and three in Turkish. One Turkish book is labelled English in its metadata, so the label cannot be trusted.
+- Size: 183,000 to 636,000 characters per book. The largest chapter file is 285 KB. The longest single paragraph is 11,166 characters.
+- Content found: paragraphs, headings down to five levels, italic and bold, block quotes, numbered and bulleted lists, small text, superscripts, images (up to 25 in a book, the largest 1 MB), and tables in one book.
+- Links are heavy in the non-fiction: three books have over 1,200 links each, and many of them sit next to superscript note numbers. This is why note links are in scope.
+- Two books carry their own fonts. Leaf ignores them and uses Literata.
 
-- [ ] Build the app for Android
-- [ ] File import through the Android file picker
-- [ ] Touch gestures: tap and swipe to turn pages
-- [ ] Phone layouts for library and reader
+**PDF, 10 books**
 
-### M4. Sync
+- 23 to 786 pages, 1 to 24 MB. None is protected. All have a text layer.
+- Five appear to be scans with recognised text on top, judging by the tools that made them (Acrobat Paper Capture, ABBYY, LuraDocument). Selection in those depends on the quality of that recognition.
+- Five have a table of contents.
+- Page images in the scans are up to 2,007 pixels wide.
 
-- [ ] S3 client, credentials in the keychain
-- [ ] Sync settings screen with connection test
-- [ ] Sync reading position (state files)
-- [ ] Sync book files and covers, download on demand
-- [ ] Offline queue and Wi-Fi-only option
+## 10. Milestones
 
-### M5. Translation
+Each milestone ends with something usable and a measurement on the phone against section 3.
 
-- [ ] Text selection in PDF using glyph positions from hayro
-- [ ] DeepL client, translation panel, cache
-- [ ] Usage meter and cap handling
+### M0. Tools and the go or no-go test on the phone
 
-### M6. Polish
+- [x] Web search working in the development environment
+- [x] Survey the twenty test books
+- [ ] Install Flutter into `~/development/flutter` and the Android SDK and NDK into `~/Android/Sdk` (the owner said "not now" on 2026-12-01)
+- [ ] Phone plugged in with USB debugging; confirm model, Android version and 64-bit
+- [ ] Scroll test: one real EPUB chapter as rich text in a lazy list and one real scanned PDF, driven by a scripted scroll, with frame times recorded
+- [ ] Run the scroll test with Flutter's default renderer and with the Skia renderer
+- [ ] Decide: Flutter as it is, Flutter with Skia, or a fallback from section 4
+- [ ] Desktop: a window on Plasma Wayland that survives resizing and a change of display scale; decide Wayland or XWayland
+- [ ] One translation request to Google from the phone build
 
-- [ ] Package as APK and AppImage or Flatpak
-- [ ] Measure install size, start time and memory against section 3
-- [ ] Back up and restore of the local folder
+### M1. Read an EPUB
 
-## 10. Risks
+- [ ] Parser: container, package file, reading order, table of contents, cover
+- [ ] Chapters to blocks: paragraphs, headings, emphasis, block quotes, lists, images, small text, superscripts, links; tables as plain rows
+- [ ] Reader: one scroll through the whole book, built lazily, in Literata
+- [ ] Text size and light or dark
+- [ ] Save and restore the reading position
+- [ ] Contents panel, progress line and percentage
+- [ ] Note links open in a card; other links inside the book jump, with a way back
+
+### M2. Read a PDF
+
+- [ ] Viewer: continuous scroll, fit to width, pinch zoom
+- [ ] The PDF's own table of contents in the contents panel
+- [ ] Save and restore the reading position; progress
+- [ ] Dark mode for pages
+- [ ] Measure with the largest scanned PDFs
+
+### M3. Library
+
+- [ ] Add a book: file picker, drop on the window, "Open with" on Android
+- [ ] On adding: hash, title, author, cover thumbnail, parse
+- [ ] Cover grid, most recent first, with progress
+- [ ] Remove a book
+- [ ] The reader's slim bar that hides itself
+- [ ] Settings screen
+
+### M4. Translation
+
+- [ ] Selection in EPUB and PDF opens the translation card or sheet
+- [ ] Google client, cache per book, one-line error states
+- [ ] Other meanings for single words, kept only if it reads well
+
+### M5. Sync
+
+- [ ] Owner creates the B2 account, bucket and key (section 6)
+- [ ] S3 client with request signing; credentials in the keychain
+- [ ] Sync `meta`, `state`, covers and book files, including removals
+- [ ] Open at the newest position with "Undo"
+- [ ] Offline queue; background download on Wi-Fi
+- [ ] Setup code from the desktop to the phone
+
+### M6. Finish
+
+- [ ] Signed release APK, with the signing key backed up
+- [ ] Linux bundle with a desktop entry
+- [ ] App icon
+- [ ] Measure every target in section 3 on the phone
+
+## 11. Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Building an EPUB layout engine is real work | Slower M1; books with tables or complex styling look plain | Support only what novels need; MuPDF or Blitz as fallback |
-| hayro is experimental | Some PDFs render wrong; text positions for selection are unconfirmed | Test with your own PDFs in M0; MuPDF as fallback |
-| Software rendering on a high-resolution phone | Page turns and scrolling may not feel smooth | Test in M0; switch renderer if needed |
-| Slint has a small ecosystem on Android | File picker, keychain and gestures need manual work | Prove them in M0 and M3; Flutter as fallback |
-| Free tiers change or need a card at signup | Extra setup, possible cost later | Sync uses the generic S3 API, so the provider can be swapped |
-| DeepL monthly cap | Translation pauses until next month | Cache results; selections only |
+| Flutter's Impeller renderer on the phone's GPU. One report (flutter/flutter #193009, September 2026) measured every scroll frame late on a PowerVR GE8320 phone, while Skia was smooth. It was closed without a minimal reproduction, and its screen had four see-through full-screen layers, far heavier than a page of text. | Scrolling could stutter on the one device that matters most | The M0 scroll test decides before anything else is built; fallbacks in section 4 |
+| Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663) | Desktop window glitches | Test in M0; XWayland or Flutter 3.47 as fallback |
+| The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
+| EPUB files vary more than the ten surveyed | A book shows plainly or wrongly | Parser tests run against all the owner's EPUBs; unknown content falls back to plain text |
+| Very long paragraphs (up to 11,166 characters) are laid out in one piece | A hitch when one scrolls into view | Measure in M1; lay out ahead of the scroll if needed |
+| Scanned PDFs rely on recognised text | Selection picks up wrong or broken words | Nothing to fix in Leaf; noted so it is not mistaken for a bug |
+| B2 keeps every old version of a file | Stored size grows quietly | Lifecycle setting in section 6 |
+| Free tiers change | Extra setup later | Storage uses the generic S3 API, translation sits behind one interface |
 
-## 11. Decisions already made
+## 12. Decisions made
 
 | Topic | Decision |
 |---|---|
 | Name | Leaf |
-| Users | One person, personal use |
+| Users | One person, personal use, designed for that person's comfort |
 | Platforms | Linux desktop and Android only |
 | Formats | EPUB and PDF |
-| Top priority | Lightweight: size, speed, memory |
-| Technology | No preference; newer or experimental parts are acceptable |
-| Hosting | No self-hosting; free cloud tiers with the user's own keys |
-| Sync | Cloudflare R2, book files plus reading position |
-| Translation | DeepL API Free, selected text only |
-| Interface language | English only |
-| Themes | Light and dark |
-| Removed | Highlights, notes, whole-book translation, offline translation |
+| Top priority | Feels fast on the phone; size and memory do not matter |
+| Interface | As empty as possible; no options for other tastes |
+| Reading mode | Continuous scroll only; progress as a percentage |
+| Technology | Flutter and PDFium, pending the M0 test on the phone |
+| Signups | No payment card anywhere; a phone number is acceptable |
+| Sync | Backblaze B2, book files plus reading position |
+| Translation | Google's keyless endpoint, selected text only, into Turkish by default |
+| Themes | Light and dark, following the system |
+| Code | Built and maintained by Claude; the owner does not read it |
+| Publishing | Possibly a public GitHub repository, never a paid product; local git only until the owner says otherwise |
+| Removed | Highlights, notes, whole-book translation, offline translation, page mode, provider choosers, "Look up word", in-book search, local backup |
 
-## 12. Open questions
+## 13. Still open
 
-Nothing below has been decided. Each item has a suggested default so work can continue; confirm or change them before building the part they affect.
+1. **Translation direction.** Assumed English into Turkish. The test library is half Turkish and half English, which fits, but the owner has not confirmed it.
+2. **Setup code.** A QR code shown on the desktop and scanned by the phone, or a code that is pasted. Decided in M5.
+3. **App icon.** Not designed.
+4. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
 
-### About you and your setup
+## 14. Design reference
 
-1. **Programming experience.** Do you know Rust? Never answered. Default: assume Rust is new, keep code simple and well commented.
-2. **Linux environment.** Which distribution and desktop, Wayland or X11? Default: support both through Slint's standard windowing.
-3. **Android device.** Which phone and Android version, and what minimum version to support? Default: Android 10 and newer.
-4. **Your library.** Mostly novels, or also technical books, scanned PDFs, comics? This decides how much the EPUB layout engine must handle. Default: novels and ordinary text PDFs.
-5. **Will the app ever be shared or open-sourced?** This decides how much the licences matter. Default: personal only.
-
-### Scope details never discussed
-
-6. **"Look up word" button.** It appears in the mockups but was never requested, and no dictionary source is chosen. Default: remove it.
-7. **Search.** The mockups show library search. Is search inside a book needed? Default: library search yes, in-book search later.
-8. **Table of contents and text size controls.** Shown in the mockups, never confirmed. Default: keep both.
-9. **Reading mode.** Pages or continuous scrolling for EPUB? Default: pages, tap or swipe to turn.
-10. **Theme behaviour.** Follow the system theme or a manual switch? A sepia theme? Default: follow the system with a manual override, no sepia.
-11. **Dark mode for PDFs.** Invert page colours, or leave PDFs as they are? Default: optional invert.
-12. **PDF features.** Zoom and pan are assumed. Fit-to-width? Two-page view on desktop? Default: zoom, pan and fit-to-width only.
-13. **Reading font.** Bundle a font (the mockups use Literata, which adds to install size) or use system fonts? Default: bundle one reading font, system font for the interface.
-14. **Removing books.** Does deleting a book on one device delete it everywhere? Default: yes, after a confirmation.
-15. **Editing book details.** Can title, author or cover be changed by hand? Default: no.
-16. **Other formats.** MOBI, AZW3, CBZ, TXT? Default: none.
-
-### EPUB layout engine
-
-17. **Supported content.** Default: paragraphs, headings, bold and italic, block quotes, lists, images, links between chapters. Not supported at first: tables, footnote pop-ups, embedded fonts, publisher CSS, right-to-left text, vertical text.
-18. **Typography.** Justified text and hyphenation? Default: left-aligned, no hyphenation, revisit later.
-19. **Position format.** Default: chapter index plus character offset.
-20. **Fallback trigger.** How many of your books must render acceptably before keeping the custom engine instead of MuPDF? Default: nine of the first ten tested.
-
-### Sync
-
-21. **Accounts.** Cloudflare R2 and DeepL API Free may ask for a payment card at signup. Not verified.
-22. **Entering credentials on the phone.** Typing long keys is painful. Default: paste from the clipboard; later, show a QR code on the desktop that the phone scans.
-23. **Two devices changing `library.json` at once.** Default: use conditional writes (ETags) and retry on conflict.
-24. **Encryption.** Should book files be encrypted before upload? Default: no, rely on the private bucket.
-25. **Sync timing.** Default: on app start, on opening and closing a book, and on a manual "Sync now". No background sync.
-26. **Download behaviour.** Default: books download when opened, Wi-Fi only on Android unless overridden.
-27. **Linux keychain.** Some minimal desktops have no Secret Service. Default: fall back to a config file readable only by the user, with a warning.
-
-### Translation
-
-28. **Target language.** Assumed Turkish from the mockups, never confirmed. Default: a setting, initially Turkish.
-29. **Source language.** Default: let DeepL detect it.
-30. **Selection behaviour.** Default: double-click or long-press selects a word, drag extends, the panel opens on release.
-31. **Selection in PDFs.** Depends on question 34. Default: ship EPUB translation first.
-
-### Technology, unverified
-
-32. **Versions.** Current versions and health of Slint, hayro, Parley and the S3 client have not been checked.
-33. **Slint software renderer on Android.** Not tested for availability or smoothness.
-34. **hayro text positions.** Not confirmed that it exposes glyph positions for selection.
-35. **hayro quality.** Not tested on real PDFs.
-36. **Turkish text rendering.** Not confirmed that the chosen renderer shapes and displays Turkish characters correctly.
-37. **Licences.** Slint, hayro, Parley and the bundled font need a check before any distribution.
-38. **Lightweight targets.** The numbers in section 3 are estimates.
-
-### Project setup
-
-39. **Repository.** Where is the code hosted, public or private? Default: private Git repository.
-40. **Structure.** Default: one Cargo workspace with crates for the app, EPUB engine, sync and translation.
-41. **Testing.** Default: unit tests for EPUB parsing, position handling and sync conflict rules; rendering checked by eye.
-42. **Linux packaging.** AppImage or Flatpak? Default: AppImage.
-43. **Android signing.** A signing key is needed even for a personally installed APK. Default: a local debug-style key, backed up.
-44. **App icon.** Not designed.
-45. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is ever published.
-
-## 13. Design reference
-
-The mockups live on a design canvas that Claude Code cannot open, so the values are repeated here. The mockups were not checked in a rendered preview.
+The colours, fonts and radii come from the concept screens (`E-book reader concept screens.html`). The layouts in that file are replaced by section 8.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -323,11 +336,10 @@ The mockups live on a design canvas that Claude Code cannot open, so the values 
 | Accent | `#0E6B5B` | `#5CC4AE` |
 | Selected text background | `#CFE5DF` | `#1F4A42` |
 
-- Interface font: Inter or the system sans-serif, 14 px base.
-- Reading font: Literata or another serif, 18 to 19 px, line height about 1.65.
+- Interface font: Inter, 14 px base.
+- Reading font: Literata, 18 to 19 px, line height about 1.65.
 - Corner radius: 10 px on controls, 14 px on cards.
 - Touch targets at least 44 px.
-- Desktop library: left sidebar (sections, format filter, sync status), cover grid, continue-reading card on top.
-- Phone library: three-column cover grid, bottom bar with Library and Sync.
-- Reader: slim top bar (back, title, contents, search, text size, theme), centred text column up to about 730 px wide, thin progress bar at the bottom.
-- Translation panel: a card under the selected paragraph on desktop, a bottom sheet on the phone; shows language pair, provider and the translated text.
+- Library: cover grid only, covers at a 2:3 ratio, three columns on the phone.
+- Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
+- Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone.
