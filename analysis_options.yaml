@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - linux/**
+    # The scroll probe is a separate project with its own settings.
+    - probe/**
+
+formatter:
+  page_width: 120
