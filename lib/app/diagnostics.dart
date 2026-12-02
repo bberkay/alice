@@ -52,6 +52,11 @@ class Diagnostics {
 
   static String _since(int start) => ((Timeline.now - start) / 1000).toStringAsFixed(1);
 
+  /// Switches for trying one way of doing a thing against another, without
+  /// building the app once for each. On the phone they are read from
+  /// "flags.txt" beside the inbox, on the desktop from LEAF_FLAGS.
+  Set<String> flags = {...?Platform.environment['LEAF_FLAGS']?.split(',')};
+
   /// Wrapped around the whole app, so that pictures of it can be taken.
   final boundary = GlobalKey();
 
@@ -90,6 +95,9 @@ class Diagnostics {
     if (!Platform.isAndroid) return;
     final storage = await getExternalStorageDirectory();
     if (storage == null) return;
+    final switches = File('${storage.path}/flags.txt');
+    if (switches.existsSync()) flags = switches.readAsStringSync().split(RegExp(r'[\s,]+')).toSet();
+    log('FLAGS|${flags.join(',')}');
     final inbox = Directory('${storage.path}/inbox')..createSync(recursive: true);
     final files = inbox.listSync().whereType<File>().toList()..sort((a, b) => a.path.compareTo(b.path));
     for (final file in files) {
@@ -195,6 +203,14 @@ class Diagnostics {
   final _sincePending = Stopwatch();
   var _pendingTotal = 0;
   var _pendingLongest = 0;
+
+  /// Called once the first screen of a PDF is sharp. The wait for that is
+  /// the time to open the book; what is counted from here on is scrolling.
+  void pagesDrawn() {
+    _sincePending.stop();
+    _pendingTotal = 0;
+    _pendingLongest = 0;
+  }
 
   /// Called by the PDF reader as the pages on screen become final or stop
   /// being so.

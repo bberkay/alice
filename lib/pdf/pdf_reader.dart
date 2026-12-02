@@ -63,6 +63,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   final _pages = GlobalKey();
   Timer? _pictureDue;
   var _takingPicture = false;
+  var _leaving = false;
   _Picture? _picture;
   var _pictureShown = false;
 
@@ -124,6 +125,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     if (_drawn) return;
     _drawn = true;
     Diagnostics.instance?.mark('pdf drawn');
+    Diagnostics.instance?.pagesDrawn();
     // The real pages are there: the picture of them has done its work.
     if (_pictureShown) setState(() => _pictureShown = false);
   }
@@ -131,33 +133,63 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   /// Takes a picture of the pages once they have been at rest for a moment.
   void _planPicture() {
     _pictureDue?.cancel();
-    _pictureDue = Timer(const Duration(milliseconds: 1200), _takePicture);
+    _pictureDue = Timer(const Duration(milliseconds: 600), () async {
+      final snapped = await _snap();
+      if (snapped != null) await _keep(snapped.$1, snapped.$2);
+    });
   }
 
-  Future<void> _takePicture() async {
-    if (!mounted || !_ready || _takingPicture || _pictureShown) return;
-    if (_controller.visibleRenderState.value != PdfVisibleRenderState.ready) return;
+  /// A picture of the pages as they are now, with what it shows. Null if the
+  /// pages are not sharp yet, or if the picture already kept shows the same.
+  Future<(ui.Image, _Picture)?> _snap() async {
+    if (!mounted || !_ready || _takingPicture || _pictureShown) return null;
+    if (_controller.visibleRenderState.value != PdfVisibleRenderState.ready) return null;
     final boundary = _pages.currentContext?.findRenderObject();
-    if (boundary is! RenderRepaintBoundary) return;
+    if (boundary is! RenderRepaintBoundary) return null;
     final taken = _Picture(_position, boundary.size, dark: Theme.of(context).brightness == Brightness.dark);
-    if (taken.shows(_picture)) return;
+    if (taken.shows(_picture)) return null;
     _takingPicture = true;
     try {
-      final image = await boundary.toImage(pixelRatio: MediaQuery.devicePixelRatioOf(context));
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      return (await boundary.toImage(pixelRatio: ratio).timeout(const Duration(milliseconds: 300)), taken);
+    } on Object {
+      return null;
+    } finally {
+      _takingPicture = false;
+    }
+  }
+
+  /// Writes a picture to the book's folder. May finish after the reader has
+  /// been left.
+  Future<void> _keep(ui.Image image, _Picture taken) async {
+    final folder = _folder;
+    final file = _pictureFile;
+    final note = _pictureNote;
+    try {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      image.dispose();
       if (bytes == null) return;
-      _folder.createSync(recursive: true);
+      folder.createSync(recursive: true);
       // The note goes first: a picture without its note is never shown.
-      if (_pictureNote.existsSync()) _pictureNote.deleteSync();
-      await _pictureFile.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
-      writeWhole(_pictureNote, jsonEncode(taken.toJson()));
+      if (note.existsSync()) note.deleteSync();
+      await file.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
+      writeWhole(note, jsonEncode(taken.toJson()));
       _picture = taken;
     } on Object {
       // Without a picture the book opens as it would have anyway.
     } finally {
-      _takingPicture = false;
+      image.dispose();
     }
+  }
+
+  /// Leaves the book, taking a picture of the screen on the way out so that
+  /// it is there the next time. Taking it holds things up by a frame or two;
+  /// writing it happens afterwards.
+  Future<void> _leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    final snapped = await _snap();
+    if (mounted) Navigator.of(context).pop();
+    if (snapped != null) await _keep(snapped.$1, snapped.$2);
   }
 
   Future<void> _loadContents(PdfDocument document) async {
@@ -183,6 +215,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   void _show(Position position) {
     if (!_ready) return;
     final top = topOf(_controller.layout.pageLayouts, position);
+    // Already there: moving the pages by nothing would still make the viewer
+    // start drawing them over.
+    if ((top - _controller.visibleRect.top).abs() < 0.5) return;
     final zoom = _controller.currentZoom;
     final centre = Offset(_controller.visibleRect.center.dx, top + _controller.viewSize.height / zoom / 2);
     _controller.goTo(_controller.calcMatrixFor(centre, zoom: zoom), duration: Duration.zero);
@@ -312,49 +347,57 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return ReaderFrame(
-      key: _frame,
-      title: widget.meta.title,
-      place: _place,
-      progress: _progress,
-      settings: widget.settings,
-      onGoBack: _goBack,
-      onContents: _contents.isEmpty ? null : _openContents,
-      textSize: false,
-      child: Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerSignal: _onSignalBesideThePage,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: PdfReaderScreen.maxPageWidth),
-            child: _withPicture(
-              dark: dark,
-              pages: PdfViewer.file(
-                widget.file.path,
-                controller: _controller,
-                params: PdfViewerParams(
-                  backgroundColor: colors.surface,
-                  layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
-                  pageDropShadow: null,
-                  // The same fling as an EPUB, and no sideways give at the edges.
-                  scrollPhysics: const ClampingScrollPhysics(),
-                  // The mouse wheel and the keys glide as they do in an EPUB, and
-                  // a notch of the wheel goes as far.
-                  interactionDelegateProvider: _glide,
-                  scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
-                  onKey: _onKey,
-                  keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
-                  getPageRenderingScale: _sharpness,
-                  pageImageColorFilter: dark ? _darkPages(colors) : null,
-                  calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
-                  onViewerReady: _onReady,
-                  linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink),
-                  textSelectionParams: PdfTextSelectionParams(
-                    onTextSelectionChange: (selection) {
-                      _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
-                    },
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leave();
+      },
+      child: ReaderFrame(
+        key: _frame,
+        title: widget.meta.title,
+        place: _place,
+        progress: _progress,
+        settings: widget.settings,
+        onGoBack: _goBack,
+        onContents: _contents.isEmpty ? null : _openContents,
+        textSize: false,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerSignal: _onSignalBesideThePage,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: PdfReaderScreen.maxPageWidth),
+              child: _withPicture(
+                dark: dark,
+                pages: PdfViewer.file(
+                  widget.file.path,
+                  controller: _controller,
+                  params: PdfViewerParams(
+                    backgroundColor: colors.surface,
+                    layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
+                    pageDropShadow: null,
+                    // The same fling as an EPUB, and no sideways give at the edges.
+                    scrollPhysics: const ClampingScrollPhysics(),
+                    // The mouse wheel and the keys glide as they do in an EPUB, and
+                    // a notch of the wheel goes as far.
+                    interactionDelegateProvider: _glide,
+                    scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
+                    onKey: _onKey,
+                    keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
+                    getPageRenderingScale: _sharpness,
+                    pageImageColorFilter: dark ? _darkPages(colors) : null,
+                    calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
+                    onViewerReady: _onReady,
+                    // Only the links the PDF itself has: a web address spotted
+                    // in the text is nothing Leaf could open.
+                    linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink, enableAutoLinkDetection: false),
+                    textSelectionParams: PdfTextSelectionParams(
+                      onTextSelectionChange: (selection) {
+                        _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
+                      },
+                    ),
+                    loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
                   ),
-                  loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
                 ),
               ),
             ),

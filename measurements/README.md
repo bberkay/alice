@@ -26,3 +26,29 @@ What the slow frames were:
 - **Gone: the frame in which the rest of the book arrived.** In the first run, the chapters read in the background arrived about a second after opening and the screen was built again in one frame of 58 ms building and 74 ms drawing; once it fell in the middle of a drag, a wait of 131 ms. A chapter is now read the moment something in it is first needed, so nothing is built again later.
 - **Long paragraphs.** In the made-up book a paragraph of 3,000 characters cost one frame of 23 ms as it scrolled in, and no frame of that run took longer, the one of 6,000 characters included. Whether the run got as far as the paragraph of 12,000 is not certain, so that length counts as not measured. The longest paragraph in the owner's EPUBs has 7,454 characters.
 - **Sideways drags.** The two slow frames the probe showed (61 and 50 ms) do not happen in the real reader.
+
+## M2: PDF, 2026-12-03
+
+`m2.json`: the two largest of the owner's PDFs, both scans (24 MB, and 17 MB with every page stored as JPEG 2000), and a text PDF (0.7 MB); each opened five times, four with a pattern of swipes and once left alone. The largest EPUB was measured again alongside and had not changed.
+
+| Measure | Text PDF | 24 MB scan | JPEG 2000 scan |
+|---|---|---|---|
+| Adding the book | 0.12 s | 1.9 s | 1.3 s |
+| First frame after the tap | 15 to 38 ms | 20 to 30 ms | 21 to 42 ms |
+| Picture of the last screen, when there is one | 7 to 69 ms | 13 to 81 ms | 7 to 99 ms |
+| Pages sharp | 0.22 to 0.56 s | 0.73 to 1.06 s | 3.4 s at the first page, 5.2 to 7.3 s further in |
+| Refreshes that got a frame while pages moved | 99.8 to 100 of 100 | 98.8 to 100 | 98.6 to 100 |
+| Longest wait for a frame while pages moved | 30 ms | 33 ms | 33 ms |
+| Longest stretch with a page on screen not sharp: slow drags | 22 ms | 31 ms | 28 ms |
+| The same, fast flicks forward | 22 ms | 27 ms | 4.4 s |
+| Place after opening and leaving without a touch | kept | kept | kept |
+
+Cold start with twenty books in the library: 541 to 586 ms. Adding the ten PDFs took 0.03 to 1.9 seconds each.
+
+What was learnt:
+
+- **A stretch of one frame is none.** The viewer counts a page as not sharp from the moment it moves until that frame is painted, so about 20 to 30 ms is the floor.
+- **The JPEG 2000 scan opens slowly in the middle, and that is the viewer's doing.** It takes every page to be the size of the first until it has measured them, which it does in batches after showing the book. In this scan the pages are not the size of the cover, so every batch shifts the pages on screen and they are drawn again, at 0.85 seconds a page. Reading links from pages and loading their text were switched off to see: no difference. Drawing only what is on screen: 2.6 seconds at the first page instead of 3.4, the same 6 to 7 further in, and blank stretches of a second in slow drags, so it was not kept. Drawing two and a half screens ahead: no better at the start, 10.7 seconds further in, and 5.8-second stretches in flicks, so not kept either.
+- **The picture of the last screen covers that wait.** It is taken when the pages have been at rest for a moment and again on leaving the book, and is on screen within a tenth of a second. Someone who scrolls at once after opening this one scan still sees blank pages for some seconds.
+- **Fast flicks outrun this scan**, as in the probe: nothing can draw its pages faster than PDFium does.
+- **Selecting text may cost this scan some smoothness.** In four runs with text selection on, the longest wait for a frame in slow drags was 31, 49, 54 and 98 ms; in one run with it off, 21 ms. One run is not proof. To be looked at in M4, where selection matters.

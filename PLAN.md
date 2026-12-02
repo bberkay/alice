@@ -51,9 +51,9 @@ The targets are measured on the phone at the end of every milestone, and a miss 
 
 | Measure | Target on the phone | Measured in M1 |
 |---|---|---|
-| Cold start to library | About 1 second | 0.54 to 0.56 seconds, with ten books |
-| Open a book at the saved place | Under 0.5 seconds | 0.13 to 0.18 seconds the first time after the app starts, 0.03 to 0.04 after that |
-| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 99.6 to 100 of 100, longest wait 33 ms |
+| Cold start to library | About 1 second | 0.54 to 0.59 seconds, with twenty books |
+| Open a book at the saved place | Under 0.5 seconds | EPUB: 0.13 to 0.18 seconds the first time after the app starts, 0.03 to 0.04 after that. PDF (M2): the last screen is shown within 0.1; sharp pages after 0.2 to 0.6 for text, 0.7 to 1.1 for the largest scan, 3 to 7 for the one JPEG 2000 scan |
+| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 99.6 to 100 of 100, longest wait 33 ms. PDF (M2): 98.6 to 100, longest wait 33 ms |
 | Response to a tap | Under 0.1 seconds | Not measured on its own yet |
 | Translation appears | Under 1 second on a normal connection, instant from the cache | M4 |
 | Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it | M5 |
@@ -290,10 +290,11 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Draw pages at the sharpness the screen shows, not pdfrx's default 200 dpi (measured in the probe)
 - [x] Desktop: the wheel and the keys glide the pages as they glide an EPUB, also from the empty room beside the page
 - [x] Slow scans: a picture of the last-read screen is shown while the book opens (on the desktop it is there after 0.06 seconds, the sharp pages of the slowest scan after 0.58)
-- [ ] Slow scans: try drawing further ahead for fast flicks
-- [ ] Open a long PDF at the saved place within the target in section 3 (phone)
-- [ ] Measure with the largest scanned PDFs (phone; `tool/measure_phone.py` is ready for it)
-- [ ] Selecting text in a PDF, and a tap for the bar, tried by hand on the phone
+- [x] Slow scans: drawing further ahead for fast flicks was tried and made things worse, as did drawing only what is on screen; pdfrx's default stays (`measurements/README.md`)
+- [x] Measured on the phone with the two largest scans and a text PDF (2026-12-03): scrolling 98.6 to 100 of 100 with no wait over 33 ms, the place kept, pages sharp before they are reached at reading speed
+- [x] Open a long PDF at the saved place: the first frame comes after 0.02 to 0.04 seconds and the picture of the last screen within 0.1. Sharp pages take 0.2 to 0.6 seconds for a text PDF and 0.7 to 1.1 for the largest scan, which misses the half second; the JPEG 2000 scan takes 3 to 7 seconds (see Risks).
+- [ ] Pinch zoom, selecting text in a PDF and a tap for the bar, tried by hand on the phone
+- [ ] How scanned pages look in dark mode, judged by the owner
 
 ### M3. Library
 
@@ -332,7 +333,8 @@ Each milestone ends with something usable and a measurement on the phone against
 |---|---|---|
 | A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
 | Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`probe/scroll/results/RESULTS.md`). |
-| Reading all page sizes of a long PDF took 2.4 to 3.8 seconds on the phone (388 to 786 pages) | A long PDF could miss the half-second target for opening at the saved place | M2: load pages progressively and measure; remember page sizes from when the book was added if needed |
+| pdfrx takes every page of a PDF to be the size of the first until it has measured them, in batches, after showing the book. Where pages differ from the first, each batch shifts the pages on screen and they are drawn again. | Measured in M2: harmless for fast PDFs (sharp in 0.2 to 1.1 seconds), but the JPEG 2000 scan opened in the middle takes 5 to 7 seconds to turn sharp | The picture of the last screen covers the wait unless the reader scrolls at once. A real cure would be to give pdfrx the page sizes up front, which it has no way to take; to be raised with its author or patched if the owner minds. |
+| With text selection on, the JPEG 2000 scan showed waits of up to 98 ms for a frame in slow drags (31 to 98 ms in four runs; 21 ms in the one run with selection off) | Occasional stutter in that one book | M4: measure properly; if it holds, load a page's text only when the reader presses on it |
 | Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663). On this desktop the window check passed: 264 resizes and 8 moves between the monitors. Display scale was not tested, because both monitors run at 100%. | A wrongly sized window if a monitor is ever set to another scale | Run `probe/scroll/tool/desktop_check.py` again after a scale change or a Flutter upgrade; XWayland passed too and is the fallback |
 | Flutter on Linux draws 60 frames a second, also on the 75 Hz monitor | Scrolling there is a little less fluid than the monitor allows | None planned; check again with new Flutter versions |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |

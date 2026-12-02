@@ -74,9 +74,19 @@ class Phone:
         """Starts the app from nothing. Returns what Android says it took, in milliseconds."""
         self.shell(f"am force-stop {PACKAGE}")
         self.adb("logcat", "-c")
-        started = self.shell(f"am start -W -n {PACKAGE}/io.github.bberkay.leaf.MainActivity")
+        try:
+            started = self.shell(f"am start -W -n {PACKAGE}/io.github.bberkay.leaf.MainActivity", timeout=40)
+        except subprocess.TimeoutExpired:
+            # Android waits for the app's first picture, which never comes with the screen off.
+            sys.exit("The app did not come up: " + self.trouble())
         match = re.search(r"TotalTime: (\d+)", started)
         return int(match.group(1)) if match else None
+
+    def trouble(self):
+        """Why nothing happens on the phone, as far as can be told from here."""
+        if not self.usable():
+            return "the phone went to sleep or was locked. Unlock it, keep its screen on, and run this again."
+        return "the phone is awake and unlocked, so the fault is in the app or in this tool."
 
 
 def build():
@@ -188,7 +198,9 @@ def push(phone, files):
     for index, path in enumerate(files):
         # Numbered so that they are added in this order. A PDF is named after
         # its file, so the name is kept.
-        phone.adb("push", path, f"{INBOX}/{index:02d} {os.path.basename(path)}", timeout=900)
+        said = phone.adb("push", path, f"{INBOX}/{index:02d} {os.path.basename(path)}", timeout=900)
+        if "pushed" not in said:
+            sys.exit("A book could not be copied to the phone: " + said.strip()[-300:])
 
 
 def mark(lines, what):
@@ -200,14 +212,16 @@ def mark(lines, what):
     return None
 
 
-def measure_book(phone, path, width, height, row):
+def measure_book(phone, path, width, height, row, only=None, flags=""):
     """Adds one book to an empty library, then opens it once per pattern."""
     phone.shell(f"pm clear {PACKAGE}")
     push(phone, [path])
+    if flags:
+        phone.shell(f"echo {flags} > {os.path.dirname(INBOX)}/flags.txt")
     phone.start()
     imported = phone.wait_for(r"^IMPORTED\|", 120)
     if imported is None or phone.wait_for(r"^INBOX\|", 30) is None:
-        return {"error": "the book was not added"}
+        return {"error": "the book was not added: " + phone.trouble()}
     pdf = path.lower().endswith(".pdf")
     result = {
         "format": "pdf" if pdf else "epub",
@@ -220,6 +234,8 @@ def measure_book(phone, path, width, height, row):
     if pdf:
         # Opened and left alone: the place must still be the same afterwards.
         plays["untouched"] = "sleep 3"
+    if only:
+        plays = {name: swipes for name, swipes in plays.items() if name in only}
     for number, (name, swipes) in enumerate(plays.items(), start=1):
         phone.adb("logcat", "-c")
         phone.shell(f"input tap {width // 2} {row}")
@@ -278,6 +294,9 @@ def main():
     parser.add_argument("--epub", default="1,mid", help="which EPUBs to measure, by size: 1 is the largest")
     parser.add_argument("--pdf", default="1,2,mid", help="which PDFs to measure, by size")
     parser.add_argument("--no-build", action="store_true", help="install the APK that is already built")
+    parser.add_argument("--patterns", default="", help="only these patterns, such as read,untouched")
+    parser.add_argument("--flags", default="", help="switches for the app to try, such as nolinks")
+    parser.add_argument("--books-only", action="store_true", help="skip adding every book and timing the start")
     arguments = parser.parse_args()
 
     phone = Phone(arguments.serial)
@@ -311,9 +330,21 @@ def main():
     for path in picked(epubs, arguments.epub) + picked(pdfs, arguments.pdf):
         if not phone.usable():
             sys.exit("The phone went to sleep or was locked.")
-        measured = measure_book(phone, path, width, height, row)
+        only = set(filter(None, arguments.patterns.split(",")))
+        measured = measure_book(phone, path, width, height, row, only=only, flags=arguments.flags)
         results["books"].append(measured)
         print(json.dumps(measured))
+
+    folder = os.path.join(ROOT, "measurements")
+    os.makedirs(folder, exist_ok=True)
+
+    def write():
+        with open(os.path.join(folder, f"{arguments.label}.json"), "w") as file:
+            json.dump(results, file, indent=1)
+            file.write("\n")
+
+    if arguments.books_only:
+        return write()
 
     # Every book, the way the library will be: how long each takes to add,
     # then how long the app takes to start with all of them in it.
@@ -335,11 +366,7 @@ def main():
     results["all"]["starts"] = starts
     print(json.dumps(results["all"]))
 
-    folder = os.path.join(ROOT, "measurements")
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, f"{arguments.label}.json"), "w") as file:
-        json.dump(results, file, indent=1)
-        file.write("\n")
+    write()
 
 
 if __name__ == "__main__":
