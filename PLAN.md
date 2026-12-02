@@ -124,6 +124,17 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 - Nothing visible is added to the home directory. Two hidden folders are created there by the tools themselves: `~/.pub-cache` and `~/.dart-tool`.
 - To remove everything: delete `~/.local/share/flutter`, `~/.local/share/android-sdk`, `~/.pub-cache`, `~/.config/flutter` and `~/.dart-tool`. `~/.gradle` existed before and also holds other projects' downloads.
 
+### Checking the app
+
+| Tool | What it does |
+|---|---|
+| `flutter test` | The parser against made-up books and all the owner's EPUBs; the reader's behaviour: place kept, bar, contents, notes, links, keyboard, wheel, pointer shapes. |
+| `LEAF_SHOTS=<folder> flutter test test/visual` | Pictures of every one of the owner's EPUBs in the reader, phone-sized and desktop-sized, for looking at. They show book text, so the folder is outside the repository. |
+| `tool/headless.sh` | Runs the real desktop app out of sight, in a KWin without a screen, and plays a script of waits, mouse moves, wheel notches, taps and pictures. No window appears on the desktop in use. |
+| `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Leaf test", adds books to it, and times starting, adding, opening and scrolling. The Leaf that is read with is not touched. |
+
+A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTICS=true`; the normal build has none of that code.
+
 ## 5. Architecture
 
 ```
@@ -199,7 +210,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
 1. **Library.** Only the cover grid, most recently read first, with a thin progress line under each cover. A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
-2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title, contents, text size, light or dark, percentage. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
+2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
 
@@ -255,15 +266,19 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M1. Read an EPUB
 
-- [ ] Parser: container, package file, reading order, table of contents, cover
-- [ ] Chapters to blocks: paragraphs, headings, emphasis, block quotes, lists, images, small text, superscripts, links; tables as plain rows
-- [ ] Reader: one scroll through the whole book, built lazily, in Literata
-- [ ] Text size and light or dark
-- [ ] Save and restore the reading position
-- [ ] Contents panel, progress line and percentage
-- [ ] Note links open in a card; other links inside the book jump, with a way back
-- [ ] Find why a sideways drag over EPUB text draws two slow frames (61 and 50 ms in the probe); nothing moves on screen when it happens
-- [ ] Desktop: the mouse pointer changes shape over text and links (GTK warns about the cursor theme at start)
+- [x] Parser: container, package file, reading order, table of contents, cover (all ten of the owner's EPUBs parse)
+- [x] Chapters to blocks: paragraphs, headings, emphasis, block quotes, lists, images, small text, superscripts, links; tables as plain rows
+- [x] Reader: one scroll through the whole book, built lazily, in Literata. The list is built around the block at the top of the screen, so a book opens in the middle without laying out what comes before.
+- [x] Text size and light or dark. Light and dark swap at once: a fade would set every line anew for each of its frames.
+- [x] Save and restore the reading position: the line that was at the top comes back to the top, in the first frame, also after a new text size or window width
+- [x] Contents panel, progress line and percentage; the bar that hides itself (brought forward from M3)
+- [x] Note links open in a card; other links inside the book jump, with a way back
+- [x] Desktop: Page Up, Page Down, Space, the arrows, Home and End move through the book, Ctrl with + or - changes the text size, and the mouse wheel glides instead of jumping
+- [x] Checked on the desktop in the real app, out of sight (`tool/headless.sh`): a book opens in 0.04 to 0.05 seconds, and 80 wheel notches drew 154 frames with one late
+- [ ] Measure on the phone against section 3 (`tool/measure_phone.py`; the phone has to be unlocked)
+- [ ] Find why a sideways drag over EPUB text draws two slow frames (61 and 50 ms in the probe); nothing moves on screen when it happens. To be looked at in the phone measurement.
+- [ ] Desktop: the mouse pointer changes shape over text and links. The app asks for the right shapes (tested) and GTK finds them; the warning at start comes before any shape is asked for. Still to be seen with the owner's own eyes.
+- [ ] The owner tries it on both devices
 
 ### M2. Read a PDF
 
