@@ -282,14 +282,18 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M2. Read a PDF
 
-- [ ] Viewer: continuous scroll, fit to width, pinch zoom, the same fling as EPUB, no sideways movement unless zoomed in
-- [ ] The PDF's own table of contents in the contents panel
-- [ ] Save and restore the reading position; progress
-- [ ] Dark mode for pages
-- [ ] Draw pages at the sharpness the screen shows, not pdfrx's default 200 dpi (measured in the probe)
-- [ ] Slow scans: show a saved picture of the last-read screen while the book opens; try drawing further ahead for fast flicks
-- [ ] Open a long PDF at the saved place within the target in section 3
-- [ ] Measure with the largest scanned PDFs
+- [x] Viewer: continuous scroll, fit to width, the same fling as EPUB, in the same frame as an EPUB (bar, progress line, way back). On a wide window a page is at most 900 pixels wide. Pinch zoom and "no sideways movement" are pdfrx's, set as in the probe; to be tried by hand on the phone.
+- [x] Adding a PDF: kept as it is, named after its file ("Author - Title" and a download site's "Title (Author) (Z-Library)" are understood), never held in memory whole
+- [x] The PDF's own table of contents in the contents panel; links inside the PDF jump, with a way back
+- [x] Save and restore the reading position; progress. The place is a page and a part of it, so it means the same on any screen.
+- [x] Dark mode for pages: white paper becomes the dark page colour and black ink the light text colour. Pictures and covers come out as negatives; how scans look is still to be judged by eye.
+- [x] Draw pages at the sharpness the screen shows, not pdfrx's default 200 dpi (measured in the probe)
+- [x] Desktop: the wheel and the keys glide the pages as they glide an EPUB, also from the empty room beside the page
+- [x] Slow scans: a picture of the last-read screen is shown while the book opens (on the desktop it is there after 0.06 seconds, the sharp pages of the slowest scan after 0.58)
+- [ ] Slow scans: try drawing further ahead for fast flicks
+- [ ] Open a long PDF at the saved place within the target in section 3 (phone)
+- [ ] Measure with the largest scanned PDFs (phone; `tool/measure_phone.py` is ready for it)
+- [ ] Selecting text in a PDF, and a tap for the bar, tried by hand on the phone
 
 ### M3. Library
 
