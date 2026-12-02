@@ -87,6 +87,48 @@ screen's width (720 px) and at a quarter of it, on pages not drawn before.
 The Popol Vuh scan stores every page as JPEG 2000 images of 2007×3212 pixels,
 which is why its pages take close to a second each.
 
+## Drawing PDF pages (third run)
+
+The owner found the Popol Vuh scan slow to load. pdfrx draws every page at
+200 dpi before showing it, which for this book is 1417 pixels wide on a screen
+that shows 720. The probe now asks for the sharpness the screen shows at
+fit-to-width. "First screen sharp" is the time from creating the viewer until
+every page on screen has its final image. The other columns are the longest
+single stretch during which some page on screen did not.
+
+| Popol Vuh, pages drawn | First screen sharp | Slow drags | Flicks forward | Flicks back |
+|---|---|---|---|---|
+| at 200 dpi (pdfrx's default) | 5.8 s | 11.5 s | 20.8 s | 13.6 s |
+| at the screen's sharpness | 2.2 s | 19 ms | 7.0 s | 17 ms |
+| rough first (a third of that), then sharp | 4.3 s | 17.8 s | 21.0 s | 13.3 s |
+
+At the screen's sharpness, pages are ready before they are reached at reading
+speed and when going back. Fast flicks through pages not yet drawn still
+outrun PDFium, which needs about 0.85 seconds for each page of this book.
+Rough-first is worse than the default here: the sharp pass is thrown away and
+started again whenever the view moves, and each attempt decodes the page's
+JPEG 2000 images from scratch.
+
+The other two PDFs at the screen's sharpness:
+
+| Book | First screen sharp | Slow drags | Flicks forward | Flicks back |
+|---|---|---|---|---|
+| PDF scan, Sartre | 834 ms | 23 ms | 20 ms | 19 ms |
+| PDF text, Addiction by Design | 552 ms | 21 ms | 23 ms | 18 ms |
+
+Scrolling stayed smooth in all five cases: 97 to 100 of 100 refreshes got a
+frame while content moved.
+
+### Converting the book instead
+
+Tried on the desktop with Ghostscript 10.08: re-encoding the large JPEG 2000
+images as JPEG keeps the text layer and looks the same, but the file grows
+from 17 MB to 157 MB, the small JPEG 2000 backgrounds stay, and poppler draws a
+page only about twice as fast (377 ms to 190 ms). Not worth it.
+
+Of the owner's ten PDFs only this one stores every page as JPEG 2000. One
+other (Kısa Dünya Tarihi) has a few such images.
+
 ## First run: both renderers
 
 An earlier version of the probe, with pdfrx's default fling, and with every

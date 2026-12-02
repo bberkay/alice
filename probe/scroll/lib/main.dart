@@ -36,12 +36,25 @@ const _headingStyle = TextStyle(
 
 enum Kind { epub, pdf }
 
+/// How sharp a PDF page is drawn before it is shown.
+enum Drawing {
+  /// pdfrx's own choice: every page at 200 dpi, whatever the screen needs.
+  library,
+
+  /// As sharp as the screen shows at fit-to-width, in one pass.
+  screen,
+
+  /// A rough page at a third of that first, then the part on screen sharp.
+  roughFirst,
+}
+
 class Scenario {
-  const Scenario(this.id, this.kind, this.asset, {this.selection = true});
+  const Scenario(this.id, this.kind, this.asset, {this.selection = true, this.drawing = Drawing.screen});
 
   final String id;
   final Kind kind;
   final String asset;
+  final Drawing drawing;
 
   /// Whether the text is selectable, as it will be in the reader. Turning it
   /// off made no measurable difference to scrolling (results/RESULTS.md).
@@ -52,7 +65,10 @@ const scenarios = <Scenario>[
   Scenario('epub_sel', Kind.epub, 'assets/books/epub_tr.json'),
   Scenario('epub_long', Kind.epub, 'assets/books/epub_long.json'),
   Scenario('pdf_scan', Kind.pdf, 'assets/books/pdf_scan.pdf'),
+  // The same slow scan three ways, to compare by eye and by the numbers.
+  Scenario('pdf_scan2_old', Kind.pdf, 'assets/books/pdf_scan2.pdf', drawing: Drawing.library),
   Scenario('pdf_scan2', Kind.pdf, 'assets/books/pdf_scan2.pdf'),
+  Scenario('pdf_scan2_rough', Kind.pdf, 'assets/books/pdf_scan2.pdf', drawing: Drawing.roughFirst),
   Scenario('pdf_text', Kind.pdf, 'assets/books/pdf_text.pdf'),
 ];
 
@@ -113,9 +129,14 @@ class Recorder {
 
   double get y => _y;
 
+  /// Called when a new pattern starts, for scenarios that keep their own counts.
+  VoidCallback? onMark;
+
   /// Starts a new segment: positions from here on belong to the next pattern.
   void mark() {
-    if (_recording) _marks.add(_positions.length);
+    if (!_recording) return;
+    _marks.add(_positions.length);
+    onMark?.call();
   }
 
   void start() {
@@ -293,9 +314,13 @@ mixin Probe<T extends StatefulWidget> on State<T> {
     });
   }
 
+  /// Called once when the run ends, before the recording is written out.
+  void beforeDump() {}
+
   Future<void> _finish() async {
     if (_finishing) return;
     _finishing = true;
+    beforeDump();
     await recorder.stopAndDump(probeId);
     if (mounted) Navigator.of(context).pop();
   }
@@ -430,25 +455,85 @@ class _PdfScreenState extends State<PdfScreen> with Probe {
   String? _path;
   final _controller = PdfViewerController();
 
+  // How long pages on screen were not yet in their final, sharp state: in
+  // total and the longest single stretch, per swipe pattern, in milliseconds.
+  final _sinceShown = Stopwatch();
+  final _unfinished = <(int, int)>[];
+  int? _unfinishedSince;
+  var _total = 0;
+  var _longest = 0;
+  var _firstSharpLogged = false;
+
   @override
   String get probeId => widget.scenario.id;
 
   @override
   void initState() {
     super.initState();
+    _controller.visibleRenderState.addListener(_onRenderState);
+    recorder.onMark = _closeBucket;
     _prepare();
+  }
+
+  void _onRenderState() {
+    final now = _sinceShown.elapsedMilliseconds;
+    final state = _controller.visibleRenderState.value;
+    if (state == PdfVisibleRenderState.pending) {
+      _unfinishedSince ??= now;
+      return;
+    }
+    _closeStretch(now);
+    if (state == PdfVisibleRenderState.ready && !_firstSharpLogged) {
+      _firstSharpLogged = true;
+      log('DRAWN|$probeId|ms=$now');
+    }
+  }
+
+  void _closeStretch(int now) {
+    final since = _unfinishedSince;
+    if (since == null) return;
+    _total += now - since;
+    if (now - since > _longest) _longest = now - since;
+    _unfinishedSince = null;
+  }
+
+  /// Ends the counts for one pattern and starts them for the next.
+  void _closeBucket() {
+    final now = _sinceShown.elapsedMilliseconds;
+    final stillUnfinished = _unfinishedSince != null;
+    _closeStretch(now);
+    _unfinished.add((_total, _longest));
+    _total = 0;
+    _longest = 0;
+    if (stillUnfinished) _unfinishedSince = now;
+  }
+
+  @override
+  void beforeDump() {
+    _closeBucket();
+    // The first entry is the time before the first pattern started.
+    log('UNFINISHED|$probeId|${_unfinished.map((b) => '${b.$1}:${b.$2}').join(';')}');
+  }
+
+  /// Pixels per PDF point that make [page] sharp at fit-to-width.
+  double _screenScale(BuildContext context, PdfPage page, PdfViewerController controller) {
+    final pixels = controller.viewSize.width * MediaQuery.devicePixelRatioOf(context);
+    // A hair over, so rounding never makes the viewer ask for a second pass.
+    return 1.02 * pixels / page.width;
   }
 
   /// Copies the bundled PDF to a real file, since the reader will open files.
   Future<void> _prepare() async {
     final directory = await getApplicationSupportDirectory();
-    final file = File('${directory.path}/${widget.scenario.id}.pdf');
+    final file = File('${directory.path}/${widget.scenario.asset.split('/').last}');
     if (!file.existsSync()) {
       final data = await rootBundle.load(widget.scenario.asset);
       await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
     }
     if (_timeRenderingFirst) await _timeRendering(file.path);
-    if (mounted) setState(() => _path = file.path);
+    if (!mounted) return;
+    _sinceShown.start();
+    setState(() => _path = file.path);
   }
 
   /// Times PDFium alone: opening the file, then drawing pages at the screen's
@@ -487,6 +572,8 @@ class _PdfScreenState extends State<PdfScreen> with Probe {
   @override
   void dispose() {
     _controller.removeListener(_onMoved);
+    _controller.visibleRenderState.removeListener(_onRenderState);
+    recorder.onMark = null;
     super.dispose();
   }
 
@@ -508,6 +595,11 @@ class _PdfScreenState extends State<PdfScreen> with Probe {
                     pageDropShadow: null,
                     // The same fling as the EPUB list, and no sideways give at the edges.
                     scrollPhysics: const ClampingScrollPhysics(),
+                    getPageRenderingScale: switch (widget.scenario.drawing) {
+                      Drawing.library => null,
+                      Drawing.screen => (context, page, controller, _) => _screenScale(context, page, controller),
+                      Drawing.roughFirst => (context, page, controller, _) => _screenScale(context, page, controller) / 3,
+                    },
                     onViewerReady: (document, controller) {
                       final view = controller.viewSize;
                       final content = controller.documentSize;

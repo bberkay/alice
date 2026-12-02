@@ -64,7 +64,7 @@ How Leaf stays fast:
 - **Opening.** A book is parsed once, when it is added. Opening it later only reads the parsed text from disk.
 - **Scrolling.** Only the text near the screen is built, with a margin above and below kept ready.
 - **Heavy work.** Unzipping, parsing, hashing, thumbnails and all network calls run off the interface thread.
-- **PDF pages.** Pages ahead of the scroll direction are drawn before they are reached.
+- **PDF pages.** Pages ahead of the scroll direction are drawn before they are reached, at the sharpness the screen shows and no more.
 - **Memory.** Used freely for caches. It is not a constraint.
 
 ## 4. Technology stack
@@ -270,7 +270,8 @@ Each milestone ends with something usable and a measurement on the phone against
 - [ ] The PDF's own table of contents in the contents panel
 - [ ] Save and restore the reading position; progress
 - [ ] Dark mode for pages
-- [ ] Slow scans: show a rough page first, keep drawn pages on disk, and draw ahead of the reading direction
+- [ ] Draw pages at the sharpness the screen shows, not pdfrx's default 200 dpi (measured in the probe)
+- [ ] Slow scans: show a saved picture of the last-read screen while the book opens; try drawing further ahead for fast flicks
 - [ ] Open a long PDF at the saved place within the target in section 3
 - [ ] Measure with the largest scanned PDFs
 
@@ -310,7 +311,7 @@ Each milestone ends with something usable and a measurement on the phone against
 | Risk | Impact | Mitigation |
 |---|---|---|
 | A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
-| Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan | Blank or rough pages when such a book is opened or flicked through quickly | M2: rough page first, drawn pages kept on disk, drawing ahead |
+| Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`probe/scroll/results/RESULTS.md`). |
 | Reading all page sizes of a long PDF took 2.4 to 3.8 seconds on the phone (388 to 786 pages) | A long PDF could miss the half-second target for opening at the saved place | M2: load pages progressively and measure; remember page sizes from when the book was added if needed |
 | Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663) | Desktop window glitches | Test in M0; XWayland or Flutter 3.47 as fallback |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |

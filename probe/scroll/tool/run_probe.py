@@ -18,7 +18,7 @@ import sys
 import time
 
 PACKAGE = "dev.leaf.scroll_probe"
-SCENARIOS = ["epub_sel", "epub_long", "pdf_scan", "pdf_scan2", "pdf_text"]
+SCENARIOS = ["epub_sel", "epub_long", "pdf_scan", "pdf_scan2_old", "pdf_scan2", "pdf_scan2_rough", "pdf_text"]
 FRAME_MS = 1000 / 60
 PATTERNS = ["read", "fling", "fling_back", "sideways"]
 
@@ -174,7 +174,7 @@ def run_scenario(phone, index, name, width, height):
     notes = [
         line.split("LEAFPROBE|", 1)[1]
         for line in phone.log_lines()
-        if re.search(rf"LEAFPROBE\|(OPEN|RENDER|PDF|EPUB)\|{name}", line)
+        if re.search(rf"LEAFPROBE\|(OPEN|RENDER|PDF|EPUB)\|{name}\|", line)
     ]
     commands = patterns(width, height)
     for pattern in PATTERNS:
@@ -213,6 +213,18 @@ def run_scenario(phone, index, name, width, height):
         start = part[0][0]
         end_time = positions[bounds[number + 1]][0] if bounds[number + 1] < len(positions) else float("inf")
         result["patterns"][pattern] = statistics(part, [f for f in frames if start <= f[0] < end_time])
+    # PDFs also report when the first screen was sharp, and how long pages on
+    # screen were not yet in their final state during each pattern.
+    drawn = next((line for line in lines if f"LEAFPROBE|DRAWN|{name}|" in line), None)
+    if drawn:
+        result["first_sharp_ms"] = int(drawn.strip().rsplit("=", 1)[1])
+    unfinished = next((line for line in lines if f"LEAFPROBE|UNFINISHED|{name}|" in line), None)
+    if unfinished:
+        buckets = [tuple(int(v) for v in b.split(":")) for b in unfinished.strip().rsplit("|", 1)[1].split(";") if b]
+        for pattern, (total, longest) in zip(PATTERNS, buckets[1:]):
+            if pattern in result["patterns"]:
+                result["patterns"][pattern]["unfinished_ms"] = total
+                result["patterns"][pattern]["longest_unfinished_ms"] = longest
     return result, {"frames": frames, "positions": positions, "marks": marks}
 
 
@@ -249,7 +261,8 @@ def main():
                 f"{name} {pattern}: {stats.get('smooth_percent')}% smooth, "
                 f"{stats.get('missed_refreshes')} missed of {stats.get('moving_frames')}, "
                 f"longest wait {stats.get('longest_wait_ms')} ms, travelled {stats.get('travelled_px')} px, "
-                f"sideways {stats.get('sideways_px')} px",
+                f"sideways {stats.get('sideways_px')} px"
+                + (f", pages unfinished for {stats['unfinished_ms']} ms" if "unfinished_ms" in stats else ""),
                 flush=True,
             )
     phone.shell(f"am force-stop {PACKAGE}")
