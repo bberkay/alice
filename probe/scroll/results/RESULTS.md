@@ -105,9 +105,11 @@ single stretch during which some page on screen did not.
 At the screen's sharpness, pages are ready before they are reached at reading
 speed and when going back. Fast flicks through pages not yet drawn still
 outrun PDFium, which needs about 0.85 seconds for each page of this book.
-Rough-first is worse than the default here: the sharp pass is thrown away and
-started again whenever the view moves, and each attempt decodes the page's
-JPEG 2000 images from scratch.
+Rough-first reaches a sharp first screen sooner than the default, but once the
+view moves it is no better, and on slow drags it is worse. The likely reason,
+not confirmed, is that the sharp pass covers only what is on screen, so it is
+started again as the view moves and each attempt decodes the page's JPEG 2000
+images from scratch.
 
 The other two PDFs at the screen's sharpness:
 
