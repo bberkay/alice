@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'paths.dart';
+
 enum ThemeChoice { system, light, dark }
 
 /// The few things the reader can change. Kept on this device only.
@@ -47,6 +49,6 @@ class Settings extends ChangeNotifier {
 
   void _changed() {
     notifyListeners();
-    _file.writeAsString(jsonEncode({'theme': _theme.name, 'textSize': _textSize}));
+    writeWhole(_file, jsonEncode({'theme': _theme.name, 'textSize': _textSize}));
   }
 }

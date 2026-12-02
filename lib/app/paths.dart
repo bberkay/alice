@@ -2,6 +2,15 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+/// Writes [text] to [file] at once and whole: the text goes to a new file,
+/// which then takes the old one's place. A file written this way is never
+/// found half written, and of two writes the later one always wins.
+void writeWhole(File file, String text) {
+  File('${file.path}.new')
+    ..writeAsStringSync(text)
+    ..renameSync(file.path);
+}
+
 /// Where Leaf keeps its files. The layout of books, meta and state is the same
 /// as in the cloud bucket, so syncing is a comparison of files.
 class AppPaths {

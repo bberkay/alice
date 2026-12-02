@@ -157,7 +157,7 @@ class Library extends ChangeNotifier {
   void saveState(String hash, Position position, double progress) {
     final state = ReadingState(position: position, progress: progress, updated: DateTime.now(), device: deviceName);
     _states[hash] = state;
-    paths.stateFile(hash).writeAsString(jsonEncode(state.toJson()));
+    writeWhole(paths.stateFile(hash), jsonEncode(state.toJson()));
     notifyListeners();
   }
 }

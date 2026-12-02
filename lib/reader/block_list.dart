@@ -7,6 +7,7 @@ import '../app/diagnostics.dart';
 import '../book/model.dart';
 import '../book/open_book.dart';
 import 'block_view.dart';
+import 'glide.dart';
 import 'reader_style.dart';
 
 /// Lets the reader screen ask the list where it is and send it elsewhere.
@@ -67,7 +68,7 @@ class _BlockListState extends State<BlockList> {
 
   final _viewportKey = GlobalKey();
   final _views = <int, BlockViewState>{};
-  ScrollController _scroll = _GlidingController();
+  ScrollController _scroll = GlidingScrollController();
   var _centerKey = UniqueKey();
 
   /// The place at the top of the screen: where the list was last sent, or
@@ -119,7 +120,7 @@ class _BlockListState extends State<BlockList> {
     // The old scroll position is still attached until the next frame is built.
     final previous = _scroll;
     WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
-    _scroll = _GlidingController();
+    _scroll = GlidingScrollController();
     _centerKey = UniqueKey();
     _place = position;
     _anchor = widget.book.globalIndex(position);
@@ -138,7 +139,7 @@ class _BlockListState extends State<BlockList> {
 
   void _glide(double pixels) {
     if (!_scroll.hasClients || pixels == 0) return;
-    (_scroll.position as _GlidingPosition).glideBy(pixels);
+    (_scroll.position as GlidingScrollPosition).glideBy(pixels);
   }
 
   /// How far the freshly built list has to move so that the line of [_place]
@@ -325,42 +326,5 @@ class _RenderAligned extends RenderProxySliver {
     // is never left standing: the next pass comes back here and replaces it.
     final by = alignment();
     if (by != 0) geometry = SliverGeometry(scrollOffsetCorrection: by);
-  }
-}
-
-/// Makes the mouse wheel and the keyboard glide to where they send the text
-/// instead of jumping there. A finger on a screen or a touchpad is not
-/// affected: it moves the text itself.
-class _GlidingController extends ScrollController {
-  @override
-  ScrollPosition createScrollPosition(ScrollPhysics physics, ScrollContext context, ScrollPosition? oldPosition) {
-    return _GlidingPosition(physics: physics, context: context, oldPosition: oldPosition);
-  }
-}
-
-class _GlidingPosition extends ScrollPositionWithSingleContext {
-  _GlidingPosition({required super.physics, required super.context, super.oldPosition});
-
-  /// One notch of a wheel moves the text about three lines.
-  static const _wheelFactor = 2.0;
-
-  double? _target;
-
-  @override
-  void pointerScroll(double delta) {
-    if (delta == 0) {
-      super.pointerScroll(delta);
-    } else {
-      glideBy(delta * _wheelFactor);
-    }
-  }
-
-  /// Glides [delta] pixels on from where the text is going already.
-  void glideBy(double delta) {
-    final from = activity is DrivenScrollActivity ? _target ?? pixels : pixels;
-    final target = (from + delta).clamp(minScrollExtent, maxScrollExtent);
-    if ((target - pixels).abs() < 0.5) return;
-    _target = target;
-    animateTo(target, duration: const Duration(milliseconds: 140), curve: Curves.easeOutCubic);
   }
 }

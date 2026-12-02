@@ -250,11 +250,12 @@ class Diagnostics {
         case 'hover':
           _hover(Offset(number(1), number(2)));
         case 'wheel':
-          // So many notches, one every fortieth of a second.
+          // "wheel 53 20 60": twenty notches of 53 pixels, one every 60 ms.
+          final pause = Duration(milliseconds: words.length > 3 ? number(3).round() : 25);
           for (var notch = 0; notch < (words.length > 2 ? number(2) : 1); notch++) {
             _hover(_mouseAt);
             _send(PointerScrollEvent(device: 1, position: _mouseAt, scrollDelta: Offset(0, number(1))));
-            await Future<void>.delayed(const Duration(milliseconds: 25));
+            await Future<void>.delayed(pause);
           }
         case 'tap':
           final at = Offset(number(1), number(2));

@@ -246,18 +246,26 @@ void main() {
     await tester.sendEventToBinding(mouse.hover(const Offset(640, 400)));
     await tester.sendEventToBinding(mouse.scroll(const Offset(0, 53)));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 30));
-    // On its way, not there yet.
-    expect(pixels(tester), inExclusiveRange(start + 5, start + 105));
-    await tester.pump(const Duration(milliseconds: 200));
+    // It sets off at once, and gently: the first frame moves it a little.
+    expect(pixels(tester), inExclusiveRange(start + 1, start + 12));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(pixels(tester), inExclusiveRange(start + 53, start + 100));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(pixels(tester), closeTo(start + 106, 0.01));
 
-    // Notches in quick succession add up.
+    // Notches in quick succession add up, and the text never stops in between.
+    var last = pixels(tester);
+    var slowest = double.infinity;
     for (var notch = 0; notch < 6; notch++) {
       await tester.sendEventToBinding(mouse.scroll(const Offset(0, 53)));
-      await tester.pump(const Duration(milliseconds: 20));
+      for (var frame = 0; frame < 3; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (notch > 0 && pixels(tester) - last < slowest) slowest = pixels(tester) - last;
+        last = pixels(tester);
+      }
     }
-    await tester.pump(const Duration(milliseconds: 200));
+    expect(slowest, greaterThan(15));
+    await tester.pump(const Duration(milliseconds: 500));
     await app.settle(tester);
     expect(pixels(tester), closeTo(start + 7 * 106, 0.01));
     expect(app.library.stateOf(meta.hash)!.position.compareTo(const Position(0, 3)), greaterThan(0));
@@ -266,24 +274,19 @@ void main() {
   testWidgets('the keyboard moves through the book', (tester) async {
     await openBook(tester, screen: desktop);
     final start = pixels(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(pixels(tester), closeTo(start + 720, 0.01));
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await press(LogicalKeyboardKey.pageDown);
+    expect(pixels(tester), closeTo(start + 720, 0.01));
+    await press(LogicalKeyboardKey.space);
     expect(pixels(tester), closeTo(start + 1440, 0.01));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await press(LogicalKeyboardKey.pageUp);
     expect(pixels(tester), closeTo(start + 720, 0.01));
-
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await press(LogicalKeyboardKey.arrowDown);
     expect(pixels(tester), closeTo(start + 720 + 18 * 1.65 * 3, 0.01));
     await app.settle(tester);
 
@@ -297,6 +300,27 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
     expect(app.settings.textSize, 19);
+  });
+
+  testWidgets('the wheel stops at the end of the book and the text can be clicked while it glides', (tester) async {
+    await openBook(tester, at: const Position(3), screen: desktop);
+    final mouse = TestPointer(1, PointerDeviceKind.mouse);
+    await tester.sendEventToBinding(mouse.hover(const Offset(640, 400)));
+    for (var notch = 0; notch < 30; notch++) {
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, -53)));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // While it glides, the text still takes the mouse.
+    final shield = find.descendant(of: find.byType(Scrollable).first, matching: find.byType(IgnorePointer)).first;
+    expect(tester.widget<IgnorePointer>(shield).ignoring, isFalse);
+    for (var notch = 0; notch < 200; notch++) {
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 530)));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pump(const Duration(seconds: 1));
+    final position = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    expect(position.pixels, closeTo(position.maxScrollExtent, 0.01));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the mouse brings the bar down from the top edge', (tester) async {
