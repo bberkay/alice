@@ -73,7 +73,7 @@ One codebase in Dart, built with Flutter for both platforms.
 
 | Layer | Choice | Maturity | Role |
 |---|---|---|---|
-| Framework | Flutter 3.50 (Dart 3.14) | Stable; passed the scroll test on the phone; one open concern on the desktop (section 11) | Interface and app logic on Linux and Android |
+| Framework | Flutter 3.50 (Dart 3.14) | Stable; passed the scroll test on the phone and the window check on the desktop | Interface and app logic on Linux and Android |
 | EPUB | Own small parser feeding Flutter's text layout | To be built | Turns each chapter into paragraphs, headings, images and so on |
 | PDF | pdfrx 3.2, built on PDFium | Stable | Scrolling viewer with zoom and text selection |
 | Local data | Plain JSON files | Simple | Same layout as the cloud bucket, no database |
@@ -99,7 +99,7 @@ Free allowances at the time of planning: B2 gives 10 GB of storage with free tra
 
 | If this fails | Switch to | Cost |
 |---|---|---|
-| Flutter 3.50 misbehaves on Plasma Wayland | Run the desktop app through XWayland, or build with Flutter 3.47 | None the owner would notice |
+| Flutter misbehaves on Plasma Wayland, for example after a change of display scale | Run the desktop app through XWayland, which passed the same window check, or build with Flutter 3.47 | Slightly slower drawing |
 | Google refuses the keyless endpoint, or the quality disappoints | Gemini API free tier, with a key from the owner's Google account | Slower replies, one key to create |
 | B2 signup does not work | Koofr free plan over WebDAV | Its free-plan WebDAV access is unconfirmed |
 | pdfrx's selection does not fit the translation panel | PDFium's text API directly, with an own selection layer | More work |
@@ -214,7 +214,7 @@ Automatic instead of optional:
 
 - **Phone:** General Mobile GM 20 (model G301). MediaTek MT6762/MT6765 chip with eight Cortex-A53 cores, PowerVR GE8320 GPU, 4 GB RAM, 720×1560 screen at 60 Hz, 64-bit Android 11. Read from the phone on 2026-12-02.
 - **Connection to the phone:** wireless debugging, because its USB cable only charges. The phone was paired with this desktop on 2026-12-02. Its address changes; `adb mdns services` finds it while Wireless debugging is switched on.
-- **Desktop:** Arch Linux, KDE Plasma on Wayland, AMD integrated graphics, 16 threads, 30 GB RAM.
+- **Desktop:** Arch Linux, KDE Plasma 6.8 on Wayland, AMD integrated graphics, 16 threads, 30 GB RAM. Two 1920×1080 monitors at 100% scale: HDMI at 75 Hz and the laptop panel at 60 Hz.
 
 ### Test library
 
@@ -250,7 +250,7 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Scroll test: two real EPUBs as rich text in a lazy list and three real PDFs, two of them scans, driven by scripted swipes, with frame times recorded
 - [x] Run the scroll test with Flutter's default renderer and with the Skia renderer
 - [x] Decide: Flutter as it is, with its default renderer (2026-12-02)
-- [ ] Desktop: a window on Plasma Wayland that survives resizing and a change of display scale; decide Wayland or XWayland
+- [x] Desktop: a window on Plasma Wayland survives resizing and moving between the two monitors; Leaf runs as a native Wayland window (2026-12-02). A change of display scale was not tested: both monitors run at 100%.
 - [x] Translation requests to Google from the phone build
 
 ### M1. Read an EPUB
@@ -263,6 +263,7 @@ Each milestone ends with something usable and a measurement on the phone against
 - [ ] Contents panel, progress line and percentage
 - [ ] Note links open in a card; other links inside the book jump, with a way back
 - [ ] Find why a sideways drag over EPUB text draws two slow frames (61 and 50 ms in the probe); nothing moves on screen when it happens
+- [ ] Desktop: the mouse pointer changes shape over text and links (GTK warns about the cursor theme at start)
 
 ### M2. Read a PDF
 
@@ -313,7 +314,8 @@ Each milestone ends with something usable and a measurement on the phone against
 | A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
 | Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`probe/scroll/results/RESULTS.md`). |
 | Reading all page sizes of a long PDF took 2.4 to 3.8 seconds on the phone (388 to 786 pages) | A long PDF could miss the half-second target for opening at the saved place | M2: load pages progressively and measure; remember page sizes from when the book was added if needed |
-| Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663) | Desktop window glitches | Test in M0; XWayland or Flutter 3.47 as fallback |
+| Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663). On this desktop the window check passed: 264 resizes and 8 moves between the monitors. Display scale was not tested, because both monitors run at 100%. | A wrongly sized window if a monitor is ever set to another scale | Run `probe/scroll/tool/desktop_check.py` again after a scale change or a Flutter upgrade; XWayland passed too and is the fallback |
+| Flutter on Linux draws 60 frames a second, also on the 75 Hz monitor | Scrolling there is a little less fluid than the monitor allows | None planned; check again with new Flutter versions |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
 | EPUB files vary more than the ten surveyed | A book shows plainly or wrongly | Parser tests run against all the owner's EPUBs; unknown content falls back to plain text |
 | Very long paragraphs (up to 11,166 characters) are laid out in one piece | A hitch when one scrolls into view | Measure in M1; lay out ahead of the scroll if needed |

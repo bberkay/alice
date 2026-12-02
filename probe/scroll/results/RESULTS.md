@@ -131,6 +131,38 @@ page only about twice as fast (377 ms to 190 ms). Not worth it.
 Of the owner's ten PDFs only this one stores every page as JPEG 2000. One
 other (Kısa Dünya Tarihi) has a few such images.
 
+## Desktop window
+
+Measured on 2026-12-02 on the owner's desktop: Arch Linux, KDE Plasma 6.8.3 on
+Wayland, AMD integrated graphics, two 1920×1080 monitors at 100% scale (HDMI at
+75 Hz, the laptop panel at 60 Hz). `tool/desktop_check.py` opens the Linux
+build with the EPUB on screen and drives the window with KWin scripts: 24
+resizes each confirmed by the app, 240 more in a row, and 4 moves to the other
+monitor and back with a resize on each.
+
+| Run | Steps | Slowest confirmed resize | Frames per second, monitor 1 | Monitor 2 | Worst raster while scrolling | Worst raster in the whole run |
+|---|---|---|---|---|---|---|
+| Wayland, text still | all passed | 97 ms | – | – | – / – ms | 32.4 ms |
+| Wayland, text scrolling | all passed | 89 ms | 60 | 60 | 2.6 / 3.6 ms | 54.2 ms |
+| XWayland, text scrolling | all passed | 103 ms | 60 | 57.1 | 7.3 / 24.3 ms | 24.3 ms |
+
+- Leaf runs as a native Wayland window. XWayland also passed and stays the
+  fallback.
+- Screenshots after the resizes and on the second monitor showed the text
+  filling the window, laid out again for the new width, with Turkish letters
+  drawn correctly.
+- Flutter draws 60 frames a second on both monitors, so the 75 Hz monitor is
+  not used to the full.
+- A frame drawn during a resize costs up to about 50 ms, so the text lags a
+  little behind the window edge while it is dragged.
+- The three test PDFs opened on the desktop with their first screen sharp in
+  0.3 s (text), 0.3 s (Sartre scan) and 0.6 s (Popol Vuh scan).
+- Not tested: a change of display scale, and monitors at different scales.
+  Flutter 3.50 has open reports for those (flutter/flutter #196476), and both
+  monitors here run at 100%.
+- GTK prints "Unable to load from the cursor theme" once at start on Wayland.
+  Whether the mouse pointer changes shape over text is to be checked in M1.
+
 ## First run: both renderers
 
 An earlier version of the probe, with pdfrx's default fling, and with every

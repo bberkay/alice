@@ -11,6 +11,12 @@
 //
 // A long press on the left half of the home screen sends a few sentences to
 // the translation service and logs how long each answer took.
+//
+// On the desktop there is no adb, so the probe drives itself: the environment
+// variable PROBE_AUTO names a scenario to open at once, and PROBE_SCROLL=1
+// keeps an EPUB scrolling up and down. It then also logs every change of the
+// window's size and a line twice a second that shows frames are still drawn
+// (see tool/desktop_check.py).
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -84,6 +90,9 @@ const _sentences = [
   'Whenever I find myself growing grim about the mouth, I account it high time to get to sea.',
 ];
 
+final _auto = Platform.environment['PROBE_AUTO'];
+final _autoScroll = Platform.environment['PROBE_SCROLL'] == '1';
+
 void log(String line) {
   // ignore: avoid_print
   print('LEAFPROBE|$line');
@@ -108,11 +117,34 @@ class Recorder {
   double? _lastY;
   double _travelled = 0;
 
+  /// Frames started and frames fully drawn since the app started.
+  var built = 0;
+  var drawn = 0;
+
+  /// The slowest build and raster among the frames drawn since last asked, in milliseconds.
+  var _worstBuild = 0.0;
+  var _worstRaster = 0.0;
+
+  (double, double) takeWorst() {
+    final worst = (_worstBuild, _worstRaster);
+    _worstBuild = 0;
+    _worstRaster = 0;
+    return worst;
+  }
+
   void _onTimings(List<FrameTiming> timings) {
+    drawn += timings.length;
+    for (final timing in timings) {
+      final build = timing.buildDuration.inMicroseconds / 1000;
+      final raster = timing.rasterDuration.inMicroseconds / 1000;
+      if (build > _worstBuild) _worstBuild = build;
+      if (raster > _worstRaster) _worstRaster = raster;
+    }
     if (_recording) _frames.addAll(timings);
   }
 
   void _onFrame(Duration _) {
+    built++;
     if (!_recording) return;
     final time = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
     _positions.add((time, _travelled, _x));
@@ -190,8 +222,44 @@ void main() {
   runApp(const ProbeApp());
 }
 
-class ProbeApp extends StatelessWidget {
+class ProbeApp extends StatefulWidget {
   const ProbeApp({super.key});
+
+  @override
+  State<ProbeApp> createState() => _ProbeAppState();
+}
+
+class _ProbeAppState extends State<ProbeApp> with WidgetsBindingObserver {
+  String? _lastMetrics;
+  Timer? _alive;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_auto == null) return;
+    WidgetsBinding.instance.addObserver(this);
+    _alive = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      final (build, raster) = recorder.takeWorst();
+      log('ALIVE|${recorder.built}|${recorder.drawn}|${build.toStringAsFixed(1)}|${raster.toStringAsFixed(1)}');
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _alive?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    final size = view.physicalSize;
+    final metrics = '${size.width.round()}x${size.height.round()}|${view.devicePixelRatio}';
+    if (metrics == _lastMetrics) return;
+    _lastMetrics = metrics;
+    log('METRICS|$metrics');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -218,8 +286,14 @@ class _HomeState extends State<Home> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final view = View.of(context);
-      log('INFO|dpr=${view.devicePixelRatio}|size=${view.physicalSize}|refresh=${view.display.refreshRate}');
+      final size = view.physicalSize;
+      log('INFO|${size.width.round()}x${size.height.round()}|dpr=${view.devicePixelRatio}|refresh=${view.display.refreshRate}');
       _announce();
+      final auto = scenarios.indexWhere((scenario) => scenario.id == _auto);
+      if (auto >= 0) {
+        setState(() => _index = auto);
+        _run();
+      }
     });
   }
 
@@ -416,6 +490,22 @@ class _EpubScreenState extends State<EpubScreen> with Probe {
     setState(() => _blocks = blocks);
     log('EPUB|$probeId|blocks=${blocks.length}');
     WidgetsBinding.instance.addPostFrameCallback((_) => contentReady());
+    if (_autoScroll) _scrollForever();
+  }
+
+  /// Keeps the text moving, so the desktop check can resize a busy window.
+  Future<void> _scrollForever() async {
+    await Future<void>.delayed(const Duration(seconds: 4));
+    while (mounted && _scroll.hasClients) {
+      for (final distance in [6000.0, -6000.0]) {
+        if (!mounted || !_scroll.hasClients) return;
+        await _scroll.animateTo(
+          _scroll.offset + distance,
+          duration: const Duration(seconds: 5),
+          curve: Curves.linear,
+        );
+      }
+    }
   }
 
   @override

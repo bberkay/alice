@@ -26,3 +26,16 @@ variable `ORG_GRADLE_PROJECT_enableImpeller=false`.
 
 A long press on the left half of the app's home screen sends five sentences to
 the translation service and logs how long each answer took.
+
+## Desktop window
+
+```sh
+flutter build linux --release
+python3 -I tool/desktop_check.py --label wayland-scrolling --scroll
+python3 -I tool/desktop_check.py --label xwayland-scrolling --scroll --x11
+```
+
+This opens the Linux build on KDE Plasma and resizes and moves its window with
+KWin scripts, checking after every change that the app saw the new size and is
+still drawing. Run it again after a Flutter upgrade or a change of display
+scale.
