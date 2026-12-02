@@ -1,0 +1,685 @@
+{
+ "epub_sel": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 743,
+  "ready_seconds": 3.0,
+  "frames_expected": 1224,
+  "all": {
+   "frames": 1224,
+   "missed": 1,
+   "on_time_percent": 99.9,
+   "longest_hole_ms": 31.0,
+   "slow_build": 0,
+   "slow_raster": 0,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 5.4,
+    "max": 10.1
+   },
+   "raster_ms": {
+    "p50": 4.9,
+    "p90": 6.3,
+    "p99": 8.4,
+    "max": 11.1
+   },
+   "total_ms": {
+    "p50": 7.4,
+    "p90": 9.4,
+    "p99": 13.3,
+    "max": 17.5
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 508,
+    "missed": 1,
+    "on_time_percent": 99.8,
+    "longest_hole_ms": 31.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.7,
+     "p90": 0.9,
+     "p99": 2.1,
+     "max": 6.7
+    },
+    "raster_ms": {
+     "p50": 4.5,
+     "p90": 5.3,
+     "p99": 7.4,
+     "max": 8.7
+    },
+    "total_ms": {
+     "p50": 6.5,
+     "p90": 7.6,
+     "p99": 10.3,
+     "max": 12.3
+    }
+   },
+   "fling": {
+    "frames": 477,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 19.9,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.2,
+     "p90": 1.5,
+     "p99": 6.6,
+     "max": 10.1
+    },
+    "raster_ms": {
+     "p50": 5.4,
+     "p90": 6.3,
+     "p99": 9.2,
+     "max": 11.1
+    },
+    "total_ms": {
+     "p50": 8.1,
+     "p90": 9.6,
+     "p99": 14.5,
+     "max": 17.5
+    }
+   },
+   "fling_back": {
+    "frames": 239,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 17.7,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.3,
+     "p90": 1.5,
+     "p99": 3.1,
+     "max": 3.8
+    },
+    "raster_ms": {
+     "p50": 6.1,
+     "p90": 6.5,
+     "p99": 6.8,
+     "max": 7.2
+    },
+    "total_ms": {
+     "p50": 9.0,
+     "p90": 9.6,
+     "p99": 10.7,
+     "max": 11.4
+    }
+   }
+  }
+ },
+ "epub_plain": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 493,
+  "ready_seconds": 3.1,
+  "frames_expected": 1229,
+  "all": {
+   "frames": 1229,
+   "missed": 1,
+   "on_time_percent": 99.9,
+   "longest_hole_ms": 33.1,
+   "slow_build": 0,
+   "slow_raster": 0,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 5.3,
+    "max": 9.9
+   },
+   "raster_ms": {
+    "p50": 5.2,
+    "p90": 6.9,
+    "p99": 16.0,
+    "max": 16.6
+   },
+   "total_ms": {
+    "p50": 7.7,
+    "p90": 10.1,
+    "p99": 18.8,
+    "max": 19.4
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 512,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 19.8,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.7,
+     "p90": 0.9,
+     "p99": 2.8,
+     "max": 7.5
+    },
+    "raster_ms": {
+     "p50": 4.6,
+     "p90": 5.6,
+     "p99": 8.3,
+     "max": 9.4
+    },
+    "total_ms": {
+     "p50": 6.7,
+     "p90": 8.0,
+     "p99": 10.9,
+     "max": 17.0
+    }
+   },
+   "fling": {
+    "frames": 479,
+    "missed": 1,
+    "on_time_percent": 99.8,
+    "longest_hole_ms": 33.1,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.2,
+     "p90": 1.5,
+     "p99": 6.4,
+     "max": 9.9
+    },
+    "raster_ms": {
+     "p50": 5.8,
+     "p90": 7.5,
+     "p99": 16.2,
+     "max": 16.6
+    },
+    "total_ms": {
+     "p50": 8.6,
+     "p90": 11.1,
+     "p99": 19.1,
+     "max": 19.4
+    }
+   },
+   "fling_back": {
+    "frames": 238,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 17.7,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.3,
+     "p90": 1.6,
+     "p99": 3.2,
+     "max": 3.4
+    },
+    "raster_ms": {
+     "p50": 6.1,
+     "p90": 7.0,
+     "p99": 8.2,
+     "max": 8.6
+    },
+    "total_ms": {
+     "p50": 9.0,
+     "p90": 10.2,
+     "p99": 11.3,
+     "max": 11.6
+    }
+   }
+  }
+ },
+ "epub_long": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 447,
+  "ready_seconds": 3.0,
+  "frames_expected": 1222,
+  "all": {
+   "frames": 1222,
+   "missed": 1,
+   "on_time_percent": 99.9,
+   "longest_hole_ms": 31.1,
+   "slow_build": 0,
+   "slow_raster": 0,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 3.8,
+    "max": 13.1
+   },
+   "raster_ms": {
+    "p50": 5.2,
+    "p90": 6.3,
+    "p99": 8.0,
+    "max": 8.9
+   },
+   "total_ms": {
+    "p50": 7.8,
+    "p90": 9.4,
+    "p99": 11.4,
+    "max": 18.0
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 508,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 18.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.6,
+     "p90": 0.7,
+     "p99": 1.4,
+     "max": 7.1
+    },
+    "raster_ms": {
+     "p50": 4.5,
+     "p90": 4.9,
+     "p99": 6.1,
+     "max": 7.0
+    },
+    "total_ms": {
+     "p50": 6.3,
+     "p90": 7.4,
+     "p99": 8.8,
+     "max": 12.2
+    }
+   },
+   "fling": {
+    "frames": 476,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 18.5,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.2,
+     "p90": 1.6,
+     "p99": 5.7,
+     "max": 13.1
+    },
+    "raster_ms": {
+     "p50": 5.9,
+     "p90": 6.9,
+     "p99": 8.2,
+     "max": 8.9
+    },
+    "total_ms": {
+     "p50": 8.7,
+     "p90": 10.0,
+     "p99": 13.9,
+     "max": 18.0
+    }
+   },
+   "fling_back": {
+    "frames": 238,
+    "missed": 1,
+    "on_time_percent": 99.6,
+    "longest_hole_ms": 31.1,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.3,
+     "p90": 1.6,
+     "p99": 2.9,
+     "max": 3.4
+    },
+    "raster_ms": {
+     "p50": 6.0,
+     "p90": 6.2,
+     "p99": 6.6,
+     "max": 7.8
+    },
+    "total_ms": {
+     "p50": 8.9,
+     "p90": 9.5,
+     "p99": 10.9,
+     "max": 11.2
+    }
+   }
+  }
+ },
+ "pdf_scan": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 475,
+  "ready_seconds": 5.1,
+  "frames_expected": 1166,
+  "all": {
+   "frames": 1166,
+   "missed": 9,
+   "on_time_percent": 99.2,
+   "longest_hole_ms": 46.1,
+   "slow_build": 0,
+   "slow_raster": 3,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 2.1,
+    "p90": 2.9,
+    "p99": 3.4,
+    "max": 15.3
+   },
+   "raster_ms": {
+    "p50": 4.3,
+    "p90": 5.8,
+    "p99": 15.9,
+    "max": 18.7
+   },
+   "total_ms": {
+    "p50": 8.0,
+    "p90": 10.3,
+    "p99": 20.2,
+    "max": 30.4
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 651,
+    "missed": 4,
+    "on_time_percent": 99.4,
+    "longest_hole_ms": 46.1,
+    "slow_build": 0,
+    "slow_raster": 2,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.7,
+     "p90": 2.4,
+     "p99": 2.7,
+     "max": 15.3
+    },
+    "raster_ms": {
+     "p50": 4.1,
+     "p90": 4.8,
+     "p99": 16.2,
+     "max": 18.7
+    },
+    "total_ms": {
+     "p50": 7.3,
+     "p90": 8.7,
+     "p99": 20.1,
+     "max": 22.3
+    }
+   },
+   "fling": {
+    "frames": 344,
+    "missed": 5,
+    "on_time_percent": 98.6,
+    "longest_hole_ms": 32.8,
+    "slow_build": 0,
+    "slow_raster": 1,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.6,
+     "p90": 2.9,
+     "p99": 3.7,
+     "max": 10.3
+    },
+    "raster_ms": {
+     "p50": 5.3,
+     "p90": 6.0,
+     "p99": 12.7,
+     "max": 18.5
+    },
+    "total_ms": {
+     "p50": 9.6,
+     "p90": 10.7,
+     "p99": 26.3,
+     "max": 30.4
+    }
+   },
+   "fling_back": {
+    "frames": 171,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 21.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.7,
+     "p90": 3.0,
+     "p99": 3.4,
+     "max": 4.3
+    },
+    "raster_ms": {
+     "p50": 5.5,
+     "p90": 6.1,
+     "p99": 6.7,
+     "max": 8.1
+    },
+    "total_ms": {
+     "p50": 9.9,
+     "p90": 10.5,
+     "p99": 11.5,
+     "max": 16.6
+    }
+   }
+  }
+ },
+ "pdf_scan2": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 495,
+  "ready_seconds": 5.0,
+  "frames_expected": 1169,
+  "all": {
+   "frames": 1169,
+   "missed": 89,
+   "on_time_percent": 92.9,
+   "longest_hole_ms": 197.2,
+   "slow_build": 0,
+   "slow_raster": 5,
+   "over_33ms": 1,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.9,
+    "p90": 2.9,
+    "p99": 4.8,
+    "max": 13.6
+   },
+   "raster_ms": {
+    "p50": 4.6,
+    "p90": 6.0,
+    "p99": 9.7,
+    "max": 20.5
+   },
+   "total_ms": {
+    "p50": 7.9,
+    "p90": 10.4,
+    "p99": 19.1,
+    "max": 44.1
+   }
+  },
+  "segments": {
+   "part1": {
+    "frames": 1169,
+    "missed": 89,
+    "on_time_percent": 92.9,
+    "longest_hole_ms": 197.2,
+    "slow_build": 0,
+    "slow_raster": 5,
+    "over_33ms": 1,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.9,
+     "p90": 2.9,
+     "p99": 4.8,
+     "max": 13.6
+    },
+    "raster_ms": {
+     "p50": 4.6,
+     "p90": 6.0,
+     "p99": 9.7,
+     "max": 20.5
+    },
+    "total_ms": {
+     "p50": 7.9,
+     "p90": 10.4,
+     "p99": 19.1,
+     "max": 44.1
+    }
+   }
+  }
+ },
+ "pdf_text": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.",
+   "the explicit opt-out. If you need to opt-out, please report a bug describing"
+  ],
+  "cold_start_ms": 476,
+  "ready_seconds": 4.9,
+  "frames_expected": 1156,
+  "all": {
+   "frames": 1156,
+   "missed": 12,
+   "on_time_percent": 99.0,
+   "longest_hole_ms": 37.0,
+   "slow_build": 0,
+   "slow_raster": 4,
+   "over_33ms": 2,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 2.2,
+    "p90": 2.9,
+    "p99": 3.3,
+    "max": 4.1
+   },
+   "raster_ms": {
+    "p50": 4.3,
+    "p90": 5.9,
+    "p99": 8.1,
+    "max": 19.8
+   },
+   "total_ms": {
+    "p50": 8.1,
+    "p90": 10.4,
+    "p99": 21.0,
+    "max": 38.9
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 647,
+    "missed": 3,
+    "on_time_percent": 99.5,
+    "longest_hole_ms": 37.0,
+    "slow_build": 0,
+    "slow_raster": 1,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.8,
+     "p90": 2.4,
+     "p99": 2.7,
+     "max": 3.0
+    },
+    "raster_ms": {
+     "p50": 4.0,
+     "p90": 4.5,
+     "p99": 6.4,
+     "max": 17.5
+    },
+    "total_ms": {
+     "p50": 7.3,
+     "p90": 8.5,
+     "p99": 15.6,
+     "max": 20.0
+    }
+   },
+   "fling": {
+    "frames": 337,
+    "missed": 8,
+    "on_time_percent": 97.7,
+    "longest_hole_ms": 33.0,
+    "slow_build": 0,
+    "slow_raster": 3,
+    "over_33ms": 2,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.6,
+     "p90": 3.0,
+     "p99": 3.6,
+     "max": 3.9
+    },
+    "raster_ms": {
+     "p50": 5.5,
+     "p90": 6.4,
+     "p99": 14.5,
+     "max": 19.8
+    },
+    "total_ms": {
+     "p50": 9.8,
+     "p90": 11.4,
+     "p99": 29.5,
+     "max": 38.9
+    }
+   },
+   "fling_back": {
+    "frames": 172,
+    "missed": 1,
+    "on_time_percent": 99.4,
+    "longest_hole_ms": 31.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.8,
+     "p90": 3.0,
+     "p99": 3.7,
+     "max": 4.1
+    },
+    "raster_ms": {
+     "p50": 5.6,
+     "p90": 5.9,
+     "p99": 7.0,
+     "max": 7.1
+    },
+    "total_ms": {
+     "p50": 10.0,
+     "p90": 10.7,
+     "p99": 11.5,
+     "max": 12.6
+    }
+   }
+  }
+ },
+ "_battery_temperature_c": 29.3
+}

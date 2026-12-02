@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For the translation check on the home screen. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="scroll_probe"
         android:name="${applicationName}"

@@ -3,9 +3,14 @@
 // The home screen is split in two halves so it can be driven with
 // `adb shell input tap` without knowing the layout: the left half runs the
 // scenario shown, the right half moves on to the next one. A scenario starts
-// recording frame times once its content has settled, and BACK ends it and
-// writes the frame times to logcat, where the harness on the desktop reads
-// them (see tool/run_probe.py).
+// recording once its content has settled, and BACK ends it and writes what it
+// recorded to logcat, where the harness on the desktop reads it (see
+// tool/run_probe.py): the engine's frame times, and where the content was at
+// every frame, which shows how far each swipe carried it. A tap in the top
+// left corner marks the start of the next swipe pattern.
+//
+// A long press on the left half of the home screen sends a few sentences to
+// the translation service and logs how long each answer took.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -38,17 +43,29 @@ class Scenario {
   final Kind kind;
   final String asset;
 
-  /// Whether the text is selectable, as it will be in the reader.
+  /// Whether the text is selectable, as it will be in the reader. Turning it
+  /// off made no measurable difference to scrolling (results/RESULTS.md).
   final bool selection;
 }
 
 const scenarios = <Scenario>[
   Scenario('epub_sel', Kind.epub, 'assets/books/epub_tr.json'),
-  Scenario('epub_plain', Kind.epub, 'assets/books/epub_tr.json', selection: false),
   Scenario('epub_long', Kind.epub, 'assets/books/epub_long.json'),
   Scenario('pdf_scan', Kind.pdf, 'assets/books/pdf_scan.pdf'),
   Scenario('pdf_scan2', Kind.pdf, 'assets/books/pdf_scan2.pdf'),
   Scenario('pdf_text', Kind.pdf, 'assets/books/pdf_text.pdf'),
+];
+
+/// Build with --dart-define=TIME_RENDERING=true to time PDFium on its own
+/// before a PDF scenario opens. It delays the scenario by several seconds.
+const _timeRenderingFirst = bool.fromEnvironment('TIME_RENDERING');
+
+const _sentences = [
+  'Call me Ishmael.',
+  'It is a way I have of driving off the spleen and regulating the circulation.',
+  'There now is your insular city of the Manhattoes, belted round by wharves.',
+  'Right and left, the streets take you waterward.',
+  'Whenever I find myself growing grim about the mouth, I account it high time to get to sea.',
 ];
 
 void log(String line) {
@@ -56,21 +73,56 @@ void log(String line) {
   print('LEAFPROBE|$line');
 }
 
-/// Collects the engine's frame timings between [start] and [stopAndDump].
+/// Collects the engine's frame timings and the content's position at every
+/// frame between [start] and [stopAndDump].
 class Recorder {
   Recorder() {
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    SchedulerBinding.instance.addPersistentFrameCallback(_onFrame);
   }
 
   final _frames = <FrameTiming>[];
+  final _positions = <(int, double, double)>[];
+  final _marks = <int>[];
   bool _recording = false;
+
+  // Where the content is, in logical pixels. Set by the scenario on screen.
+  double _x = 0;
+  double _y = 0;
+  double? _lastY;
+  double _travelled = 0;
 
   void _onTimings(List<FrameTiming> timings) {
     if (_recording) _frames.addAll(timings);
   }
 
+  void _onFrame(Duration _) {
+    if (!_recording) return;
+    final time = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds;
+    _positions.add((time, _travelled, _x));
+  }
+
+  /// Reports the content's position. Called by the scenario as it scrolls.
+  void moved(double x, double y) {
+    final last = _lastY;
+    if (last != null) _travelled += (y - last).abs();
+    _lastY = y;
+    _x = x;
+    _y = y;
+  }
+
+  double get y => _y;
+
+  /// Starts a new segment: positions from here on belong to the next pattern.
+  void mark() {
+    if (_recording) _marks.add(_positions.length);
+  }
+
   void start() {
     _frames.clear();
+    _positions.clear();
+    _marks.clear();
+    _travelled = 0;
     _recording = true;
   }
 
@@ -89,8 +141,21 @@ class Recorder {
       // Leave logcat room to keep up.
       if ((i ~/ perLine) % 20 == 19) await Future<void>.delayed(const Duration(milliseconds: 30));
     }
-    log('END|$id|${_frames.length}');
+    final firstPosition = _positions.isEmpty ? 0 : _positions.first.$1;
+    for (var i = 0; i < _positions.length; i += perLine) {
+      final chunk = _positions.skip(i).take(perLine).map((p) {
+        return '${p.$1 - firstPosition},${p.$2.round()},${(p.$3 * 10).round()}';
+      });
+      log('POS|$id|${i ~/ perLine}|${chunk.join(';')}');
+      if ((i ~/ perLine) % 20 == 19) await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+    // Both clocks are the engine's vsync time, so the harness can line them up.
+    log('BASE|$id|$first|$firstPosition|${_marks.join(',')}');
+    log('END|$id|${_frames.length}|${_positions.length}');
     _frames.clear();
+    _positions.clear();
+    _marks.clear();
+    _lastY = null;
   }
 }
 
@@ -98,6 +163,8 @@ late final Recorder recorder;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Needed because the PDF scenarios time PDFium before any viewer exists.
+  pdfrxFlutterInitialize();
   recorder = Recorder();
   runApp(const ProbeApp());
 }
@@ -152,6 +219,36 @@ class _HomeState extends State<Home> {
     _announce();
   }
 
+  /// Asks the translation service the way Leaf will: one request at a time.
+  Future<void> _checkTranslation() async {
+    final client = HttpClient();
+    for (final sentence in _sentences) {
+      final watch = Stopwatch()..start();
+      try {
+        final uri = Uri.https('translate.googleapis.com', '/translate_a/single', {
+          'client': 'gtx',
+          'sl': 'auto',
+          'tl': 'tr',
+          'dt': 't',
+          'q': sentence,
+        });
+        final request = await client.getUrl(uri);
+        final response = await request.close();
+        final body = await response.transform(utf8.decoder).join();
+        var text = '';
+        if (response.statusCode == 200) {
+          final parts = (jsonDecode(body) as List<dynamic>)[0] as List<dynamic>;
+          text = [for (final part in parts) (part as List<dynamic>)[0] as String].join();
+        }
+        log('TRANSLATE|${response.statusCode}|${watch.elapsedMilliseconds}|$text');
+      } on Object catch (error) {
+        log('TRANSLATE|error|${watch.elapsedMilliseconds}|$error');
+      }
+    }
+    client.close();
+    log('TRANSLATE|done');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -161,6 +258,7 @@ class _HomeState extends State<Home> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: _run,
+              onLongPress: _checkTranslation,
               child: Center(child: Text('RUN\n${scenarios[_index].id}', textAlign: TextAlign.center)),
             ),
           ),
@@ -208,7 +306,14 @@ mixin Probe<T extends StatefulWidget> on State<T> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _finish();
       },
-      child: child,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (event) {
+          final size = MediaQuery.sizeOf(context);
+          if (event.position.dx < size.width * 0.3 && event.position.dy < size.height * 0.14) recorder.mark();
+        },
+        child: child,
+      ),
     );
   }
 }
@@ -258,6 +363,7 @@ class EpubScreen extends StatefulWidget {
 
 class _EpubScreenState extends State<EpubScreen> with Probe {
   List<Block>? _blocks;
+  final _scroll = ScrollController();
 
   @override
   String get probeId => widget.scenario.id;
@@ -265,7 +371,14 @@ class _EpubScreenState extends State<EpubScreen> with Probe {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(() => recorder.moved(0, _scroll.offset));
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -286,6 +399,7 @@ class _EpubScreenState extends State<EpubScreen> with Probe {
     Widget body = const SizedBox.expand();
     if (blocks != null) {
       body = ListView.builder(
+        controller: _scroll,
         scrollCacheExtent: const ScrollCacheExtent.pixels(600),
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
         itemCount: blocks.length,
@@ -314,6 +428,7 @@ class PdfScreen extends StatefulWidget {
 
 class _PdfScreenState extends State<PdfScreen> with Probe {
   String? _path;
+  final _controller = PdfViewerController();
 
   @override
   String get probeId => widget.scenario.id;
@@ -332,7 +447,47 @@ class _PdfScreenState extends State<PdfScreen> with Probe {
       final data = await rootBundle.load(widget.scenario.asset);
       await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
     }
+    if (_timeRenderingFirst) await _timeRendering(file.path);
     if (mounted) setState(() => _path = file.path);
+  }
+
+  /// Times PDFium alone: opening the file, then drawing pages at the screen's
+  /// width and at a quarter of it, each on pages not drawn before.
+  Future<void> _timeRendering(String path) async {
+    if (!mounted) return;
+    final width = View.of(context).physicalSize.width;
+    final watch = Stopwatch()..start();
+    final document = await PdfDocument.openFile(path);
+    log('OPEN|$probeId|ms=${watch.elapsedMilliseconds}|pages=${document.pages.length}');
+    Future<void> draw(int number, double targetWidth, String label) async {
+      if (number > document.pages.length) return;
+      final page = document.pages[number - 1];
+      watch.reset();
+      final image = await page.render(fullWidth: targetWidth, fullHeight: targetWidth * page.height / page.width);
+      log('RENDER|$probeId|$label|page=$number|ms=${watch.elapsedMilliseconds}|${image?.width}x${image?.height}');
+      image?.dispose();
+    }
+
+    for (final number in [5, 6, 7]) {
+      await draw(number, width / 4, 'quarter');
+    }
+    for (final number in [8, 9, 10]) {
+      await draw(number, width, 'full');
+    }
+    await document.dispose();
+  }
+
+  void _onMoved() {
+    if (!_controller.isReady) return;
+    final zoom = _controller.currentZoom;
+    final visible = _controller.visibleRect;
+    recorder.moved(visible.left * zoom, visible.top * zoom);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onMoved);
+    super.dispose();
   }
 
   @override
@@ -346,12 +501,23 @@ class _PdfScreenState extends State<PdfScreen> with Probe {
               ? const SizedBox.expand()
               : PdfViewer.file(
                   path,
+                  controller: _controller,
                   params: PdfViewerParams(
                     backgroundColor: _paper,
                     layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
                     pageDropShadow: null,
+                    // The same fling as the EPUB list, and no sideways give at the edges.
+                    scrollPhysics: const ClampingScrollPhysics(),
                     onViewerReady: (document, controller) {
-                      log('PDF|$probeId|pages=${document.pages.length}');
+                      final view = controller.viewSize;
+                      final content = controller.documentSize;
+                      log(
+                        'PDF|$probeId|zoom=${controller.currentZoom.toStringAsFixed(4)}'
+                        '|min=${controller.minScale.toStringAsFixed(4)}'
+                        '|view=${view.width.round()}x${view.height.round()}'
+                        '|document=${content.width.toStringAsFixed(1)}x${content.height.round()}',
+                      );
+                      controller.addListener(_onMoved);
                       contentReady(settle: const Duration(seconds: 5));
                     },
                   ),

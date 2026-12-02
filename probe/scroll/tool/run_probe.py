@@ -5,8 +5,8 @@
         --apk build/probe/impeller.apk --label impeller
 
 For every scenario the app is started fresh, the scenario is opened with taps,
-a fixed set of swipes is played, and BACK makes the app write its frame times
-to logcat. Raw frame times go to results/raw/<label>.json and the statistics to
+four swipe patterns are played, and BACK makes the app write what it recorded
+to logcat. Raw data goes to results/raw/<label>.json and the statistics to
 results/<label>.json.
 """
 import argparse
@@ -18,11 +18,9 @@ import sys
 import time
 
 PACKAGE = "dev.leaf.scroll_probe"
-SCENARIOS = ["epub_sel", "epub_plain", "epub_long", "pdf_scan", "pdf_scan2", "pdf_text"]
+SCENARIOS = ["epub_sel", "epub_long", "pdf_scan", "pdf_scan2", "pdf_text"]
 FRAME_MS = 1000 / 60
-# A pause this long between frames separates one swipe pattern from the next.
-SEGMENT_GAP_MS = 4000
-SEGMENTS = ["read", "fling", "fling_back"]
+PATTERNS = ["read", "fling", "fling_back", "sideways"]
 
 
 class Phone:
@@ -61,22 +59,24 @@ class Phone:
         return "mWakefulness=Awake" in power and "isKeyguardShowing=true" not in window
 
 
-def swipe_script(width, height):
+def patterns(width, height):
+    """The swipes of each pattern, as one shell command per pattern."""
     x = width // 2
-    low, high = int(height * 0.76), int(height * 0.28)
-    read = f"input swipe {x} {low} {x} {high} 1400"
-    fling = f"input swipe {x} {low} {x} {high} 180; sleep 0.8"
-    back = f"input swipe {x} {high} {x} {low} 180; sleep 0.8"
-    return "; ".join(
-        [
-            f"for i in 1 2 3 4 5 6; do {read}; done",
-            "sleep 8",
-            f"for i in 1 2 3 4 5 6 7 8; do {fling}; done",
-            "sleep 8",
-            f"for i in 1 2 3 4; do {back}; done",
-            "sleep 3",
-        ]
-    )
+    low, high, middle = int(height * 0.76), int(height * 0.28), height // 2
+    left, right = int(width * 0.3), int(width * 0.7)
+    return {
+        # Slow drags, the way a page is read.
+        "read": f"for i in 1 2 3 4 5 6; do input swipe {x} {low} {x} {high} 1400; done",
+        # Fast flicks forward, then back.
+        "fling": f"for i in 1 2 3 4 5 6 7 8; do input swipe {x} {low} {x} {high} 180; sleep 0.8; done",
+        "fling_back": f"for i in 1 2 3 4; do input swipe {x} {high} {x} {low} 180; sleep 0.8; done",
+        # Diagonal and sideways drags, which must not move the page sideways.
+        "sideways": (
+            f"input swipe {left} {low} {right} {middle} 400; sleep 0.8; "
+            f"input swipe {right} {low} {left} {middle} 400; sleep 0.8; "
+            f"input swipe {left} {middle} {right} {middle} 400; sleep 0.8"
+        ),
+    }
 
 
 def percentile(values, share):
@@ -86,45 +86,72 @@ def percentile(values, share):
     return ordered[min(len(ordered) - 1, int(round(share * (len(ordered) - 1))))]
 
 
-def statistics(frames):
-    """[frames] is a list of (vsync, build, raster, total), all in milliseconds."""
-    if not frames:
-        return {"frames": 0}
-    build = [f[1] for f in frames]
-    raster = [f[2] for f in frames]
-    total = [f[3] for f in frames]
-    # A frame that should have been drawn but was not shows up as a hole in the
-    # vsync times. Holes over 200 ms are pauses between swipes, not stutter.
-    missed = 0
-    longest_hole = 0.0
-    for previous, current in zip(frames, frames[1:]):
-        gap = current[0] - previous[0]
-        if gap < 200:
-            missed += max(0, round(gap / FRAME_MS) - 1)
-            longest_hole = max(longest_hole, gap)
-    drawn = len(frames)
+def spread(values):
     return {
-        "frames": drawn,
-        "missed": missed,
-        "on_time_percent": round(100 * drawn / (drawn + missed), 1),
-        "longest_hole_ms": round(longest_hole, 1),
-        "slow_build": sum(1 for v in build if v > FRAME_MS),
-        "slow_raster": sum(1 for v in raster if v > FRAME_MS),
-        "over_33ms": sum(1 for v in total if v > 2 * FRAME_MS),
-        "over_50ms": sum(1 for v in total if v > 50),
-        "build_ms": {"p50": round(percentile(build, 0.5), 1), "p90": round(percentile(build, 0.9), 1), "p99": round(percentile(build, 0.99), 1), "max": round(max(build), 1)},
-        "raster_ms": {"p50": round(percentile(raster, 0.5), 1), "p90": round(percentile(raster, 0.9), 1), "p99": round(percentile(raster, 0.99), 1), "max": round(max(raster), 1)},
-        "total_ms": {"p50": round(percentile(total, 0.5), 1), "p90": round(percentile(total, 0.9), 1), "p99": round(percentile(total, 0.99), 1), "max": round(max(total), 1)},
+        "p50": round(percentile(values, 0.5), 1),
+        "p90": round(percentile(values, 0.9), 1),
+        "p99": round(percentile(values, 0.99), 1),
+        "max": round(max(values), 1) if values else 0.0,
     }
 
 
-def split_segments(frames):
-    segments = [[]]
-    for index, frame in enumerate(frames):
-        if index and frame[0] - frames[index - 1][0] > SEGMENT_GAP_MS:
-            segments.append([])
-        segments[-1].append(frame)
-    return segments
+def statistics(positions, frames):
+    """Smoothness of one pattern.
+
+    [positions] holds (time, distance travelled, x) for every frame drawn and
+    [frames] holds (vsync, build, raster, total); times are in milliseconds.
+
+    A frame counts as moving when the content moved in it. Between two moving
+    frames in a row every screen refresh should have brought a new frame, so a
+    longer wait there is stutter the eye can see. Waits of 200 ms and more are
+    the finger resting between swipes.
+    """
+    moving = 0
+    missed = 0
+    longest = 0.0
+    for index in range(2, len(positions)):
+        before, previous, current = positions[index - 2], positions[index - 1], positions[index]
+        if current[1] <= previous[1]:
+            continue
+        moving += 1
+        if previous[1] <= before[1]:
+            continue
+        gap = current[0] - previous[0]
+        if gap < 200:
+            missed += max(0, round(gap / FRAME_MS) - 1)
+            longest = max(longest, gap)
+    xs = [p[2] for p in positions]
+    result = {
+        "moving_frames": moving,
+        "missed_refreshes": missed,
+        "smooth_percent": round(100 * moving / (moving + missed), 1) if moving else None,
+        "longest_wait_ms": round(longest, 1),
+        "travelled_px": round(positions[-1][1] - positions[0][1]) if positions else 0,
+        "sideways_px": round(max(xs) - min(xs), 1) if xs else 0.0,
+    }
+    if frames:
+        result.update(
+            {
+                "frames": len(frames),
+                "slow_build": sum(1 for f in frames if f[1] > FRAME_MS),
+                "slow_raster": sum(1 for f in frames if f[2] > FRAME_MS),
+                "build_ms": spread([f[1] for f in frames]),
+                "raster_ms": spread([f[2] for f in frames]),
+            }
+        )
+    return result
+
+
+def chunks(lines, kind, name):
+    found = {}
+    for line in lines:
+        match = re.search(rf"LEAFPROBE\|{kind}\|{name}\|(\d+)\|(.*)", line)
+        if match:
+            found[int(match.group(1))] = match.group(2)
+    entries = []
+    for key in sorted(found):
+        entries.extend(tuple(int(v) for v in entry.split(",")) for entry in found[key].split(";"))
+    return entries
 
 
 def run_scenario(phone, index, name, width, height):
@@ -141,38 +168,52 @@ def run_scenario(phone, index, name, width, height):
             return {"error": f"could not select scenario {index}"}
     phone.shell(f"input tap {width // 4} {height // 2}")
     opened = time.time()
-    if not phone.wait_for(rf"LEAFPROBE\|READY\|{name}", 120):
+    if not phone.wait_for(rf"LEAFPROBE\|READY\|{name}", 180):
         return {"error": "the scenario never became ready"}
     ready_seconds = round(time.time() - opened, 1)
-    phone.shell(swipe_script(width, height), timeout=300)
+    notes = [
+        line.split("LEAFPROBE|", 1)[1]
+        for line in phone.log_lines()
+        if re.search(rf"LEAFPROBE\|(OPEN|RENDER|PDF|EPUB)\|{name}", line)
+    ]
+    commands = patterns(width, height)
+    for pattern in PATTERNS:
+        # A tap in the top left corner tells the app a new pattern starts.
+        phone.shell(f"input tap {width // 10} {height // 10}")
+        phone.shell(commands[pattern], timeout=300)
+        time.sleep(3)
     phone.shell("input keyevent KEYCODE_BACK")
     end = phone.wait_for(rf"LEAFPROBE\|END\|{name}\|", 60)
     if not end:
-        return {"error": "no frame data came back"}
-    chunks = {}
-    for line in phone.log_lines():
-        match = re.search(rf"LEAFPROBE\|DATA\|{name}\|(\d+)\|(.*)", line)
-        if match:
-            chunks[int(match.group(1))] = match.group(2)
-    frames = []
-    for key in sorted(chunks):
-        for entry in chunks[key].split(";"):
-            vsync, build, raster, total = (int(v) / 1000 for v in entry.split(","))
-            frames.append((vsync, build, raster, total))
-    expected = int(end.rsplit("|", 1)[1])
-    segments = split_segments(frames)
+        return {"error": "nothing came back"}
+    lines = phone.log_lines()
+    base = next((line for line in lines if f"LEAFPROBE|BASE|{name}|" in line), None)
+    if not base:
+        return {"error": "the recording is incomplete"}
+    _, _, _, frame_base, position_base, marks = base.strip().split("|", 5)
+    marks = [int(m) for m in marks.split(",") if m]
+    # Absolute times in milliseconds, so frames and positions line up.
+    frames = [((int(frame_base) + v) / 1000, b / 1000, r / 1000, t / 1000) for v, b, r, t in chunks(lines, "DATA", name)]
+    positions = [((int(position_base) + t) / 1000, travelled, x / 10) for t, travelled, x in chunks(lines, "POS", name)]
+    expected_frames, expected_positions = (int(v) for v in end.strip().split("|")[3:5])
     result = {
         "renderer": renderer,
         "cold_start_ms": int(cold.group(1)) if cold else None,
         "ready_seconds": ready_seconds,
-        "frames_expected": expected,
-        "all": statistics(frames),
-        "segments": {
-            (SEGMENTS[i] if len(segments) == len(SEGMENTS) else f"part{i + 1}"): statistics(segment)
-            for i, segment in enumerate(segments)
-        },
+        "notes": notes,
+        "complete": len(frames) == expected_frames and len(positions) == expected_positions and len(marks) == len(PATTERNS),
+        "patterns": {},
     }
-    return result, frames
+    bounds = marks + [len(positions)]
+    for number, pattern in enumerate(PATTERNS[: len(marks)]):
+        part = positions[bounds[number] : bounds[number + 1]]
+        if not part:
+            result["patterns"][pattern] = {"moving_frames": 0}
+            continue
+        start = part[0][0]
+        end_time = positions[bounds[number + 1]][0] if bounds[number + 1] < len(positions) else float("inf")
+        result["patterns"][pattern] = statistics(part, [f for f in frames if start <= f[0] < end_time])
+    return result, {"frames": frames, "positions": positions, "marks": marks}
 
 
 def main():
@@ -203,13 +244,14 @@ def main():
             print(name, "FAILED:", outcome["error"], flush=True)
             continue
         summary[name], raw[name] = outcome
-        stats = summary[name]["all"]
-        print(
-            f"{name}: {stats['frames']} frames, {stats['on_time_percent']}% on time, "
-            f"slow raster {stats['slow_raster']}, slow build {stats['slow_build']}, "
-            f"over 50 ms {stats['over_50ms']}, worst {stats['total_ms']['max']} ms",
-            flush=True,
-        )
+        for pattern, stats in summary[name]["patterns"].items():
+            print(
+                f"{name} {pattern}: {stats.get('smooth_percent')}% smooth, "
+                f"{stats.get('missed_refreshes')} missed of {stats.get('moving_frames')}, "
+                f"longest wait {stats.get('longest_wait_ms')} ms, travelled {stats.get('travelled_px')} px, "
+                f"sideways {stats.get('sideways_px')} px",
+                flush=True,
+            )
     phone.shell(f"am force-stop {PACKAGE}")
     battery = re.search(r"temperature: (\d+)", phone.shell("dumpsys battery"))
     summary["_battery_temperature_c"] = int(battery.group(1)) / 10 if battery else None

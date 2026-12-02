@@ -73,7 +73,7 @@ One codebase in Dart, built with Flutter for both platforms.
 
 | Layer | Choice | Maturity | Role |
 |---|---|---|---|
-| Framework | Flutter 3.50 (Dart 3.14) | Stable, with two open concerns (section 11) | Interface and app logic on Linux and Android |
+| Framework | Flutter 3.50 (Dart 3.14) | Stable; passed the scroll test on the phone; one open concern on the desktop (section 11) | Interface and app logic on Linux and Android |
 | EPUB | Own small parser feeding Flutter's text layout | To be built | Turns each chapter into paragraphs, headings, images and so on |
 | PDF | pdfrx 3.2, built on PDFium | Stable | Scrolling viewer with zoom and text selection |
 | Local data | Plain JSON files | Simple | Same layout as the cloud bucket, no database |
@@ -99,12 +99,12 @@ Free allowances at the time of planning: B2 gives 10 GB of storage with free tra
 
 | If this fails | Switch to | Cost |
 |---|---|---|
-| Flutter's default renderer (Impeller) stutters on the phone's GPU | Flutter's older Skia renderer, switched on in the Android manifest | That switch is deprecated, so the Flutter version would be frozen |
-| Both Flutter renderers stutter on the phone | A native Android interface for the phone, Flutter kept on the desktop | Two interfaces to build |
 | Flutter 3.50 misbehaves on Plasma Wayland | Run the desktop app through XWayland, or build with Flutter 3.47 | None the owner would notice |
 | Google refuses the keyless endpoint, or the quality disappoints | Gemini API free tier, with a key from the owner's Google account | Slower replies, one key to create |
 | B2 signup does not work | Koofr free plan over WebDAV | Its free-plan WebDAV access is unconfirmed |
 | pdfrx's selection does not fit the translation panel | PDFium's text API directly, with an own selection layer | More work |
+
+No renderer fallback is planned. The scroll test on the phone passed with Flutter's default renderer (`probe/scroll/results/RESULTS.md`). The probe stays in the repository so the test can be repeated after a Flutter upgrade.
 
 ### Build tools on the desktop
 
@@ -192,13 +192,14 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 - Every result is cached per book, so the same selection is instant the second time.
 - When there is no connection, or Google refuses, the panel says so in one line.
 - The Google endpoint is unofficial. Requests are sent one at a time and only for selections, never for whole pages.
+- Measured from the phone on 2026-12-02: five of five sentences were answered, in 0.3 to 0.8 seconds each.
 
 ## 8. Screens
 
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
 1. **Library.** Only the cover grid, most recently read first, with a thin progress line under each cover. A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
-2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title, contents, text size, light or dark, percentage.
+2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title, contents, text size, light or dark, percentage. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
 
@@ -246,11 +247,11 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Install Flutter into `~/.local/share/flutter` and the Android SDK and NDK into `~/.local/share/android-sdk` (2026-12-02; an empty test app built for Linux and for 64-bit Android)
 - [x] Phone connected for debugging; model, Android 11 and 64-bit confirmed (2026-12-02)
 - [x] Build the scroll test app and its runner (`probe/scroll`)
-- [ ] Scroll test: one real EPUB chapter as rich text in a lazy list and one real scanned PDF, driven by a scripted scroll, with frame times recorded
-- [ ] Run the scroll test with Flutter's default renderer and with the Skia renderer
-- [ ] Decide: Flutter as it is, Flutter with Skia, or a fallback from section 4
+- [x] Scroll test: two real EPUBs as rich text in a lazy list and three real PDFs, two of them scans, driven by scripted swipes, with frame times recorded
+- [x] Run the scroll test with Flutter's default renderer and with the Skia renderer
+- [x] Decide: Flutter as it is, with its default renderer (2026-12-02)
 - [ ] Desktop: a window on Plasma Wayland that survives resizing and a change of display scale; decide Wayland or XWayland
-- [ ] One translation request to Google from the phone build
+- [x] Translation requests to Google from the phone build
 
 ### M1. Read an EPUB
 
@@ -261,13 +262,16 @@ Each milestone ends with something usable and a measurement on the phone against
 - [ ] Save and restore the reading position
 - [ ] Contents panel, progress line and percentage
 - [ ] Note links open in a card; other links inside the book jump, with a way back
+- [ ] Find why a sideways drag over EPUB text draws two slow frames (61 and 50 ms in the probe); nothing moves on screen when it happens
 
 ### M2. Read a PDF
 
-- [ ] Viewer: continuous scroll, fit to width, pinch zoom
+- [ ] Viewer: continuous scroll, fit to width, pinch zoom, the same fling as EPUB, no sideways movement unless zoomed in
 - [ ] The PDF's own table of contents in the contents panel
 - [ ] Save and restore the reading position; progress
 - [ ] Dark mode for pages
+- [ ] Slow scans: show a rough page first, keep drawn pages on disk, and draw ahead of the reading direction
+- [ ] Open a long PDF at the saved place within the target in section 3
 - [ ] Measure with the largest scanned PDFs
 
 ### M3. Library
@@ -305,7 +309,9 @@ Each milestone ends with something usable and a measurement on the phone against
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Flutter's Impeller renderer on the phone's GPU. One report (flutter/flutter #193009, September 2026) measured every scroll frame late on a PowerVR GE8320 phone, while Skia was smooth. It was closed without a minimal reproduction, and its screen had four see-through full-screen layers, far heavier than a page of text. | Scrolling could stutter on the one device that matters most | The M0 scroll test decides before anything else is built; fallbacks in section 4 |
+| A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
+| Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan | Blank or rough pages when such a book is opened or flicked through quickly | M2: rough page first, drawn pages kept on disk, drawing ahead |
+| Reading all page sizes of a long PDF took 2.4 to 3.8 seconds on the phone (388 to 786 pages) | A long PDF could miss the half-second target for opening at the saved place | M2: load pages progressively and measure; remember page sizes from when the book was added if needed |
 | Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663) | Desktop window glitches | Test in M0; XWayland or Flutter 3.47 as fallback |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
 | EPUB files vary more than the ten surveyed | A book shows plainly or wrongly | Parser tests run against all the owner's EPUBs; unknown content falls back to plain text |
@@ -325,7 +331,7 @@ Each milestone ends with something usable and a measurement on the phone against
 | Top priority | Feels fast on the phone; size and memory do not matter |
 | Interface | As empty as possible; no options for other tastes |
 | Reading mode | Continuous scroll only; progress as a percentage |
-| Technology | Flutter and PDFium, pending the M0 test on the phone |
+| Technology | Flutter with its default renderer, and PDFium; confirmed by the scroll test on the phone on 2026-12-02 |
 | Signups | No payment card anywhere; a phone number is acceptable |
 | Sync | Backblaze B2, book files plus reading position |
 | Translation | Google's keyless endpoint, selected text only, into Turkish by default |

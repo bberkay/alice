@@ -1,0 +1,707 @@
+{
+ "epub_sel": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 697,
+  "ready_seconds": 3.1,
+  "frames_expected": 1212,
+  "all": {
+   "frames": 1212,
+   "missed": 3,
+   "on_time_percent": 99.8,
+   "longest_hole_ms": 49.0,
+   "slow_build": 0,
+   "slow_raster": 2,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 5.4,
+    "max": 10.0
+   },
+   "raster_ms": {
+    "p50": 6.8,
+    "p90": 8.6,
+    "p99": 11.7,
+    "max": 17.8
+   },
+   "total_ms": {
+    "p50": 9.2,
+    "p90": 11.6,
+    "p99": 16.7,
+    "max": 23.7
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 507,
+    "missed": 2,
+    "on_time_percent": 99.6,
+    "longest_hole_ms": 49.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.7,
+     "p90": 0.9,
+     "p99": 2.3,
+     "max": 6.4
+    },
+    "raster_ms": {
+     "p50": 6.0,
+     "p90": 7.3,
+     "p99": 11.3,
+     "max": 14.2
+    },
+    "total_ms": {
+     "p50": 8.0,
+     "p90": 9.5,
+     "p99": 14.7,
+     "max": 17.6
+    }
+   },
+   "fling": {
+    "frames": 475,
+    "missed": 1,
+    "on_time_percent": 99.8,
+    "longest_hole_ms": 31.0,
+    "slow_build": 0,
+    "slow_raster": 2,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.1,
+     "p90": 1.6,
+     "p99": 6.1,
+     "max": 10.0
+    },
+    "raster_ms": {
+     "p50": 7.3,
+     "p90": 9.0,
+     "p99": 14.1,
+     "max": 17.8
+    },
+    "total_ms": {
+     "p50": 10.0,
+     "p90": 12.4,
+     "p99": 17.9,
+     "max": 23.7
+    }
+   },
+   "fling_back": {
+    "frames": 230,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 21.6,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.3,
+     "p90": 1.7,
+     "p99": 3.3,
+     "max": 3.7
+    },
+    "raster_ms": {
+     "p50": 8.1,
+     "p90": 8.5,
+     "p99": 9.2,
+     "max": 10.0
+    },
+    "total_ms": {
+     "p50": 11.1,
+     "p90": 11.7,
+     "p99": 13.1,
+     "max": 13.5
+    }
+   }
+  }
+ },
+ "epub_plain": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 476,
+  "ready_seconds": 3.1,
+  "frames_expected": 1230,
+  "all": {
+   "frames": 1230,
+   "missed": 1,
+   "on_time_percent": 99.9,
+   "longest_hole_ms": 32.7,
+   "slow_build": 0,
+   "slow_raster": 7,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 5.6,
+    "max": 9.2
+   },
+   "raster_ms": {
+    "p50": 7.0,
+    "p90": 9.1,
+    "p99": 16.4,
+    "max": 20.9
+   },
+   "total_ms": {
+    "p50": 9.6,
+    "p90": 12.3,
+    "p99": 18.8,
+    "max": 23.0
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 514,
+    "missed": 1,
+    "on_time_percent": 99.8,
+    "longest_hole_ms": 32.7,
+    "slow_build": 0,
+    "slow_raster": 1,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.7,
+     "p90": 0.9,
+     "p99": 2.5,
+     "max": 7.9
+    },
+    "raster_ms": {
+     "p50": 6.2,
+     "p90": 7.3,
+     "p99": 13.1,
+     "max": 20.9
+    },
+    "total_ms": {
+     "p50": 8.2,
+     "p90": 9.7,
+     "p99": 14.9,
+     "max": 23.0
+    }
+   },
+   "fling": {
+    "frames": 478,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 17.8,
+    "slow_build": 0,
+    "slow_raster": 3,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.1,
+     "p90": 1.5,
+     "p99": 6.1,
+     "max": 9.2
+    },
+    "raster_ms": {
+     "p50": 8.0,
+     "p90": 9.6,
+     "p99": 15.8,
+     "max": 19.0
+    },
+    "total_ms": {
+     "p50": 10.6,
+     "p90": 13.0,
+     "p99": 18.6,
+     "max": 22.1
+    }
+   },
+   "fling_back": {
+    "frames": 238,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 17.7,
+    "slow_build": 0,
+    "slow_raster": 3,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.3,
+     "p90": 1.5,
+     "p99": 3.4,
+     "max": 4.2
+    },
+    "raster_ms": {
+     "p50": 8.2,
+     "p90": 14.8,
+     "p99": 16.7,
+     "max": 16.9
+    },
+    "total_ms": {
+     "p50": 11.2,
+     "p90": 17.9,
+     "p99": 19.3,
+     "max": 19.4
+    }
+   }
+  }
+ },
+ "epub_long": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 498,
+  "ready_seconds": 3.1,
+  "frames_expected": 1224,
+  "all": {
+   "frames": 1224,
+   "missed": 0,
+   "on_time_percent": 100.0,
+   "longest_hole_ms": 19.9,
+   "slow_build": 0,
+   "slow_raster": 4,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.0,
+    "p90": 1.4,
+    "p99": 3.8,
+    "max": 13.1
+   },
+   "raster_ms": {
+    "p50": 6.6,
+    "p90": 9.0,
+    "p99": 16.4,
+    "max": 17.7
+   },
+   "total_ms": {
+    "p50": 9.1,
+    "p90": 12.1,
+    "p99": 18.9,
+    "max": 19.7
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 509,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 17.7,
+    "slow_build": 0,
+    "slow_raster": 1,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 0.6,
+     "p90": 0.8,
+     "p99": 1.9,
+     "max": 7.3
+    },
+    "raster_ms": {
+     "p50": 6.1,
+     "p90": 6.8,
+     "p99": 16.3,
+     "max": 16.8
+    },
+    "total_ms": {
+     "p50": 8.0,
+     "p90": 9.3,
+     "p99": 18.5,
+     "max": 19.1
+    }
+   },
+   "fling": {
+    "frames": 476,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 18.0,
+    "slow_build": 0,
+    "slow_raster": 3,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.2,
+     "p90": 1.5,
+     "p99": 6.1,
+     "max": 13.1
+    },
+    "raster_ms": {
+     "p50": 7.8,
+     "p90": 15.2,
+     "p99": 16.5,
+     "max": 17.7
+    },
+    "total_ms": {
+     "p50": 10.5,
+     "p90": 18.0,
+     "p99": 19.1,
+     "max": 19.7
+    }
+   },
+   "fling_back": {
+    "frames": 239,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 19.9,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.2,
+     "p90": 1.6,
+     "p99": 2.7,
+     "max": 3.2
+    },
+    "raster_ms": {
+     "p50": 7.9,
+     "p90": 8.9,
+     "p99": 9.5,
+     "max": 13.3
+    },
+    "total_ms": {
+     "p50": 10.7,
+     "p90": 11.8,
+     "p99": 12.9,
+     "max": 16.7
+    }
+   }
+  }
+ },
+ "pdf_scan": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 506,
+  "ready_seconds": 5.1,
+  "frames_expected": 1159,
+  "all": {
+   "frames": 1159,
+   "missed": 19,
+   "on_time_percent": 98.4,
+   "longest_hole_ms": 130.6,
+   "slow_build": 1,
+   "slow_raster": 0,
+   "over_33ms": 1,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.9,
+    "p90": 2.8,
+    "p99": 3.3,
+    "max": 23.6
+   },
+   "raster_ms": {
+    "p50": 4.0,
+    "p90": 5.2,
+    "p99": 6.4,
+    "max": 8.8
+   },
+   "total_ms": {
+    "p50": 7.5,
+    "p90": 9.6,
+    "p99": 17.6,
+    "max": 34.8
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 646,
+    "missed": 7,
+    "on_time_percent": 98.9,
+    "longest_hole_ms": 97.9,
+    "slow_build": 1,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.7,
+     "p90": 2.4,
+     "p99": 2.7,
+     "max": 23.6
+    },
+    "raster_ms": {
+     "p50": 3.8,
+     "p90": 4.2,
+     "p99": 5.1,
+     "max": 6.3
+    },
+    "total_ms": {
+     "p50": 6.9,
+     "p90": 8.0,
+     "p99": 14.3,
+     "max": 29.5
+    }
+   },
+   "fling": {
+    "frames": 340,
+    "missed": 12,
+    "on_time_percent": 96.6,
+    "longest_hole_ms": 130.6,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 1,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.5,
+     "p90": 2.9,
+     "p99": 3.5,
+     "max": 4.0
+    },
+    "raster_ms": {
+     "p50": 5.0,
+     "p90": 5.7,
+     "p99": 7.4,
+     "max": 8.8
+    },
+    "total_ms": {
+     "p50": 9.0,
+     "p90": 10.0,
+     "p99": 24.8,
+     "max": 34.8
+    }
+   },
+   "fling_back": {
+    "frames": 173,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 19.6,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.7,
+     "p90": 3.0,
+     "p99": 3.3,
+     "max": 3.8
+    },
+    "raster_ms": {
+     "p50": 5.0,
+     "p90": 5.3,
+     "p99": 5.6,
+     "max": 5.9
+    },
+    "total_ms": {
+     "p50": 9.3,
+     "p90": 9.7,
+     "p99": 10.3,
+     "max": 10.4
+    }
+   }
+  }
+ },
+ "pdf_scan2": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 528,
+  "ready_seconds": 5.0,
+  "frames_expected": 1199,
+  "all": {
+   "frames": 1199,
+   "missed": 64,
+   "on_time_percent": 94.9,
+   "longest_hole_ms": 182.4,
+   "slow_build": 0,
+   "slow_raster": 0,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 1.9,
+    "p90": 3.0,
+    "p99": 5.1,
+    "max": 14.5
+   },
+   "raster_ms": {
+    "p50": 4.0,
+    "p90": 5.3,
+    "p99": 7.1,
+    "max": 13.3
+   },
+   "total_ms": {
+    "p50": 7.2,
+    "p90": 9.7,
+    "p99": 14.9,
+    "max": 26.2
+   }
+  },
+  "segments": {
+   "part1": {
+    "frames": 1008,
+    "missed": 31,
+    "on_time_percent": 97.0,
+    "longest_hole_ms": 182.4,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.8,
+     "p90": 2.9,
+     "p99": 4.8,
+     "max": 13.3
+    },
+    "raster_ms": {
+     "p50": 3.9,
+     "p90": 5.3,
+     "p99": 6.9,
+     "max": 9.5
+    },
+    "total_ms": {
+     "p50": 7.1,
+     "p90": 9.6,
+     "p99": 14.3,
+     "max": 21.9
+    }
+   },
+   "part2": {
+    "frames": 191,
+    "missed": 33,
+    "on_time_percent": 85.3,
+    "longest_hole_ms": 178.1,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.5,
+     "p90": 3.2,
+     "p99": 7.7,
+     "max": 14.5
+    },
+    "raster_ms": {
+     "p50": 4.5,
+     "p90": 5.5,
+     "p99": 7.7,
+     "max": 13.3
+    },
+    "total_ms": {
+     "p50": 8.5,
+     "p90": 10.6,
+     "p99": 20.6,
+     "max": 26.2
+    }
+   }
+  }
+ },
+ "pdf_text": {
+  "renderer": [
+   "[IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES)."
+  ],
+  "cold_start_ms": 458,
+  "ready_seconds": 5.0,
+  "frames_expected": 1154,
+  "all": {
+   "frames": 1154,
+   "missed": 23,
+   "on_time_percent": 98.0,
+   "longest_hole_ms": 117.8,
+   "slow_build": 0,
+   "slow_raster": 0,
+   "over_33ms": 0,
+   "over_50ms": 0,
+   "build_ms": {
+    "p50": 2.0,
+    "p90": 2.8,
+    "p99": 3.2,
+    "max": 11.7
+   },
+   "raster_ms": {
+    "p50": 4.0,
+    "p90": 5.3,
+    "p99": 6.9,
+    "max": 15.6
+   },
+   "total_ms": {
+    "p50": 7.6,
+    "p90": 9.8,
+    "p99": 21.7,
+    "max": 33.1
+   }
+  },
+  "segments": {
+   "read": {
+    "frames": 649,
+    "missed": 9,
+    "on_time_percent": 98.6,
+    "longest_hole_ms": 117.8,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 1.7,
+     "p90": 2.4,
+     "p99": 2.6,
+     "max": 3.0
+    },
+    "raster_ms": {
+     "p50": 3.7,
+     "p90": 4.3,
+     "p99": 5.5,
+     "max": 15.6
+    },
+    "total_ms": {
+     "p50": 6.9,
+     "p90": 8.2,
+     "p99": 10.6,
+     "max": 29.8
+    }
+   },
+   "fling": {
+    "frames": 334,
+    "missed": 14,
+    "on_time_percent": 96.0,
+    "longest_hole_ms": 49.0,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.5,
+     "p90": 3.0,
+     "p99": 3.9,
+     "max": 11.7
+    },
+    "raster_ms": {
+     "p50": 5.0,
+     "p90": 6.2,
+     "p99": 8.2,
+     "max": 13.5
+    },
+    "total_ms": {
+     "p50": 9.2,
+     "p90": 10.9,
+     "p99": 30.6,
+     "max": 33.1
+    }
+   },
+   "fling_back": {
+    "frames": 171,
+    "missed": 0,
+    "on_time_percent": 100.0,
+    "longest_hole_ms": 21.7,
+    "slow_build": 0,
+    "slow_raster": 0,
+    "over_33ms": 0,
+    "over_50ms": 0,
+    "build_ms": {
+     "p50": 2.7,
+     "p90": 3.0,
+     "p99": 3.1,
+     "max": 3.3
+    },
+    "raster_ms": {
+     "p50": 5.0,
+     "p90": 5.2,
+     "p99": 6.5,
+     "max": 6.7
+    },
+    "total_ms": {
+     "p50": 9.2,
+     "p90": 9.8,
+     "p99": 10.5,
+     "max": 11.0
+    }
+   }
+  }
+ },
+ "_battery_temperature_c": 29.2
+}
