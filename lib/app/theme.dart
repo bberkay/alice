@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Leaf's colours, light and dark. The values come from the concept screens;
@@ -74,6 +75,30 @@ class LeafColors extends ThemeExtension<LeafColors> {
 /// Corner radii: 10 on controls, 14 on cards.
 const controlRadius = BorderRadius.all(Radius.circular(10));
 const cardRadius = BorderRadius.all(Radius.circular(14));
+
+/// Gives the phone's own bars, above and below the app, the colour of the page
+/// between them.
+class SystemBars extends StatelessWidget {
+  const SystemBars({super.key, required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = Theme.of(context).brightness == Brightness.dark ? Brightness.light : Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: color,
+        statusBarIconBrightness: icons,
+        systemNavigationBarColor: color,
+        systemNavigationBarDividerColor: color,
+        systemNavigationBarIconBrightness: icons,
+      ),
+      child: child,
+    );
+  }
+}
 
 /// The way to a new screen: a fade short enough to feel like no wait at all.
 Route<T> leafRoute<T>(WidgetBuilder builder) {

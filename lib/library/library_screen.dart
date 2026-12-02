@@ -82,63 +82,66 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: widget.library,
-          builder: (context, child) {
-            final books = widget.library.books;
-            return Column(
-              children: [
-                SizedBox(
-                  height: 56,
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 20),
-                      Expanded(child: Text('Leaf', style: interface(18, colors.text, weight: 600))),
-                      if (_busy)
-                        const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-                        )
-                      else
-                        IconButton(icon: const Icon(Icons.add), tooltip: 'Add a book', onPressed: _pick),
-                      const SizedBox(width: 8),
-                    ],
+    return SystemBars(
+      color: colors.background,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: widget.library,
+            builder: (context, child) {
+              final books = widget.library.books;
+              return Column(
+                children: [
+                  SizedBox(
+                    height: 56,
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 20),
+                        Expanded(child: Text('Leaf', style: interface(18, colors.text, weight: 600))),
+                        if (_busy)
+                          const Padding(
+                            padding: EdgeInsets.all(14),
+                            child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                          )
+                        else
+                          IconButton(icon: const Icon(Icons.add), tooltip: 'Add a book', onPressed: _pick),
+                        const SizedBox(width: 8),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: books.isEmpty
-                      ? Center(child: Text('Add a book with +', style: interface(14, colors.secondary)))
-                      : ListView.builder(
-                          itemCount: books.length,
-                          itemBuilder: (context, index) {
-                            final book = books[index];
-                            final progress = widget.library.stateOf(book.hash)?.progress;
-                            final details = [
-                              ?book.author,
-                              if (progress != null) '${(progress * 100).floor()}%',
-                            ].join(' · ');
-                            return InkWell(
-                              onTap: () => _open(book),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(book.title, style: interface(15, colors.text, weight: 500, height: 1.3)),
-                                    if (details.isNotEmpty)
-                                      Text(details, style: interface(13, colors.secondary, height: 1.5)),
-                                  ],
+                  Expanded(
+                    child: books.isEmpty
+                        ? Center(child: Text('Add a book with +', style: interface(14, colors.secondary)))
+                        : ListView.builder(
+                            itemCount: books.length,
+                            itemBuilder: (context, index) {
+                              final book = books[index];
+                              final progress = widget.library.stateOf(book.hash)?.progress;
+                              final details = [
+                                ?book.author,
+                                if (progress != null) '${(progress * 100).floor()}%',
+                              ].join(' · ');
+                              return InkWell(
+                                onTap: () => _open(book),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(book.title, style: interface(15, colors.text, weight: 500, height: 1.3)),
+                                      if (details.isNotEmpty)
+                                        Text(details, style: interface(13, colors.secondary, height: 1.5)),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            );
-          },
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -171,6 +171,14 @@ void main() {
     expect(() => parseEpub(Uint8List.fromList(utf8.encode('not a zip at all'))), throwsA(isA<BookFormatException>()));
   });
 
+  test('refuses a book with nothing in it', () {
+    final empty = buildEpub(chapters: {'a.xhtml': xhtml(''), 'b.xhtml': xhtml('<p> </p>')});
+    expect(
+      () => parseEpub(empty),
+      throwsA(isA<BookFormatException>().having((e) => e.message, 'message', contains('nothing in it'))),
+    );
+  });
+
   test('refuses copy-protected books', () {
     final protected = buildEpub(
       chapters: {'a.xhtml': xhtml('<p>a</p>')},

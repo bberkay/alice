@@ -242,101 +242,104 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final settings = widget.settings;
-    return Scaffold(
-      backgroundColor: colors.surface,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: SafeArea(
-              bottom: false,
-              child: Listener(
-                onPointerDown: _onPointerDown,
-                onPointerUp: _onPointerUp,
-                child: Focus(
-                  autofocus: true,
-                  onKeyEvent: _onKey,
-                  child: SelectionArea(
-                    onSelectionChanged: (selection) {
-                      final has = selection != null && selection.plainText.isNotEmpty;
-                      // The tap that clears a selection is not a tap for the bar.
-                      if (_hasSelection && !has) _selectionTime = _clock.elapsed;
-                      _hasSelection = has;
-                    },
-                    child: BlockList(
-                      book: widget.book,
-                      initial: _position,
-                      style: _style(context),
-                      controller: _list,
-                      onLink: _onLink,
-                      onMoved: _onMoved,
+    return SystemBars(
+      color: colors.surface,
+      child: Scaffold(
+        backgroundColor: colors.surface,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: SafeArea(
+                bottom: false,
+                child: Listener(
+                  onPointerDown: _onPointerDown,
+                  onPointerUp: _onPointerUp,
+                  child: Focus(
+                    autofocus: true,
+                    onKeyEvent: _onKey,
+                    child: SelectionArea(
+                      onSelectionChanged: (selection) {
+                        final has = selection != null && selection.plainText.isNotEmpty;
+                        // The tap that clears a selection is not a tap for the bar.
+                        if (_hasSelection && !has) _selectionTime = _clock.elapsed;
+                        _hasSelection = has;
+                      },
+                      child: BlockList(
+                        book: widget.book,
+                        initial: _position,
+                        style: _style(context),
+                        controller: _list,
+                        onLink: _onLink,
+                        onMoved: _onMoved,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(left: 0, right: 0, bottom: 0, child: _ProgressLine(progress: _progress)),
-          // Reaching the top edge with the mouse brings the bar down.
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 14,
-            child: MouseRegion(
-              opaque: false,
-              onEnter: (_) => _showBar(forAWhile: false),
-              onExit: (_) => _hideBarSoon(),
+            Positioned(left: 0, right: 0, bottom: 0, child: _ProgressLine(progress: _progress)),
+            // Reaching the top edge with the mouse brings the bar down.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 14,
+              child: MouseRegion(
+                opaque: false,
+                onEnter: (_) => _showBar(forAWhile: false),
+                onExit: (_) => _hideBarSoon(),
+              ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            child: IgnorePointer(
-              ignoring: !_barVisible,
-              child: AnimatedSlide(
-                offset: _barVisible ? Offset.zero : const Offset(0, -1),
-                duration: const Duration(milliseconds: 160),
-                curve: Curves.easeOut,
-                child: MouseRegion(
-                  onEnter: (_) {
-                    _mouseOnBar = true;
-                    _hideBar?.cancel();
-                  },
-                  onExit: (_) {
-                    _mouseOnBar = false;
-                    _hideBarSoon();
-                  },
-                  child: _TopBar(
-                    title: widget.meta.title,
-                    chapter: _chapterTitle,
-                    progress: _progress,
-                    hasContents: widget.book.index.toc.isNotEmpty,
-                    onBack: () => Navigator.of(context).maybePop(),
-                    onContents: _openContents,
-                    onSmaller: settings.canShrink ? () => settings.stepTextSize(-1) : null,
-                    onLarger: settings.canGrow ? () => settings.stepTextSize(1) : null,
-                    onTheme: _toggleTheme,
-                    onUsed: _showBar,
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: IgnorePointer(
+                ignoring: !_barVisible,
+                child: AnimatedSlide(
+                  offset: _barVisible ? Offset.zero : const Offset(0, -1),
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  child: MouseRegion(
+                    onEnter: (_) {
+                      _mouseOnBar = true;
+                      _hideBar?.cancel();
+                    },
+                    onExit: (_) {
+                      _mouseOnBar = false;
+                      _hideBarSoon();
+                    },
+                    child: _TopBar(
+                      title: widget.meta.title,
+                      chapter: _chapterTitle,
+                      progress: _progress,
+                      hasContents: widget.book.index.toc.isNotEmpty,
+                      onBack: () => Navigator.of(context).maybePop(),
+                      onContents: _openContents,
+                      onSmaller: settings.canShrink ? () => settings.stepTextSize(-1) : null,
+                      onLarger: settings.canGrow ? () => settings.stepTextSize(1) : null,
+                      onTheme: _toggleTheme,
+                      onUsed: _showBar,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 28,
-            child: IgnorePointer(
-              ignoring: !_backOffered,
-              child: AnimatedOpacity(
-                opacity: _backOffered ? 1 : 0,
-                duration: const Duration(milliseconds: 160),
-                child: Center(child: _BackPill(onPressed: _goBack)),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 28,
+              child: IgnorePointer(
+                ignoring: !_backOffered,
+                child: AnimatedOpacity(
+                  opacity: _backOffered ? 1 : 0,
+                  duration: const Duration(milliseconds: 160),
+                  child: Center(child: _BackPill(onPressed: _goBack)),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

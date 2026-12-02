@@ -153,6 +153,7 @@ class _EpubParser {
       chapters.add(builder.build(_parseHtml(source).body!));
     }
     chapters = _finishSpans(chapters);
+    if (chapters.every((chapter) => chapter.blocks.isEmpty)) throw BookFormatException('This EPUB has nothing in it.');
 
     String? metadata(String name) {
       for (final element in opf.descendantElements) {
