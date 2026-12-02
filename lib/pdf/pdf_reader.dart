@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../app/diagnostics.dart';
+import '../app/paths.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../book/model.dart';
@@ -53,15 +58,30 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   var _drawn = false;
   Timer? _settle;
 
+  // A picture of the screen as it was last left. A slow scan takes a second
+  // or two to draw; until it has, the reader looks at this.
+  final _pages = GlobalKey();
+  Timer? _pictureDue;
+  var _takingPicture = false;
+  _Picture? _picture;
+  var _pictureShown = false;
+
+  Directory get _folder => widget.library.paths.parsedFolder(widget.meta.hash);
+  File get _pictureFile => File('${_folder.path}/last.png');
+  File get _pictureNote => File('${_folder.path}/last.json');
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _position = widget.library.stateOf(widget.meta.hash)?.position ?? Position.start;
     _saved = _position;
+    _picture = _Picture.read(_pictureNote);
+    _pictureShown = _picture != null && !placesDiffer(_picture!.position, _position);
     _controller.visibleRenderState.addListener(_onDrawn);
     final diagnostics = Diagnostics.instance;
     diagnostics?.readerOpened();
+    diagnostics?.mark('place ${_position.chapter} ${_position.offset}');
     diagnostics?.position = () => _ready ? _controller.visibleRect.top * _controller.currentZoom : 0;
   }
 
@@ -71,8 +91,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     _controller.visibleRenderState.removeListener(_onDrawn);
     if (_ready) _controller.removeListener(_onMoved);
     Diagnostics.instance?.position = null;
+    Diagnostics.instance?.mark('left at ${_position.chapter} ${_position.offset}');
     Diagnostics.instance?.readerClosed();
     _settle?.cancel();
+    _pictureDue?.cancel();
     _save();
     _progress.dispose();
     _place.dispose();
@@ -95,9 +117,47 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   }
 
   void _onDrawn() {
-    if (_drawn || _controller.visibleRenderState.value != PdfVisibleRenderState.ready) return;
+    final state = _controller.visibleRenderState.value;
+    Diagnostics.instance?.pagesPending(pending: state == PdfVisibleRenderState.pending);
+    if (state != PdfVisibleRenderState.ready) return;
+    _planPicture();
+    if (_drawn) return;
     _drawn = true;
     Diagnostics.instance?.mark('pdf drawn');
+    // The real pages are there: the picture of them has done its work.
+    if (_pictureShown) setState(() => _pictureShown = false);
+  }
+
+  /// Takes a picture of the pages once they have been at rest for a moment.
+  void _planPicture() {
+    _pictureDue?.cancel();
+    _pictureDue = Timer(const Duration(milliseconds: 1200), _takePicture);
+  }
+
+  Future<void> _takePicture() async {
+    if (!mounted || !_ready || _takingPicture || _pictureShown) return;
+    if (_controller.visibleRenderState.value != PdfVisibleRenderState.ready) return;
+    final boundary = _pages.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return;
+    final taken = _Picture(_position, boundary.size, dark: Theme.of(context).brightness == Brightness.dark);
+    if (taken.shows(_picture)) return;
+    _takingPicture = true;
+    try {
+      final image = await boundary.toImage(pixelRatio: MediaQuery.devicePixelRatioOf(context));
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (bytes == null) return;
+      _folder.createSync(recursive: true);
+      // The note goes first: a picture without its note is never shown.
+      if (_pictureNote.existsSync()) _pictureNote.deleteSync();
+      await _pictureFile.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
+      writeWhole(_pictureNote, jsonEncode(taken.toJson()));
+      _picture = taken;
+    } on Object {
+      // Without a picture the book opens as it would have anyway.
+    } finally {
+      _takingPicture = false;
+    }
   }
 
   Future<void> _loadContents(PdfDocument document) async {
@@ -137,6 +197,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     final atEnd = visible.bottom >= _controller.documentSize.height - 1;
     _progress.value = atEnd ? 1 : progressOf(_position, pages.length);
     _place.value = 'Page ${_position.chapter + 1} of ${pages.length}';
+    // Once the reader moves on, the picture of where they were is out of date.
+    if (_pictureShown && placesDiffer(_position, _saved)) setState(() => _pictureShown = false);
+    _pictureDue?.cancel();
     // The place is saved once the pages have come to rest.
     _settle?.cancel();
     _settle = Timer(const Duration(milliseconds: 400), _save);
@@ -177,6 +240,16 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     _frame.currentState?.tookTap();
     final page = link.dest?.pageNumber;
     if (page != null) _goTo(Position(page - 1));
+  }
+
+  /// On a wide window the page has empty room on both sides. The wheel moves
+  /// the pages from there too.
+  void _onSignalBesideThePage(PointerSignalEvent event) {
+    if (!_ready) return;
+    final width = context.size?.width ?? 0;
+    final beside = (width - PdfReaderScreen.maxPageWidth) / 2;
+    final x = event.localPosition.dx;
+    if (beside > 0 && (x < beside || x > width - beside)) _controller.handlePointerSignalEvent(event);
   }
 
   // The keyboard.
@@ -248,39 +321,117 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
       onGoBack: _goBack,
       onContents: _contents.isEmpty ? null : _openContents,
       textSize: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: PdfReaderScreen.maxPageWidth),
-          child: PdfViewer.file(
-            widget.file.path,
-            controller: _controller,
-            params: PdfViewerParams(
-              backgroundColor: colors.surface,
-              layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
-              pageDropShadow: null,
-              // The same fling as an EPUB, and no sideways give at the edges.
-              scrollPhysics: const ClampingScrollPhysics(),
-              // The mouse wheel and the keys glide as they do in an EPUB, and
-              // a notch of the wheel goes as far.
-              interactionDelegateProvider: _glide,
-              scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
-              onKey: _onKey,
-              keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
-              getPageRenderingScale: _sharpness,
-              pageImageColorFilter: dark ? _darkPages(colors) : null,
-              calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
-              onViewerReady: _onReady,
-              linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink),
-              textSelectionParams: PdfTextSelectionParams(
-                onTextSelectionChange: (selection) {
-                  _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
-                },
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerSignal: _onSignalBesideThePage,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: PdfReaderScreen.maxPageWidth),
+            child: _withPicture(
+              dark: dark,
+              pages: PdfViewer.file(
+                widget.file.path,
+                controller: _controller,
+                params: PdfViewerParams(
+                  backgroundColor: colors.surface,
+                  layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
+                  pageDropShadow: null,
+                  // The same fling as an EPUB, and no sideways give at the edges.
+                  scrollPhysics: const ClampingScrollPhysics(),
+                  // The mouse wheel and the keys glide as they do in an EPUB, and
+                  // a notch of the wheel goes as far.
+                  interactionDelegateProvider: _glide,
+                  scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
+                  onKey: _onKey,
+                  keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
+                  getPageRenderingScale: _sharpness,
+                  pageImageColorFilter: dark ? _darkPages(colors) : null,
+                  calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
+                  onViewerReady: _onReady,
+                  linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink),
+                  textSelectionParams: PdfTextSelectionParams(
+                    onTextSelectionChange: (selection) {
+                      _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
+                    },
+                  ),
+                  loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
+                ),
               ),
-              loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
             ),
           ),
         ),
       ),
     );
   }
+
+  /// Lays the picture of the last screen over [pages] for as long as it is
+  /// wanted and fits: the same place, the same size, the same light or dark.
+  Widget _withPicture({required bool dark, required Widget pages}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final picture = _picture;
+        final fits = _pictureShown && picture != null && picture.fits(constraints.biggest, dark: dark);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(key: _pages, child: pages),
+            if (fits)
+              IgnorePointer(
+                child: Image.file(
+                  _pictureFile,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.none,
+                  gaplessPlayback: true,
+                  frameBuilder: (context, child, frame, wasThere) {
+                    if (frame != null) Diagnostics.instance?.mark('picture shown');
+                    return child;
+                  },
+                  errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// What a saved picture of the screen shows: the place, the size of the page
+/// area and whether it was dark.
+class _Picture {
+  const _Picture(this.position, this.size, {required this.dark});
+
+  final Position position;
+  final Size size;
+  final bool dark;
+
+  /// Reads the note kept beside a picture, or returns null if there is none.
+  static _Picture? read(File note) {
+    try {
+      final json = jsonDecode(note.readAsStringSync()) as Map<String, dynamic>;
+      return _Picture(
+        Position.fromJson(json['position'] as Map<String, dynamic>),
+        Size((json['width'] as num).toDouble(), (json['height'] as num).toDouble()),
+        dark: json['dark'] as bool,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  bool fits(Size area, {required bool dark}) {
+    return dark == this.dark && (area.width - size.width).abs() < 0.5 && (area.height - size.height).abs() < 0.5;
+  }
+
+  /// Whether [other] is a picture of the same thing.
+  bool shows(_Picture? other) {
+    return other != null && !placesDiffer(position, other.position) && other.fits(size, dark: dark);
+  }
+
+  Map<String, Object?> toJson() => {
+    'position': position.toJson(),
+    'width': size.width,
+    'height': size.height,
+    'dark': dark,
+  };
 }

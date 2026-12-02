@@ -190,12 +190,37 @@ class Diagnostics {
     _positions.add((SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds, _travelled));
   }
 
+  // How long pages on screen were not yet in their final, sharp state.
+
+  final _sincePending = Stopwatch();
+  var _pendingTotal = 0;
+  var _pendingLongest = 0;
+
+  /// Called by the PDF reader as the pages on screen become final or stop
+  /// being so.
+  void pagesPending({required bool pending}) {
+    if (pending) {
+      if (!_sincePending.isRunning) {
+        _sincePending
+          ..reset()
+          ..start();
+      }
+    } else if (_sincePending.isRunning) {
+      _sincePending.stop();
+      final time = _sincePending.elapsedMilliseconds;
+      _pendingTotal += time;
+      if (time > _pendingLongest) _pendingLongest = time;
+    }
+  }
+
   /// Starts keeping every frame and where the text was at it.
   void record(String name) {
     _frames.clear();
     _positions.clear();
     _lastPosition = null;
     _travelled = 0;
+    _pendingTotal = 0;
+    _pendingLongest = 0;
     _recording = name;
     log('RECORDING|$name');
   }
@@ -226,6 +251,8 @@ class Diagnostics {
       log('POS|$name|${i ~/ perLine}|${chunk.join(';')}');
       if ((i ~/ perLine) % 20 == 19) await Future<void>.delayed(const Duration(milliseconds: 30));
     }
+    pagesPending(pending: false);
+    log('UNFINISHED|$name|$_pendingTotal|$_pendingLongest');
     // Both clocks are the engine's frame time, so the tools can line them up.
     log('BASE|$name|$first|$firstPosition');
     log('END|$name|${_frames.length}|${_positions.length}');

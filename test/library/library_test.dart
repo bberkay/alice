@@ -91,6 +91,9 @@ void main() {
     expect(namesFrom('1984 - a novel.pdf'), (title: '1984 - a novel', author: null));
     expect(namesFrom('A - B - C.pdf'), (title: 'B - C', author: 'A'));
     expect(namesFrom('.pdf').title, isNotEmpty);
+    expect(namesFrom('A Long Title (Some Writer) (Z-Library).pdf'), (title: 'A Long Title', author: 'Some Writer'));
+    expect(namesFrom('Just a Title (z-lib.org).pdf'), (title: 'Just a Title', author: null));
+    expect(namesFrom('Stories (1987).pdf'), (title: 'Stories (1987)', author: null));
   });
 
   test('adding a book stores its file, its details and its parsed form', () async {

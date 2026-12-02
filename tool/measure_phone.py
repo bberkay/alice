@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Measures the real app on the phone: how long it takes to start, to add a
-book and to open one, and how evenly the text scrolls under a finger.
+book and to open one, and how evenly it scrolls under a finger.
 
-    python3 -I tool/measure_phone.py --serial 192.168.1.12:36473 --books ~/Books --label m1
+    python3 -I tool/measure_phone.py --serial 192.168.1.12:36473 --books ~/Books --label m2
+
+Which books are measured is said by size: --epub 1,mid --pdf 1,2,mid takes the
+largest EPUB and a middling one, and the two largest PDFs and a middling one.
 
 The diagnostics build is installed as its own app, "Leaf test", so the Leaf
 that is read with and its library are left alone. The phone has to be unlocked
@@ -183,8 +186,18 @@ def chunks(lines, kind, name):
 def push(phone, files):
     phone.shell(f"mkdir -p {INBOX}")
     for index, path in enumerate(files):
-        # Named by number: what the books are called is not for the log.
-        phone.adb("push", path, f"{INBOX}/{index:02d}.epub")
+        # Numbered so that they are added in this order. A PDF is named after
+        # its file, so the name is kept.
+        phone.adb("push", path, f"{INBOX}/{index:02d} {os.path.basename(path)}", timeout=900)
+
+
+def mark(lines, what):
+    """The words and the time of the first mark that starts with [what], or None."""
+    for line in lines:
+        if line.startswith(f"MARK|{what}"):
+            words, time = line.split("|")[1:3]
+            return words[len(what):].strip(), float(time)
+    return None
 
 
 def measure_book(phone, path, width, height, row):
@@ -195,15 +208,27 @@ def measure_book(phone, path, width, height, row):
     imported = phone.wait_for(r"^IMPORTED\|", 120)
     if imported is None or phone.wait_for(r"^INBOX\|", 30) is None:
         return {"error": "the book was not added"}
-    result = {"size_kb": os.path.getsize(path) // 1024, "add_ms": float(imported.split("|")[1]), "patterns": {}}
+    pdf = path.lower().endswith(".pdf")
+    result = {
+        "format": "pdf" if pdf else "epub",
+        "size_kb": os.path.getsize(path) // 1024,
+        "add_ms": float(imported.split("|")[1]),
+        "patterns": {},
+    }
     time.sleep(1.0)
-    for number, (name, swipes) in enumerate(patterns(width, height).items(), start=1):
+    plays = dict(patterns(width, height))
+    if pdf:
+        # Opened and left alone: the place must still be the same afterwards.
+        plays["untouched"] = "sleep 3"
+    for number, (name, swipes) in enumerate(plays.items(), start=1):
         phone.adb("logcat", "-c")
         phone.shell(f"input tap {width // 2} {row}")
         opened = phone.wait_for(r"^OPEN\|", 30)
         if opened is None:
             result["patterns"][name] = {"error": "the book did not open"}
             break
+        # A PDF is open once its pages are drawn sharp, which a scan takes a while over.
+        drawn = phone.wait_for(r"^MARK\|pdf drawn\|", 90) if pdf else None
         time.sleep(1.5)
         phone.shell(swipes)
         time.sleep(1.0)
@@ -224,6 +249,22 @@ def measure_book(phone, path, width, height, row):
         # whether the text was moving, blocks and characters newly set, the
         # longest block among them, and anything else that happened.
         stats["slow_frames"] = [line.split("|", 2)[2] for line in lines if line.startswith(f"SLOW|{recording}|")]
+        if pdf:
+            ready, picture = mark(lines, "pdf ready"), mark(lines, "picture shown")
+            stats["open_ms"]["ready"] = ready[1] if ready else None
+            stats["open_ms"]["drawn"] = float(drawn.split("|")[2]) if drawn else None
+            stats["open_ms"]["picture"] = picture[1] if picture else None
+            # How long pages on screen were not yet sharp: in all, and the longest stretch.
+            unfinished = next((line for line in lines if line.startswith(f"UNFINISHED|{recording}|")), None)
+            if unfinished:
+                total_ms, longest_ms = unfinished.split("|")[2:4]
+                stats["not_sharp_ms"] = {"total": int(total_ms), "longest": int(longest_ms)}
+            came, left = mark(lines, "place"), mark(lines, "left at")
+            if name == "untouched" and came and left:
+                # A page and ten thousandths of it; a hair of a difference is the same place.
+                (page, part), (page_left, part_left) = (tuple(map(int, words.split())) for words in (came[0], left[0]))
+                stats["place_kept"] = page == page_left and abs(part - part_left) <= 30
+                stats["place"] = {"opened": came[0], "left": left[0]}
         result["patterns"][name] = stats
         time.sleep(0.8)
     return result
@@ -234,18 +275,30 @@ def main():
     parser.add_argument("--serial", required=True)
     parser.add_argument("--books", default=os.path.expanduser("~/Books"))
     parser.add_argument("--label", default="run")
+    parser.add_argument("--epub", default="1,mid", help="which EPUBs to measure, by size: 1 is the largest")
+    parser.add_argument("--pdf", default="1,2,mid", help="which PDFs to measure, by size")
     parser.add_argument("--no-build", action="store_true", help="install the APK that is already built")
     arguments = parser.parse_args()
 
     phone = Phone(arguments.serial)
     if not phone.usable():
         sys.exit("The phone is asleep or locked. Unlock it and keep it awake, then run this again.")
-    books = sorted(
-        (os.path.join(arguments.books, name) for name in os.listdir(arguments.books) if name.lower().endswith(".epub")),
-        key=os.path.getsize,
-    )
+    def of_kind(ending):
+        names = (name for name in os.listdir(arguments.books) if name.lower().endswith(ending))
+        return sorted((os.path.join(arguments.books, name) for name in names), key=os.path.getsize, reverse=True)
+
+    def picked(files, which):
+        chosen = []
+        for word in filter(None, which.split(",")):
+            index = len(files) // 2 if word == "mid" else int(word) - 1
+            if 0 <= index < len(files) and files[index] not in chosen:
+                chosen.append(files[index])
+        return chosen
+
+    epubs, pdfs = of_kind(".epub"), of_kind(".pdf")
+    books = epubs + pdfs
     if not books:
-        sys.exit(f"No EPUB files in {arguments.books}.")
+        sys.exit(f"No books in {arguments.books}.")
     if not arguments.no_build:
         build()
     print(phone.adb("install", "-r", APK).strip().splitlines()[-1])
@@ -255,8 +308,7 @@ def main():
     row = round(108 * phone.density())
     results = {"device": phone.shell("getprop ro.product.model").strip(), "books": [], "all": {}}
 
-    # The largest book and one of middling size.
-    for path in dict.fromkeys([books[-1], books[len(books) // 2]]):
+    for path in picked(epubs, arguments.epub) + picked(pdfs, arguments.pdf):
         if not phone.usable():
             sys.exit("The phone went to sleep or was locked.")
         measured = measure_book(phone, path, width, height, row)
@@ -271,6 +323,7 @@ def main():
     done = phone.wait_for(r"^INBOX\|", 600)
     added = [line.split("|") for line in phone.log_lines() if line.startswith("IMPORTED|")]
     results["all"]["added"] = [{"size_kb": int(size) // 1024, "add_ms": float(ms)} for _, ms, size, *_ in added]
+    results["all"]["books"] = len(books)
     results["all"]["failed"] = sum(1 for line in phone.log_lines() if line.startswith("IMPORT_FAILED|"))
     results["all"]["complete"] = done is not None
     starts = []

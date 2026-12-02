@@ -189,9 +189,16 @@ bool isPdf(List<int> start) {
 }
 
 /// The title and the author that a file's name suggests. A PDF is named after
-/// its file, and books are often kept as "Author - Title.pdf".
+/// its file, and books are often kept as "Author - Title.pdf", or come from a
+/// download site as "Title (Author) (Z-Library).pdf".
 ({String title, String? author}) namesFrom(String fileName) {
-  final name = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  var name = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final tagged = RegExp(r'\s*\((z-library|z-lib\.org)\)$', caseSensitive: false);
+  if (tagged.hasMatch(name)) {
+    name = name.replaceFirst(tagged, '');
+    final writer = RegExp(r'^(.+?)\s*\(([^()]+)\)$').firstMatch(name);
+    if (writer != null) return (title: writer.group(1)!, author: writer.group(2)!.trim());
+  }
   final dash = name.indexOf(' - ');
   if (dash > 0) {
     final first = name.substring(0, dash).trim();
