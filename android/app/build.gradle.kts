@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The build that measures itself is installed as its own app, "Leaf test",
+// so the Leaf that is read with and its library are never touched by a test.
+val diagnostics = System.getenv("LEAF_DIAGNOSTICS") == "1"
+
 android {
     namespace = "io.github.bberkay.leaf"
     compileSdk = flutter.compileSdkVersion
@@ -15,8 +19,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "io.github.bberkay.leaf"
+        if (diagnostics) applicationIdSuffix = ".diag"
+        manifestPlaceholders["appLabel"] = if (diagnostics) "Leaf test" else "Leaf"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -31,8 +36,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Leaf is installed by hand on its owner's phone, not sent to a
+            // store, so the debug keys do.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

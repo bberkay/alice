@@ -1,0 +1,260 @@
+import 'dart:async';
+import 'dart:developer' show Timeline;
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Whether this build measures itself. Only builds made with
+/// --dart-define=LEAF_DIAGNOSTICS=true do; the app that is read with has none
+/// of what is in this file.
+const diagnosticsOn = bool.fromEnvironment('LEAF_DIAGNOSTICS');
+
+/// Measures how long things take and how evenly frames come, and writes it to
+/// the log as lines starting with "LEAF|", for the tools in tool/ to read.
+///
+/// Every frame drawn while a book is open is kept, and written out when the
+/// book is closed.
+///
+/// On the desktop it can instead play a script named by LEAF_SCRIPT: one step
+/// a line, such as "wait 500", "wheel 53 20", "tap 400 300", "hover 400 4",
+/// "shot /tmp/x.png", "record scroll", "dump" and "quit".
+class Diagnostics {
+  Diagnostics._() {
+    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    SchedulerBinding.instance.addPersistentFrameCallback(_onFrame);
+  }
+
+  /// Null unless [diagnosticsOn].
+  static Diagnostics? instance;
+
+  /// Call first thing in main.
+  static void start() {
+    if (!diagnosticsOn) return;
+    final started = Timeline.now;
+    final diagnostics = instance = Diagnostics._();
+    final script = Platform.environment['LEAF_SCRIPT'];
+    diagnostics._scripted = script != null;
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+      log('FIRST_FRAME|${_since(started)}');
+      if (script != null) diagnostics._play(File(script).readAsLinesSync());
+    });
+  }
+
+  static void log(String line) {
+    // ignore: avoid_print
+    print('LEAF|$line');
+  }
+
+  static String _since(int start) => ((Timeline.now - start) / 1000).toStringAsFixed(1);
+
+  /// Wrapped around the whole app, so that pictures of it can be taken.
+  final boundary = GlobalKey();
+
+  /// How far the text of the book on screen has scrolled. Set by the reader.
+  double Function()? position;
+
+  // Opening a book: from the tap to the frame that shows its text.
+
+  String? _opening;
+  var _openStart = 0;
+  int? _readerBuilt;
+
+  void opening(String title) {
+    _opening = title;
+    _openStart = Timeline.now;
+    _readerBuilt = null;
+  }
+
+  /// Called while the frame that first shows the book is being built.
+  void readerOpened() {
+    if (_opening != null) _readerBuilt = Timeline.now;
+    if (!_scripted) record('read${++_readings}');
+  }
+
+  void readerClosed() {
+    if (!_scripted) dump();
+  }
+
+  /// On the phone: adds the books that tool/measure_phone.py left in the
+  /// "inbox" folder of the app's own storage, and empties it. [add] takes a
+  /// file's bytes and name and returns the book's title.
+  Future<void> importInbox(Future<String> Function(Uint8List bytes, String name) add) async {
+    if (!Platform.isAndroid) return;
+    final storage = await getExternalStorageDirectory();
+    if (storage == null) return;
+    final inbox = Directory('${storage.path}/inbox')..createSync(recursive: true);
+    final files = inbox.listSync().whereType<File>().toList()..sort((a, b) => a.path.compareTo(b.path));
+    for (final file in files) {
+      final start = Timeline.now;
+      final size = file.lengthSync();
+      try {
+        final title = await add(await file.readAsBytes(), file.path);
+        log('IMPORTED|${_since(start)}|$size|$title');
+      } on Object catch (error) {
+        log('IMPORT_FAILED|$size|$error');
+      }
+      file.deleteSync();
+    }
+    log('INBOX|${files.length}');
+  }
+
+  // Frames.
+
+  /// More than anyone scrolls in one sitting; a bound all the same.
+  static const _most = 30000;
+
+  final _frames = <FrameTiming>[];
+  final _positions = <(int, double)>[];
+  String? _recording;
+  var _scripted = false;
+  var _readings = 0;
+  double? _lastPosition;
+  var _travelled = 0.0;
+
+  void _onTimings(List<FrameTiming> timings) {
+    final built = _readerBuilt;
+    if (built != null) {
+      for (final timing in timings) {
+        // The frame that was being built when the reader came to be.
+        if (timing.timestampInMicroseconds(ui.FramePhase.buildFinish) < built) continue;
+        final shown = timing.timestampInMicroseconds(ui.FramePhase.rasterFinish);
+        final total = ((shown - _openStart) / 1000).toStringAsFixed(1);
+        final build = (timing.buildDuration.inMicroseconds / 1000).toStringAsFixed(1);
+        final raster = (timing.rasterDuration.inMicroseconds / 1000).toStringAsFixed(1);
+        log('OPEN|$total|$build|$raster|$_opening');
+        _opening = null;
+        _readerBuilt = null;
+        break;
+      }
+    }
+    if (_recording != null && _frames.length < _most) _frames.addAll(timings);
+  }
+
+  void _onFrame(Duration _) {
+    if (_recording == null || _positions.length >= _most) return;
+    final now = position?.call() ?? 0;
+    final last = _lastPosition;
+    if (last != null) _travelled += (now - last).abs();
+    _lastPosition = now;
+    _positions.add((SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds, _travelled));
+  }
+
+  /// Starts keeping every frame and where the text was at it.
+  void record(String name) {
+    _frames.clear();
+    _positions.clear();
+    _lastPosition = null;
+    _travelled = 0;
+    _recording = name;
+    log('RECORDING|$name');
+  }
+
+  /// Writes what was kept since [record] to the log.
+  Future<void> dump() async {
+    final name = _recording;
+    if (name == null) return;
+    // The engine hands over timings in batches, up to a second after the frame.
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    _recording = null;
+    final first = _frames.isEmpty ? 0 : _frames.first.timestampInMicroseconds(ui.FramePhase.vsyncStart);
+    const perLine = 25;
+    for (var i = 0; i < _frames.length; i += perLine) {
+      final chunk = _frames.skip(i).take(perLine).map((frame) {
+        final vsync = frame.timestampInMicroseconds(ui.FramePhase.vsyncStart) - first;
+        final build = frame.buildDuration.inMicroseconds;
+        final raster = frame.rasterDuration.inMicroseconds;
+        return '$vsync,$build,$raster,${frame.totalSpan.inMicroseconds}';
+      });
+      log('DATA|$name|${i ~/ perLine}|${chunk.join(';')}');
+      // Leave the log room to keep up.
+      if ((i ~/ perLine) % 20 == 19) await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+    final firstPosition = _positions.isEmpty ? 0 : _positions.first.$1;
+    for (var i = 0; i < _positions.length; i += perLine) {
+      final chunk = _positions.skip(i).take(perLine).map((p) => '${p.$1 - firstPosition},${p.$2.round()}');
+      log('POS|$name|${i ~/ perLine}|${chunk.join(';')}');
+      if ((i ~/ perLine) % 20 == 19) await Future<void>.delayed(const Duration(milliseconds: 30));
+    }
+    // Both clocks are the engine's frame time, so the tools can line them up.
+    log('BASE|$name|$first|$firstPosition');
+    log('END|$name|${_frames.length}|${_positions.length}');
+    _frames.clear();
+    _positions.clear();
+  }
+
+  // The script.
+
+  var _mouseAt = Offset.zero;
+  var _mouseAdded = false;
+  var _pointer = 100;
+
+  Future<void> _play(List<String> lines) async {
+    for (final line in lines) {
+      final words = line.trim().split(RegExp(r'\s+'));
+      if (words.first.isEmpty || words.first.startsWith('#')) continue;
+      double number(int index) => double.parse(words[index]);
+      switch (words.first) {
+        case 'wait':
+          await Future<void>.delayed(Duration(milliseconds: number(1).round()));
+        case 'shot':
+          await _shoot(words.sublist(1).join(' '));
+        case 'hover':
+          _hover(Offset(number(1), number(2)));
+        case 'wheel':
+          // So many notches, one every fortieth of a second.
+          for (var notch = 0; notch < (words.length > 2 ? number(2) : 1); notch++) {
+            _hover(_mouseAt);
+            _send(PointerScrollEvent(device: 1, position: _mouseAt, scrollDelta: Offset(0, number(1))));
+            await Future<void>.delayed(const Duration(milliseconds: 25));
+          }
+        case 'tap':
+          final at = Offset(number(1), number(2));
+          final pointer = _pointer++;
+          _send(PointerAddedEvent(position: at));
+          _send(PointerDownEvent(pointer: pointer, position: at));
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          _send(PointerUpEvent(pointer: pointer, position: at));
+          _send(PointerRemovedEvent(position: at));
+        case 'record':
+          record(words[1]);
+        case 'dump':
+          await dump();
+        case 'quit':
+          exit(0);
+        default:
+          log('SCRIPT|unknown step: $line');
+      }
+    }
+  }
+
+  void _send(PointerEvent event) => GestureBinding.instance.handlePointerEvent(event);
+
+  void _hover(Offset at) {
+    if (!_mouseAdded) {
+      _send(PointerAddedEvent(kind: PointerDeviceKind.mouse, device: 1, position: at));
+      _mouseAdded = true;
+    }
+    _send(PointerHoverEvent(kind: PointerDeviceKind.mouse, device: 1, position: at, delta: at - _mouseAt));
+    _mouseAt = at;
+  }
+
+  Future<void> _shoot(String path) async {
+    await WidgetsBinding.instance.endOfFrame;
+    final object = boundary.currentContext?.findRenderObject();
+    if (object is! RenderRepaintBoundary) return;
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    final image = await object.toImage(pixelRatio: view.devicePixelRatio);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    File(path)
+      ..parent.createSync(recursive: true)
+      ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    log('SHOT|$path');
+  }
+}

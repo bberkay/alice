@@ -1,0 +1,168 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:leaf/app/paths.dart';
+import 'package:leaf/book/model.dart';
+import 'package:leaf/epub/epub_parser.dart';
+import 'package:leaf/library/library.dart';
+
+import '../support/epub_fixture.dart';
+
+Uint8List book(String title) => buildEpub(
+  title: title,
+  chapters: {
+    'a.xhtml': xhtml(
+      '<h1 id="top">One</h1><p>First paragraph of the first chapter.</p><p id="deep">Second <a href="b.xhtml#n">1</a>.</p>',
+    ),
+    'empty.xhtml': xhtml(''),
+    'b.xhtml': xhtml('<p>Only paragraph of the last chapter.</p><p id="n">A note.</p>'),
+  },
+  ncx: '''<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap>
+    <navPoint><navLabel><text>One</text></navLabel><content src="a.xhtml"/></navPoint>
+    <navPoint><navLabel><text>Deep</text></navLabel><content src="a.xhtml#deep"/></navPoint>
+    <navPoint><navLabel><text>Last</text></navLabel><content src="b.xhtml"/></navPoint>
+  </navMap></ncx>''',
+);
+
+void main() {
+  late Directory temp;
+  late AppPaths paths;
+
+  setUp(() {
+    temp = Directory.systemTemp.createTempSync('leaf-test-');
+    paths = AppPaths(temp)..create();
+  });
+
+  tearDown(() => temp.deleteSync(recursive: true));
+
+  test('adding a book stores its file, its details and its parsed form', () async {
+    final library = Library(paths);
+    final meta = await library.add(book('Stored'), name: 'stored.epub');
+
+    expect(meta.title, 'Stored');
+    expect(meta.format, 'epub');
+    expect(paths.bookFile(meta.hash, 'epub').readAsBytesSync(), book('Stored'));
+    expect(jsonDecode(paths.metaFile(meta.hash).readAsStringSync()), containsPair('title', 'Stored'));
+    expect(File('${paths.parsedFolder(meta.hash).path}/index.json').existsSync(), isTrue);
+    expect(library.books.single.hash, meta.hash);
+  });
+
+  test('adding the same file twice keeps one book', () async {
+    final library = Library(paths);
+    final first = await library.add(book('Twice'), name: 'a.epub');
+    final second = await library.add(book('Twice'), name: 'b.epub');
+    expect(second.hash, first.hash);
+    expect(second.added, first.added);
+    expect(library.books, hasLength(1));
+  });
+
+  test('a file that is not a book is refused and leaves nothing behind', () async {
+    final library = Library(paths);
+    await expectLater(
+      library.add(Uint8List.fromList(utf8.encode('plain text')), name: 'notes.epub'),
+      throwsA(isA<BookFormatException>()),
+    );
+    expect(library.books, isEmpty);
+    expect(paths.books.listSync(), isEmpty);
+  });
+
+  test('the reading place is kept, and orders the books by last read', () async {
+    final library = Library(paths);
+    final older = await library.add(book('Older'), name: 'older.epub');
+    final newer = await library.add(book('Newer'), name: 'newer.epub');
+    expect(library.books.first.hash, newer.hash);
+
+    library.saveState(older.hash, const Position(2, 1, 7), 0.5);
+    expect(library.books.first.hash, older.hash);
+    // The file is written without waiting, so give it a moment.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    final reopened = Library(paths);
+    expect(reopened.books.map((book) => book.title), ['Older', 'Newer']);
+    final state = reopened.stateOf(older.hash)!;
+    expect(state.position, const Position(2, 1, 7));
+    expect(state.progress, 0.5);
+    expect(reopened.stateOf(newer.hash), isNull);
+  });
+
+  group('an open book', () {
+    test('counts blocks across chapters, skipping an empty one', () async {
+      final library = Library(paths);
+      final open = await library.open(await library.add(book('Open'), name: 'open.epub'));
+
+      expect(open.index.chapters.map((chapter) => chapter.blocks), [3, 0, 2]);
+      expect(open.blockCount, 5);
+      expect(open.globalIndex(const Position(0, 2)), 2);
+      expect(open.globalIndex(const Position(2, 1)), 4);
+      expect(open.positionOf(2), const Position(0, 2));
+      expect(open.positionOf(3), const Position(2));
+      expect(open.positionOf(4, 9), const Position(2, 1, 9));
+      expect(open.startsChapter(3), isTrue);
+      expect(open.startsChapter(4), isFalse);
+    });
+
+    test('measures progress by characters', () async {
+      final library = Library(paths);
+      final open = await library.open(await library.add(book('Progress'), name: 'p.epub'));
+
+      expect(open.progressAt(Position.start), 0);
+      final places = [
+        const Position(0, 1),
+        const Position(0, 1, 10),
+        const Position(0, 2),
+        const Position(2),
+        const Position(2, 1),
+        const Position(2, 1, 7),
+      ];
+      // Before a chapter is in memory its blocks are taken to be of equal length.
+      final rough = places.map(open.progressAt).toList();
+      expect(rough, orderedEquals([...rough]..sort()));
+
+      await open.loadRest();
+      final values = places.map(open.progressAt).toList();
+      expect(values, orderedEquals([...values]..sort()));
+      expect(values.toSet(), hasLength(places.length));
+      expect(values.last, 1.0);
+    });
+
+    test('follows links and finds the current entry of the contents', () async {
+      final library = Library(paths);
+      final open = await library.open(await library.add(book('Links'), name: 'l.epub'));
+
+      expect(open.resolveLink('2#n'), const Position(2, 1));
+      expect(open.resolveLink('2#missing'), const Position(2));
+      expect(open.resolveLink('0'), Position.start);
+      expect(open.resolveLink('9'), isNull);
+      expect(open.resolveLink('https://example.org'), isNull);
+
+      expect(open.tocEntryAt(const Position(0, 1))!.title, 'One');
+      expect(open.tocEntryAt(const Position(0, 2, 5))!.title, 'Deep');
+      expect(open.tocEntryAt(const Position(2, 1))!.title, 'Last');
+    });
+
+    test('loads the remaining chapters in the background', () async {
+      final library = Library(paths);
+      final open = await library.open(await library.add(book('Lazy'), name: 'lazy.epub'));
+
+      expect(open.chapterIfLoaded(2), isNull);
+      expect(open.blockAt(4), isNull);
+      var told = false;
+      open.addListener(() => told = true);
+      await open.loadRest();
+      expect(told, isTrue);
+      expect((open.blockAt(4) as TextBlock).text, 'A note.');
+    });
+
+    test('is parsed again when its parsed form is gone', () async {
+      final library = Library(paths);
+      final meta = await library.add(book('Again'), name: 'again.epub');
+      paths.parsedFolder(meta.hash).deleteSync(recursive: true);
+
+      final open = await library.open(meta);
+      expect(open.index.title, 'Again');
+      expect((open.chapter(0).blocks.first as TextBlock).text, 'One');
+    });
+  });
+}
