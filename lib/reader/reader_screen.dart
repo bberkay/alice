@@ -68,7 +68,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     _position = widget.library.stateOf(widget.meta.hash)?.position ?? Position.start;
     _saved = _position;
     Diagnostics.instance?.readerOpened();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.book.loadRest());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await widget.book.loadRest();
+      Diagnostics.instance?.note('chapters read');
+    });
   }
 
   @override

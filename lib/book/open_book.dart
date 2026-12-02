@@ -1,17 +1,16 @@
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter/foundation.dart';
-
 import 'book_files.dart';
 import 'model.dart';
 
 /// A parsed book that is being read.
 ///
-/// The index is in memory from the start. Chapters are read when first asked
-/// for, and [loadRest] brings in all the others in the background. Listeners
-/// are told when more chapters have arrived.
-class OpenBook extends ChangeNotifier {
+/// The index is in memory from the start. A chapter is read from disk when
+/// something in it is first asked for, which takes a few thousandths of a
+/// second, and [loadRest] brings in all the others in the background so that
+/// reading on never has to wait for one.
+class OpenBook {
   OpenBook._(this.folder, this.index) : _chapters = List.filled(index.chapters.length, null) {
     var blocks = 0;
     var length = 0;
@@ -64,7 +63,6 @@ class OpenBook extends ChangeNotifier {
     for (var i = 0; i < missing.length; i++) {
       _chapters[missing[i]] ??= loaded[i];
     }
-    notifyListeners();
   }
 
   /// The block's number counted from the start of the book.
@@ -94,11 +92,12 @@ class OpenBook extends ChangeNotifier {
     return Position(low, global - _firstBlock[low], offset);
   }
 
-  /// The block with the given number, or null while its chapter is not loaded.
+  /// The block with the given number, or null if the book has no such block.
   Block? blockAt(int global) {
+    if (global < 0 || global >= blockCount) return null;
     final position = positionOf(global);
-    final blocks = _chapters[position.chapter]?.blocks;
-    return blocks == null || position.block >= blocks.length ? null : blocks[position.block];
+    final blocks = chapter(position.chapter).blocks;
+    return position.block >= blocks.length ? null : blocks[position.block];
   }
 
   /// Whether the block is the first of its chapter.

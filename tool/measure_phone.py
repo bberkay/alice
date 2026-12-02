@@ -220,6 +220,10 @@ def measure_book(phone, path, width, height, row):
         stats = statistics(positions, frames)
         total, build_ms, raster_ms = (float(v) for v in opened.split("|")[1:4])
         stats["open_ms"] = {"total": total, "build": build_ms, "raster": raster_ms}
+        # Each slow frame with what it had to do: build and raster times,
+        # whether the text was moving, blocks and characters newly set, the
+        # longest block among them, and anything else that happened.
+        stats["slow_frames"] = [line.split("|", 2)[2] for line in lines if line.startswith(f"SLOW|{recording}|")]
         result["patterns"][name] = stats
         time.sleep(0.8)
     return result

@@ -1,0 +1,442 @@
+{
+ "device": "G301",
+ "books": [
+  {
+   "size_kb": 3016,
+   "add_ms": 944.0,
+   "patterns": {
+    "read": {
+     "moving_frames": 508,
+     "missed_refreshes": 2,
+     "smooth_percent": 99.6,
+     "longest_wait_ms": 32.7,
+     "travelled_px": 4368,
+     "frames": 520,
+     "slow_build": 1,
+     "slow_raster": 3,
+     "build_ms": {
+      "p50": 0.8,
+      "p90": 2.1,
+      "p99": 3.7,
+      "max": 88.8
+     },
+     "raster_ms": {
+      "p50": 5.5,
+      "p90": 6.9,
+      "p99": 15.9,
+      "max": 75.9
+     },
+     "slowest": [
+      [
+       88.8,
+       75.9
+      ],
+      [
+       0.7,
+       19.4
+      ],
+      [
+       0.7,
+       18.8
+      ]
+     ],
+     "open_ms": {
+      "total": 176.6,
+      "build": 88.8,
+      "raster": 75.9
+     },
+     "slow_frames": [
+      "88.8|75.9|still|15|653|132|list built anew",
+      "0.7|18.8|moving|0|0|0|",
+      "0.7|19.4|moving|0|0|0|",
+      "2.8|16.5|moving|0|0|0|",
+      "0.9|16.3|moving|0|0|0|"
+     ]
+    },
+    "fling": {
+     "moving_frames": 452,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.8,
+     "longest_wait_ms": 31.1,
+     "travelled_px": 16270,
+     "frames": 487,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.6,
+      "p90": 3.6,
+      "p99": 7.4,
+      "max": 23.8
+     },
+     "raster_ms": {
+      "p50": 7.2,
+      "p90": 8.7,
+      "p99": 11.5,
+      "max": 16.1
+     },
+     "slowest": [
+      [
+       23.8,
+       5.1
+      ],
+      [
+       11.2,
+       8.2
+      ],
+      [
+       3.2,
+       16.1
+      ]
+     ],
+     "open_ms": {
+      "total": 35.9,
+      "build": 23.8,
+      "raster": 5.1
+     },
+     "slow_frames": [
+      "23.8|5.1|still|30|915|93|list built anew",
+      "3.2|16.1|moving|0|0|0|"
+     ]
+    },
+    "fling_back": {
+     "moving_frames": 227,
+     "missed_refreshes": 0,
+     "smooth_percent": 100.0,
+     "longest_wait_ms": 17.8,
+     "travelled_px": 8114,
+     "frames": 246,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.8,
+      "p90": 3.4,
+      "p99": 5.1,
+      "max": 24.2
+     },
+     "raster_ms": {
+      "p50": 7.5,
+      "p90": 8.4,
+      "p99": 9.1,
+      "max": 9.2
+     },
+     "slowest": [
+      [
+       24.2,
+       5.6
+      ],
+      [
+       5.1,
+       8.2
+      ],
+      [
+       4.5,
+       8.6
+      ]
+     ],
+     "open_ms": {
+      "total": 37.0,
+      "build": 24.2,
+      "raster": 5.6
+     },
+     "slow_frames": [
+      "24.2|5.6|still|10|1951|709|list built anew"
+     ]
+    },
+    "sideways": {
+     "moving_frames": 77,
+     "missed_refreshes": 0,
+     "smooth_percent": 100.0,
+     "longest_wait_ms": 22.2,
+     "travelled_px": 1028,
+     "frames": 89,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.7,
+      "p90": 3.5,
+      "p99": 5.1,
+      "max": 24.8
+     },
+     "raster_ms": {
+      "p50": 7.4,
+      "p90": 7.8,
+      "p99": 8.2,
+      "max": 8.7
+     },
+     "slowest": [
+      [
+       24.8,
+       5.6
+      ],
+      [
+       4.7,
+       7.3
+      ],
+      [
+       4.2,
+       7.6
+      ]
+     ],
+     "open_ms": {
+      "total": 39.0,
+      "build": 24.8,
+      "raster": 5.6
+     },
+     "slow_frames": [
+      "24.8|5.6|still|37|864|60|list built anew"
+     ]
+    }
+   }
+  },
+  {
+   "size_kb": 403,
+   "add_ms": 621.2,
+   "patterns": {
+    "read": {
+     "moving_frames": 511,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.8,
+     "longest_wait_ms": 32.7,
+     "travelled_px": 4368,
+     "frames": 520,
+     "slow_build": 1,
+     "slow_raster": 2,
+     "build_ms": {
+      "p50": 0.7,
+      "p90": 1.8,
+      "p99": 3.6,
+      "max": 72.4
+     },
+     "raster_ms": {
+      "p50": 5.8,
+      "p90": 7.5,
+      "p99": 13.9,
+      "max": 51.1
+     },
+     "slowest": [
+      [
+       72.4,
+       51.1
+      ],
+      [
+       0.9,
+       29.1
+      ],
+      [
+       0.9,
+       15.2
+      ]
+     ],
+     "open_ms": {
+      "total": 132.9,
+      "build": 72.4,
+      "raster": 51.1
+     },
+     "slow_frames": [
+      "72.4|51.1|still|6|919|389|list built anew",
+      "0.9|29.1|moving|0|0|0|"
+     ]
+    },
+    "fling": {
+     "moving_frames": 455,
+     "missed_refreshes": 0,
+     "smooth_percent": 100.0,
+     "longest_wait_ms": 17.6,
+     "travelled_px": 16249,
+     "frames": 489,
+     "slow_build": 1,
+     "slow_raster": 2,
+     "build_ms": {
+      "p50": 1.2,
+      "p90": 2.9,
+      "p99": 7.7,
+      "max": 19.0
+     },
+     "raster_ms": {
+      "p50": 7.7,
+      "p90": 9.6,
+      "p99": 16.1,
+      "max": 17.2
+     },
+     "slowest": [
+      [
+       19.0,
+       5.6
+      ],
+      [
+       13.5,
+       7.5
+      ],
+      [
+       7.6,
+       12.9
+      ]
+     ],
+     "open_ms": {
+      "total": 38.5,
+      "build": 19.0,
+      "raster": 5.6
+     },
+     "slow_frames": [
+      "19.0|5.6|still|11|1894|885|list built anew, picture 60x56",
+      "1.0|16.8|moving|0|0|0|",
+      "0.9|16.6|moving|0|0|0|",
+      "1.2|16.6|moving|0|0|0|",
+      "1.0|16.1|moving|0|0|0|",
+      "1.0|16.3|moving|0|0|0|",
+      "1.2|16.0|moving|0|0|0|",
+      "3.1|17.2|moving|0|0|0|"
+     ]
+    },
+    "fling_back": {
+     "moving_frames": 226,
+     "missed_refreshes": 0,
+     "smooth_percent": 100.0,
+     "longest_wait_ms": 17.7,
+     "travelled_px": 8097,
+     "frames": 245,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.3,
+      "p90": 3.0,
+      "p99": 4.1,
+      "max": 19.6
+     },
+     "raster_ms": {
+      "p50": 8.3,
+      "p90": 8.8,
+      "p99": 9.6,
+      "max": 9.8
+     },
+     "slowest": [
+      [
+       19.6,
+       7.5
+      ],
+      [
+       3.8,
+       9.1
+      ],
+      [
+       3.9,
+       8.7
+      ]
+     ],
+     "open_ms": {
+      "total": 29.4,
+      "build": 19.6,
+      "raster": 7.5
+     },
+     "slow_frames": [
+      "19.6|7.5|still|7|2263|513|list built anew"
+     ]
+    },
+    "sideways": {
+     "moving_frames": 77,
+     "missed_refreshes": 0,
+     "smooth_percent": 100.0,
+     "longest_wait_ms": 17.5,
+     "travelled_px": 1263,
+     "frames": 90,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.1,
+      "p90": 2.5,
+      "p99": 3.9,
+      "max": 25.9
+     },
+     "raster_ms": {
+      "p50": 8.5,
+      "p90": 8.8,
+      "p99": 9.1,
+      "max": 9.5
+     },
+     "slowest": [
+      [
+       25.9,
+       7.8
+      ],
+      [
+       3.2,
+       8.5
+      ],
+      [
+       3.0,
+       8.5
+      ]
+     ],
+     "open_ms": {
+      "total": 40.1,
+      "build": 25.9,
+      "raster": 7.8
+     },
+     "slow_frames": [
+      "25.9|7.8|still|8|3077|900|list built anew"
+     ]
+    }
+   }
+  }
+ ],
+ "all": {
+  "added": [
+   {
+    "size_kb": 94,
+    "add_ms": 358.8
+   },
+   {
+    "size_kb": 167,
+    "add_ms": 318.2
+   },
+   {
+    "size_kb": 185,
+    "add_ms": 302.0
+   },
+   {
+    "size_kb": 193,
+    "add_ms": 673.7
+   },
+   {
+    "size_kb": 247,
+    "add_ms": 484.9
+   },
+   {
+    "size_kb": 403,
+    "add_ms": 470.5
+   },
+   {
+    "size_kb": 562,
+    "add_ms": 621.4
+   },
+   {
+    "size_kb": 1145,
+    "add_ms": 331.2
+   },
+   {
+    "size_kb": 2107,
+    "add_ms": 695.5
+   },
+   {
+    "size_kb": 3016,
+    "add_ms": 773.0
+   }
+  ],
+  "failed": 0,
+  "complete": true,
+  "starts": [
+   {
+    "android_ms": 558,
+    "first_frame_ms": 200.6
+   },
+   {
+    "android_ms": 539,
+    "first_frame_ms": 189.8
+   },
+   {
+    "android_ms": 553,
+    "first_frame_ms": 193.2
+   }
+  ]
+ }
+}

@@ -142,17 +142,19 @@ void main() {
       expect(open.tocEntryAt(const Position(2, 1))!.title, 'Last');
     });
 
-    test('loads the remaining chapters in the background', () async {
+    test('reads a chapter when it is first needed, and the rest in the background', () async {
       final library = Library(paths);
       final open = await library.open(await library.add(book('Lazy'), name: 'lazy.epub'));
 
       expect(open.chapterIfLoaded(2), isNull);
-      expect(open.blockAt(4), isNull);
-      var told = false;
-      open.addListener(() => told = true);
-      await open.loadRest();
-      expect(told, isTrue);
       expect((open.blockAt(4) as TextBlock).text, 'A note.');
+      expect(open.chapterIfLoaded(2), isNotNull);
+      expect(open.chapterIfLoaded(0), isNull);
+      expect(open.blockAt(-1), isNull);
+      expect(open.blockAt(open.blockCount), isNull);
+
+      await open.loadRest();
+      expect(open.chapterIfLoaded(0), isNotNull);
     });
 
     test('is parsed again when its parsed form is gone', () async {

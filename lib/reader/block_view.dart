@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/diagnostics.dart';
 import '../book/model.dart';
 import '../book/open_book.dart';
 import 'reader_style.dart';
@@ -30,7 +31,7 @@ class BlockView extends StatefulWidget {
   /// The block's number counted from the start of the book.
   final int index;
 
-  /// Null while the block's chapter is still being read from disk.
+  /// Null if the book has no block of this number.
   final Block? block;
   final OpenBook book;
   final ReaderStyle style;
@@ -98,6 +99,7 @@ class BlockViewState extends State<BlockView> {
   }
 
   TextSpan _buildSpan(TextBlock block, TextStyle base) {
+    Diagnostics.instance?.builtText(block.length);
     final style = widget.style;
     return TextSpan(
       children: [
@@ -124,7 +126,7 @@ class BlockViewState extends State<BlockView> {
     final block = widget.block;
     final chapterGap = widget.startsChapter ? style.size * 3 : 0.0;
     final Widget content = switch (block) {
-      null => SizedBox(height: style.size * 6),
+      null => const SizedBox.shrink(),
       TextBlock() => _text(block, chapterGap),
       ImageBlock() => Padding(
         padding: EdgeInsets.only(top: chapterGap + style.size * 0.4, bottom: style.size * 1.2),
@@ -193,6 +195,11 @@ class _Picture extends StatelessWidget {
   final ImageBlock block;
   final OpenBook book;
 
+  Widget _notePicture(BuildContext context, Widget child, int? frame, bool wasThere) {
+    if (frame != null) Diagnostics.instance?.note('picture ${block.width}x${block.height}');
+    return child;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -212,6 +219,7 @@ class _Picture extends StatelessWidget {
             // Decoded at the size it is shown, not at the size of the file.
             cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
             semanticLabel: block.alt,
+            frameBuilder: Diagnostics.instance == null ? null : _notePicture,
             errorBuilder: (context, error, stack) => SizedBox(width: width, height: height),
           ),
         );

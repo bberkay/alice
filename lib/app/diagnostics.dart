@@ -104,6 +104,31 @@ class Diagnostics {
     log('INBOX|${files.length}');
   }
 
+  // What each frame had to do, kept for a while so that a slow frame can be
+  // explained once its timing arrives.
+
+  final _work = <int, _Work>{};
+  final _pendingNotes = <String>[];
+
+  _Work get _thisFrame {
+    final number = WidgetsBinding.instance.platformDispatcher.frameData.frameNumber;
+    return _work.putIfAbsent(number, _Work.new);
+  }
+
+  bool get _inFrame => SchedulerBinding.instance.schedulerPhase != SchedulerPhase.idle;
+
+  /// Called when a block of text is set for the first time.
+  void builtText(int characters) {
+    if (!_inFrame) return;
+    final work = _thisFrame;
+    work.blocks++;
+    work.characters += characters;
+    if (characters > work.longest) work.longest = characters;
+  }
+
+  /// Records something that happened, against the frame it shows up in.
+  void note(String what) => _inFrame ? _thisFrame.notes.add(what) : _pendingNotes.add(what);
+
   // Frames.
 
   /// More than anyone scrolls in one sitting; a bound all the same.
@@ -133,13 +158,31 @@ class Diagnostics {
         break;
       }
     }
+    for (final timing in timings) {
+      final build = timing.buildDuration.inMicroseconds / 1000;
+      final raster = timing.rasterDuration.inMicroseconds / 1000;
+      if (build < 16 && raster < 16) continue;
+      final work = _work[timing.frameNumber];
+      final what = work == null
+          ? 'unknown'
+          : '${work.moved ? 'moving' : 'still'}|${work.blocks}|${work.characters}|${work.longest}|${work.notes.join(', ')}';
+      log('SLOW|${_recording ?? '-'}|${build.toStringAsFixed(1)}|${raster.toStringAsFixed(1)}|$what');
+    }
+    if (_work.length > 2000) _work.clear();
     if (_recording != null && _frames.length < _most) _frames.addAll(timings);
   }
 
   void _onFrame(Duration _) {
-    if (_recording == null || _positions.length >= _most) return;
     final now = position?.call() ?? 0;
     final last = _lastPosition;
+    final work = _thisFrame;
+    work.moved = last != null && now != last;
+    work.notes.addAll(_pendingNotes);
+    _pendingNotes.clear();
+    if (_recording == null || _positions.length >= _most) {
+      _lastPosition = now;
+      return;
+    }
     if (last != null) _travelled += (now - last).abs();
     _lastPosition = now;
     _positions.add((SchedulerBinding.instance.currentSystemFrameTimeStamp.inMicroseconds, _travelled));
@@ -257,4 +300,13 @@ class Diagnostics {
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
     log('SHOT|$path');
   }
+}
+
+/// What one frame had to do.
+class _Work {
+  var blocks = 0;
+  var characters = 0;
+  var longest = 0;
+  var moved = false;
+  final notes = <String>[];
 }

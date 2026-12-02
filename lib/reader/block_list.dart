@@ -91,7 +91,6 @@ class _BlockListState extends State<BlockList> {
   void initState() {
     super.initState();
     widget.controller._state = this;
-    widget.book.addListener(_onChaptersLoaded);
     _anchorAt(widget.initial);
     Diagnostics.instance?.position = () => _scroll.hasClients ? _scroll.position.pixels : 0;
   }
@@ -103,10 +102,6 @@ class _BlockListState extends State<BlockList> {
       oldWidget.controller._state = null;
       widget.controller._state = this;
     }
-    if (oldWidget.book != widget.book) {
-      oldWidget.book.removeListener(_onChaptersLoaded);
-      widget.book.addListener(_onChaptersLoaded);
-    }
     // Other sizes of text put other words at the top of the screen.
     if (oldWidget.style.size != widget.style.size) _anchorAt(_place);
   }
@@ -114,13 +109,10 @@ class _BlockListState extends State<BlockList> {
   @override
   void dispose() {
     if (widget.controller._state == this) widget.controller._state = null;
-    widget.book.removeListener(_onChaptersLoaded);
     Diagnostics.instance?.position = null;
     _scroll.dispose();
     super.dispose();
   }
-
-  void _onChaptersLoaded() => setState(() {});
 
   /// Builds the list anew around [position].
   void _anchorAt(Position position) {
@@ -133,6 +125,7 @@ class _BlockListState extends State<BlockList> {
     _anchor = widget.book.globalIndex(position);
     _aligning = true;
     _generation++;
+    Diagnostics.instance?.note('list built anew');
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && generation == _generation) widget.onMoved(_place, settled: true, atEnd: _atEnd);
@@ -264,8 +257,6 @@ class _BlockListState extends State<BlockList> {
         // A new width breaks the lines elsewhere.
         if (_width != null && (constraints.maxWidth - _width!).abs() > 0.5) _anchorAt(_place);
         _width = constraints.maxWidth;
-        // The anchor's chapter has to be in memory before the first frame.
-        widget.book.chapter(widget.book.positionOf(_anchor).chapter);
         final count = widget.book.blockCount;
         return NotificationListener<ScrollNotification>(
           onNotification: _onScroll,

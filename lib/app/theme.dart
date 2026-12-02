@@ -100,13 +100,14 @@ class SystemBars extends StatelessWidget {
   }
 }
 
-/// The way to a new screen: a fade short enough to feel like no wait at all.
+/// The way to a new screen: it is simply there. On the phone the first frame
+/// of a book is the costly one, so a fade would only hide that frame and show
+/// the text one frame later.
 Route<T> leafRoute<T>(WidgetBuilder builder) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondary) => builder(context),
-    transitionDuration: const Duration(milliseconds: 120),
-    reverseTransitionDuration: const Duration(milliseconds: 100),
-    transitionsBuilder: (context, animation, secondary, child) => FadeTransition(opacity: animation, child: child),
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
   );
 }
 

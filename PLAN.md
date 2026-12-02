@@ -47,16 +47,16 @@ The owner does not read or maintain the code. Claude builds and maintains all of
 
 ## 3. Responsiveness targets
 
-These are targets, not measurements. They are measured on the phone at the end of every milestone, and a miss is treated as a bug.
+The targets are measured on the phone at the end of every milestone, and a miss is treated as a bug. The last column is what the phone did at the end of M1, with EPUBs (`measurements/README.md`).
 
-| Measure | Target on the phone |
-|---|---|
-| Cold start to library | About 1 second |
-| Open a book at the saved place | Under 0.5 seconds |
-| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms |
-| Response to a tap | Under 0.1 seconds |
-| Translation appears | Under 1 second on a normal connection, instant from the cache |
-| Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it |
+| Measure | Target on the phone | Measured in M1 |
+|---|---|---|
+| Cold start to library | About 1 second | 0.54 to 0.56 seconds, with ten books |
+| Open a book at the saved place | Under 0.5 seconds | 0.13 to 0.18 seconds the first time after the app starts, 0.03 to 0.04 after that |
+| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 99.6 to 100 of 100, longest wait 33 ms |
+| Response to a tap | Under 0.1 seconds | Not measured on its own yet |
+| Translation appears | Under 1 second on a normal connection, instant from the cache | M4 |
+| Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it | M5 |
 
 How Leaf stays fast:
 
@@ -210,7 +210,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
 1. **Library.** Only the cover grid, most recently read first, with a thin progress line under each cover. A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
-2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
+2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
 
@@ -275,8 +275,8 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Note links open in a card; other links inside the book jump, with a way back
 - [x] Desktop: Page Up, Page Down, Space, the arrows, Home and End move through the book, Ctrl with + or - changes the text size, and the mouse wheel glides instead of jumping
 - [x] Checked on the desktop in the real app, out of sight (`tool/headless.sh`): a book opens in 0.04 to 0.05 seconds, and 80 wheel notches drew 154 frames with one late
-- [ ] Measure on the phone against section 3 (`tool/measure_phone.py`; the phone has to be unlocked)
-- [ ] Find why a sideways drag over EPUB text draws two slow frames (61 and 50 ms in the probe); nothing moves on screen when it happens. To be looked at in the phone measurement.
+- [x] Measured on the phone against section 3 (`tool/measure_phone.py`, 2026-12-02): all targets met. The first run showed one wait of 131 ms: the frame in which the chapters read in the background arrived and the screen was built again. Chapters are now read the moment they are first needed, and that frame is gone.
+- [x] The slow frames of a sideways drag (61 and 50 ms in the probe) do not happen in the real reader: in three runs of the sideways pattern on two books no frame took over 26 ms, and in the last run none was late while the text moved.
 - [ ] Desktop: the mouse pointer changes shape over text and links. The app asks for the right shapes (tested) and GTK finds them; the warning at start comes before any shape is asked for. Still to be seen with the owner's own eyes.
 - [ ] The owner tries it on both devices
 
@@ -333,7 +333,7 @@ Each milestone ends with something usable and a measurement on the phone against
 | Flutter on Linux draws 60 frames a second, also on the 75 Hz monitor | Scrolling there is a little less fluid than the monitor allows | None planned; check again with new Flutter versions |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
 | EPUB files vary more than the ten surveyed | A book shows plainly or wrongly | Parser tests run against all the owner's EPUBs; unknown content falls back to plain text |
-| Very long paragraphs (up to 11,166 characters) are laid out in one piece | A hitch when one scrolls into view | Measure in M1; lay out ahead of the scroll if needed |
+| Very long paragraphs are laid out in one piece. The longest in the owner's EPUBs has 7,454 characters. | A hitch when one scrolls into view | Measured in M1 with a made-up book: paragraphs of 3,000 and 6,000 characters each cost at most one frame of 23 ms as they scrolled in. Nothing to do unless a book with far longer ones turns up. |
 | Scanned PDFs rely on recognised text | Selection picks up wrong or broken words | Nothing to fix in Leaf; noted so it is not mistaken for a bug |
 | B2 keeps every old version of a file | Stored size grows quietly | Lifecycle setting in section 6 |
 | Free tiers change | Extra setup later | Storage uses the generic S3 API, translation sits behind one interface |
