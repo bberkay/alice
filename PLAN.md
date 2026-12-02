@@ -113,7 +113,7 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 | What | Where |
 |---|---|
 | Flutter 3.50.1 with Dart 3.14.0 | `~/.local/share/flutter`. It is not on `PATH`; it is called as `~/.local/share/flutter/bin/flutter`. |
-| Android SDK: platform 36, build tools 36.0.0, NDK 28.2.13676358, platform tools 37.0.3 | `~/.local/share/android-sdk` |
+| Android SDK: platforms 35 and 36, build tools 36.0.0, NDK 28.2.13676358, CMake 3.22.1, platform tools 37.0.3 | `~/.local/share/android-sdk` |
 | JDK for Android builds | `/usr/lib/jvm/java-25-temurin`, which was already installed. Flutter 3.50 supports Java up to 25, and the system default is Java 27. |
 | Flutter settings (SDK and JDK paths) | `~/.config/flutter/settings` |
 | Download caches | `~/.gradle` and `~/.pub-cache` |
@@ -211,7 +211,8 @@ Automatic instead of optional:
 
 ### Devices
 
-- **Phone:** General Mobile GM 20 (model G301). MediaTek MT6762-class chip with eight Cortex-A53 cores, PowerVR GE8320 GPU, 4 GB RAM, 720×1560 screen, 64-bit Android 11.
+- **Phone:** General Mobile GM 20 (model G301). MediaTek MT6762/MT6765 chip with eight Cortex-A53 cores, PowerVR GE8320 GPU, 4 GB RAM, 720×1560 screen at 60 Hz, 64-bit Android 11. Read from the phone on 2026-12-02.
+- **Connection to the phone:** wireless debugging, because its USB cable only charges. The phone was paired with this desktop on 2026-12-02. Its address changes; `adb mdns services` finds it while Wireless debugging is switched on.
 - **Desktop:** Arch Linux, KDE Plasma on Wayland, AMD integrated graphics, 16 threads, 30 GB RAM.
 
 ### Test library
@@ -243,7 +244,8 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Web search working in the development environment
 - [x] Survey the twenty test books
 - [x] Install Flutter into `~/.local/share/flutter` and the Android SDK and NDK into `~/.local/share/android-sdk` (2026-12-02; an empty test app built for Linux and for 64-bit Android)
-- [ ] Phone plugged in with USB debugging; confirm model, Android version and 64-bit
+- [x] Phone connected for debugging; model, Android 11 and 64-bit confirmed (2026-12-02)
+- [x] Build the scroll test app and its runner (`probe/scroll`)
 - [ ] Scroll test: one real EPUB chapter as rich text in a lazy list and one real scanned PDF, driven by a scripted scroll, with frame times recorded
 - [ ] Run the scroll test with Flutter's default renderer and with the Skia renderer
 - [ ] Decide: Flutter as it is, Flutter with Skia, or a fallback from section 4
