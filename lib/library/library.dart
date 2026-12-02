@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
@@ -125,7 +126,17 @@ class Library extends ChangeNotifier {
   /// Throws [BookFormatException] if the file cannot be read as a book.
   Future<BookMeta> add(Uint8List bytes, {required String name}) async {
     final root = paths.root.path;
-    final result = await Isolate.run(() => _import(bytes, root, name));
+    return _added(await Isolate.run(() => _import(bytes, root, name)));
+  }
+
+  /// Adds the book in the file at [path], like [add]. A large PDF is never
+  /// held in memory this way: it is read through once and copied.
+  Future<BookMeta> addFile(String path) async {
+    final root = paths.root.path;
+    return _added(await Isolate.run(() => _importFile(path, root)));
+  }
+
+  BookMeta _added(Object result) {
     if (result is String) throw BookFormatException(result);
     final meta = BookMeta.fromJson(result as Map<String, dynamic>);
     _books[meta.hash] = meta;
@@ -133,8 +144,9 @@ class Library extends ChangeNotifier {
     return meta;
   }
 
-  /// Opens a book for reading, parsing it again first if its parsed form is
-  /// missing or was made by an older version of Leaf.
+  /// Opens an EPUB for reading, parsing it again first if its parsed form is
+  /// missing or was made by an older version of Leaf. A PDF needs no opening:
+  /// it is read straight from its file.
   Future<OpenBook> open(BookMeta meta) async {
     final folder = paths.parsedFolder(meta.hash);
     var book = OpenBook.open(folder);
@@ -162,15 +174,44 @@ class Library extends ChangeNotifier {
   }
 }
 
+/// Whether a file that starts with these bytes is a PDF.
+bool isPdf(List<int> start) {
+  const mark = [0x25, 0x50, 0x44, 0x46, 0x2D]; // %PDF-
+  // The mark may come after a few stray bytes.
+  for (var at = 0; at + mark.length <= start.length && at < 1024; at++) {
+    var found = true;
+    for (var i = 0; i < mark.length && found; i++) {
+      found = start[at + i] == mark[i];
+    }
+    if (found) return true;
+  }
+  return false;
+}
+
+/// The title and the author that a file's name suggests. A PDF is named after
+/// its file, and books are often kept as "Author - Title.pdf".
+({String title, String? author}) namesFrom(String fileName) {
+  final name = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  final dash = name.indexOf(' - ');
+  if (dash > 0) {
+    final first = name.substring(0, dash).trim();
+    final rest = name.substring(dash + 3).trim();
+    final looksLikeAName = first.split(' ').length <= 5 && !first.contains(RegExp(r'\d'));
+    if (looksLikeAName && rest.isNotEmpty) return (title: rest, author: first);
+  }
+  return (title: name.isEmpty ? 'Untitled' : name, author: null);
+}
+
 /// Runs in a background isolate. Returns the new book's details as JSON, or
 /// a message for the reader if the file is not a book Leaf can open.
 Object _import(Uint8List bytes, String root, String name) {
   final paths = AppPaths(Directory(root));
   final hash = sha256.convert(bytes).toString();
-  final metaFile = paths.metaFile(hash);
-  if (metaFile.existsSync() && readBookIndex(paths.parsedFolder(hash)) != null) {
-    return jsonDecode(metaFile.readAsStringSync()) as Map<String, dynamic>;
+  if (isPdf(bytes)) {
+    return _known(paths, hash) ?? _keepPdf(paths, hash, name, bytes.length, (file) => file.writeAsBytesSync(bytes));
   }
+  final known = _known(paths, hash);
+  if (known != null && readBookIndex(paths.parsedFolder(hash)) != null) return known;
   final ParsedBook book;
   try {
     book = parseEpub(bytes, fallbackTitle: p.basenameWithoutExtension(name));
@@ -187,6 +228,54 @@ Object _import(Uint8List bytes, String root, String name) {
     size: bytes.length,
     added: DateTime.now(),
   );
-  metaFile.writeAsStringSync(jsonEncode(meta.toJson()));
+  paths.metaFile(hash).writeAsStringSync(jsonEncode(meta.toJson()));
+  return meta.toJson();
+}
+
+/// Like [_import], from a file. Also runs in a background isolate.
+Object _importFile(String path, String root) {
+  final file = File(path);
+  if (!file.existsSync()) return 'This file is gone.';
+  final reader = file.openSync();
+  try {
+    if (!isPdf(reader.readSync(1024))) return _import(file.readAsBytesSync(), root, path);
+    // Read through once for its fingerprint, a piece at a time.
+    reader.setPositionSync(0);
+    final digest = AccumulatorSink<Digest>();
+    final input = sha256.startChunkedConversion(digest);
+    while (true) {
+      final piece = reader.readSync(1 << 20);
+      if (piece.isEmpty) break;
+      input.add(piece);
+    }
+    input.close();
+    final paths = AppPaths(Directory(root));
+    final hash = digest.events.single.toString();
+    return _known(paths, hash) ?? _keepPdf(paths, hash, path, file.lengthSync(), (to) => file.copySync(to.path));
+  } finally {
+    reader.closeSync();
+  }
+}
+
+/// The details of a book that is here already, or null.
+Map<String, dynamic>? _known(AppPaths paths, String hash) {
+  final file = paths.metaFile(hash);
+  if (!file.existsSync()) return null;
+  final meta = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+  return paths.bookFile(hash, meta['format'] as String).existsSync() ? meta : null;
+}
+
+Map<String, Object?> _keepPdf(AppPaths paths, String hash, String name, int size, void Function(File to) store) {
+  store(paths.bookFile(hash, 'pdf'));
+  final names = namesFrom(name);
+  final meta = BookMeta(
+    hash: hash,
+    title: names.title,
+    author: names.author,
+    format: 'pdf',
+    size: size,
+    added: DateTime.now(),
+  );
+  paths.metaFile(hash).writeAsStringSync(jsonEncode(meta.toJson()));
   return meta.toJson();
 }

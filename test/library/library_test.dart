@@ -37,6 +37,62 @@ void main() {
 
   tearDown(() => temp.deleteSync(recursive: true));
 
+  group('a PDF', () {
+    Uint8List pdf(String body) => Uint8List.fromList(utf8.encode('%PDF-1.7\n$body\n%%EOF\n'));
+
+    test('is kept as it is and named after its file', () async {
+      final library = Library(paths);
+      final meta = await library.add(pdf('one'), name: '/somewhere/Some Writer - A Long_Title.pdf');
+
+      expect(meta.format, 'pdf');
+      expect(meta.title, 'A Long Title');
+      expect(meta.author, 'Some Writer');
+      expect(paths.bookFile(meta.hash, 'pdf').readAsBytesSync(), pdf('one'));
+      expect(Library(paths).books.single.title, 'A Long Title');
+    });
+
+    test('is added from a file without being read into memory whole', () async {
+      final file = File('${temp.path}/Scan 1987.pdf')..writeAsBytesSync(pdf('x' * 3000000));
+      final library = Library(paths);
+      final meta = await library.addFile(file.path);
+
+      expect(meta.format, 'pdf');
+      expect(meta.title, 'Scan 1987');
+      expect(meta.author, isNull);
+      expect(meta.size, file.lengthSync());
+      expect(paths.bookFile(meta.hash, 'pdf').lengthSync(), file.lengthSync());
+      // The same file again, by either way in, is the same book.
+      expect((await library.addFile(file.path)).hash, meta.hash);
+      expect((await library.add(file.readAsBytesSync(), name: 'other name.pdf')).title, 'Scan 1987');
+      expect(library.books, hasLength(1));
+    });
+
+    test('an EPUB added from a file is parsed like any other', () async {
+      final file = File('${temp.path}/b.epub')..writeAsBytesSync(book('From a file'));
+      final library = Library(paths);
+      final meta = await library.addFile(file.path);
+      expect(meta.format, 'epub');
+      expect(meta.title, 'From a file');
+      expect((await library.open(meta)).index.title, 'From a file');
+    });
+
+    test('a file that is neither is refused, and so is one that is gone', () async {
+      final file = File('${temp.path}/notes.txt')..writeAsStringSync('just words');
+      final library = Library(paths);
+      await expectLater(library.addFile(file.path), throwsA(isA<BookFormatException>()));
+      await expectLater(library.addFile('${temp.path}/missing.pdf'), throwsA(isA<BookFormatException>()));
+      expect(library.books, isEmpty);
+    });
+  });
+
+  test('names a book after its file when it has to', () {
+    expect(namesFrom('George Orwell - 1984.epub'), (title: '1984', author: 'George Orwell'));
+    expect(namesFrom('/a/b/plain_name.pdf'), (title: 'plain name', author: null));
+    expect(namesFrom('1984 - a novel.pdf'), (title: '1984 - a novel', author: null));
+    expect(namesFrom('A - B - C.pdf'), (title: 'B - C', author: 'A'));
+    expect(namesFrom('.pdf').title, isNotEmpty);
+  });
+
   test('adding a book stores its file, its details and its parsed form', () async {
     final library = Library(paths);
     final meta = await library.add(book('Stored'), name: 'stored.epub');

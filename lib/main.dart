@@ -16,7 +16,7 @@ Future<void> main(List<String> arguments) async {
   final library = Library(paths);
   final app = LeafApp(library: library, settings: settings, openAtStart: arguments.firstOrNull);
   final diagnostics = Diagnostics.instance;
-  diagnostics?.importInbox((bytes, name) async => (await library.add(bytes, name: name)).title);
+  diagnostics?.importInbox((path) async => (await library.addFile(path)).title);
   runApp(diagnostics == null ? app : RepaintBoundary(key: diagnostics.boundary, child: app));
 }
 

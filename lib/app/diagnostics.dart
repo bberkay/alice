@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' show Timeline;
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -71,6 +70,9 @@ class Diagnostics {
     _readerBuilt = null;
   }
 
+  /// Notes when something happened, counted from the tap that opened the book.
+  void mark(String what) => log('MARK|$what|${_since(_openStart)}');
+
   /// Called while the frame that first shows the book is being built.
   void readerOpened() {
     if (_opening != null) _readerBuilt = Timeline.now;
@@ -83,8 +85,8 @@ class Diagnostics {
 
   /// On the phone: adds the books that tool/measure_phone.py left in the
   /// "inbox" folder of the app's own storage, and empties it. [add] takes a
-  /// file's bytes and name and returns the book's title.
-  Future<void> importInbox(Future<String> Function(Uint8List bytes, String name) add) async {
+  /// file's path and returns the book's title.
+  Future<void> importInbox(Future<String> Function(String path) add) async {
     if (!Platform.isAndroid) return;
     final storage = await getExternalStorageDirectory();
     if (storage == null) return;
@@ -94,7 +96,7 @@ class Diagnostics {
       final start = Timeline.now;
       final size = file.lengthSync();
       try {
-        final title = await add(await file.readAsBytes(), file.path);
+        final title = await add(file.path);
         log('IMPORTED|${_since(start)}|$size|$title');
       } on Object catch (error) {
         log('IMPORT_FAILED|$size|$error');

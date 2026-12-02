@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +7,7 @@ import '../app/diagnostics.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../epub/epub_parser.dart';
+import '../pdf/pdf_reader.dart';
 import '../reader/reader_screen.dart';
 import 'library.dart';
 
@@ -34,24 +34,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.initState();
     final path = widget.openAtStart;
     if (path != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        final file = File(path);
-        if (file.existsSync()) await _addAndOpen(await file.readAsBytes(), path);
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _addAndOpen(() => widget.library.addFile(path)));
     }
   }
 
   Future<void> _pick() async {
-    const books = XTypeGroup(label: 'Books', extensions: ['epub'], mimeTypes: ['application/epub+zip']);
+    const books = XTypeGroup(
+      label: 'Books',
+      extensions: ['epub', 'pdf'],
+      mimeTypes: ['application/epub+zip', 'application/pdf'],
+    );
     final file = await openFile(acceptedTypeGroups: [books]);
     if (file == null) return;
-    await _addAndOpen(await file.readAsBytes(), file.name);
+    // What was picked is a file wherever the system can hand one over.
+    if (file.path.isNotEmpty && File(file.path).existsSync()) {
+      await _addAndOpen(() => widget.library.addFile(file.path));
+    } else {
+      final bytes = await file.readAsBytes();
+      await _addAndOpen(() => widget.library.add(bytes, name: file.name));
+    }
   }
 
-  Future<void> _addAndOpen(Uint8List bytes, String name) async {
+  Future<void> _addAndOpen(Future<BookMeta> Function() add) async {
     setState(() => _busy = true);
     try {
-      final meta = await widget.library.add(bytes, name: name);
+      final meta = await add();
       if (mounted) await _open(meta);
     } on BookFormatException catch (error) {
       if (mounted) _tell(error.message);
@@ -62,14 +69,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _open(BookMeta meta) async {
     Diagnostics.instance?.opening(meta.title);
+    final library = widget.library;
+    final settings = widget.settings;
     try {
-      final book = await widget.library.open(meta);
+      if (meta.format == 'pdf') {
+        final file = library.paths.bookFile(meta.hash, 'pdf');
+        await Navigator.of(context).push(
+          leafRoute<void>((context) => PdfReaderScreen(library: library, settings: settings, meta: meta, file: file)),
+        );
+        return;
+      }
+      final book = await library.open(meta);
       if (!mounted) return;
-      await Navigator.of(context).push(
-        leafRoute<void>(
-          (context) => ReaderScreen(library: widget.library, settings: widget.settings, meta: meta, book: book),
-        ),
-      );
+      await Navigator.of(
+        context,
+      ).push(leafRoute<void>((context) => ReaderScreen(library: library, settings: settings, meta: meta, book: book)));
     } on BookFormatException catch (error) {
       if (mounted) _tell(error.message);
     }

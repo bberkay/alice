@@ -16,8 +16,9 @@ class GlidingScrollController extends ScrollController {
 class GlidingScrollPosition extends ScrollPositionWithSingleContext {
   GlidingScrollPosition({required super.physics, required super.context, super.oldPosition});
 
-  /// One notch of a wheel moves the text about three lines.
-  static const _wheelFactor = 2.0;
+  /// One notch of a wheel moves the text about three lines: this many times
+  /// what the system says a notch is.
+  static const wheelFactor = 2.0;
 
   /// Where the glide under way is heading.
   double _target = 0;
@@ -27,7 +28,7 @@ class GlidingScrollPosition extends ScrollPositionWithSingleContext {
     if (delta == 0) {
       super.pointerScroll(delta);
     } else {
-      glideBy(delta * _wheelFactor);
+      glideBy(delta * wheelFactor);
     }
   }
 
