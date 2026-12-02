@@ -106,6 +106,23 @@ Free allowances at the time of planning: B2 gives 10 GB of storage with free tra
 | B2 signup does not work | Koofr free plan over WebDAV | Its free-plan WebDAV access is unconfirmed |
 | pdfrx's selection does not fit the translation panel | PDFium's text API directly, with an own selection layer | More work |
 
+### Build tools on the desktop
+
+Installed on 2026-12-02 under the home directory, without sudo. Together with the download caches they take about 8 GB.
+
+| What | Where |
+|---|---|
+| Flutter 3.50.1 with Dart 3.14.0 | `~/development/flutter`. It is not on `PATH`; it is called as `~/development/flutter/bin/flutter`. |
+| Android SDK: platform 36, build tools 36.0.0, NDK 28.2.13676358, platform tools 37.0.3 | `~/Android/Sdk` |
+| JDK for Android builds | `/usr/lib/jvm/java-25-temurin`, which was already installed. Flutter 3.50 supports Java up to 25, and the system default is Java 27. |
+| Flutter settings (SDK and JDK paths) | `~/.config/flutter/settings` |
+| Download caches | `~/.gradle` and `~/.pub-cache` |
+
+- Flutter and Dart telemetry is switched off.
+- Of the Android SDK licences, only `android-sdk-license` was accepted, which is the one these packages need.
+- No shell startup file was changed.
+- To remove everything: delete `~/development/flutter`, `~/Android/Sdk`, `~/.pub-cache`, `~/.config/flutter` and `~/.dart-tool`. `~/.gradle` existed before and also holds other projects' downloads.
+
 ## 5. Architecture
 
 ```
@@ -224,7 +241,7 @@ Each milestone ends with something usable and a measurement on the phone against
 
 - [x] Web search working in the development environment
 - [x] Survey the twenty test books
-- [ ] Install Flutter into `~/development/flutter` and the Android SDK and NDK into `~/Android/Sdk` (the owner said "not now" on 2026-12-01)
+- [x] Install Flutter into `~/development/flutter` and the Android SDK and NDK into `~/Android/Sdk` (2026-12-02; an empty test app built for Linux and for 64-bit Android)
 - [ ] Phone plugged in with USB debugging; confirm model, Android version and 64-bit
 - [ ] Scroll test: one real EPUB chapter as rich text in a lazy list and one real scanned PDF, driven by a scripted scroll, with frame times recorded
 - [ ] Run the scroll test with Flutter's default renderer and with the Skia renderer
