@@ -374,9 +374,9 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
-2. **Setup code.** A QR code shown on the desktop and scanned by the phone, or a code that is pasted. Decided in M5.
-3. **App icon.** Not designed.
-4. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
+1. **Setup code.** A QR code shown on the desktop and scanned by the phone, or a code that is pasted. Decided in M5.
+2. **App icon.** Not designed.
+3. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
 
 ## 14. Design reference
 
