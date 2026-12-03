@@ -10,6 +10,8 @@ import 'package:leaf/library/library.dart';
 import 'package:leaf/main.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_translator.dart';
+
 /// Loads the fonts the app draws with. Without this, tests draw every letter
 /// as a box.
 Future<void> loadAppFonts() async {
@@ -39,6 +41,8 @@ void useScreen(WidgetTester tester, ({Size size, double pixelRatio}) screen) {
 class TestApp {
   TestApp._(this.folder, this.paths, this.settings, this.library);
 
+  final translator = FakeTranslator();
+
   factory TestApp.create() {
     final folder = Directory.systemTemp.createTempSync('leaf-screens-');
     final paths = AppPaths(folder)..create();
@@ -53,7 +57,7 @@ class TestApp {
 
   Widget get widget => RepaintBoundary(
     key: _boundary,
-    child: LeafApp(library: library, settings: settings),
+    child: LeafApp(library: library, settings: settings, translator: translator),
   );
 
   /// Lets work that happens outside the test's own clock finish: files,

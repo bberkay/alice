@@ -20,6 +20,9 @@ import '../reader/glide.dart';
 import '../reader/reader_frame.dart';
 import 'pdf_glide.dart';
 import 'pdf_place.dart';
+import '../translate/translating.dart';
+import '../translate/translation_cache.dart';
+import '../translate/translator.dart';
 
 /// A PDF, open for reading: its pages as one scroll, each as wide as the
 /// screen, inside the same [ReaderFrame] as any other book.
@@ -28,6 +31,7 @@ class PdfReaderScreen extends StatefulWidget {
     super.key,
     required this.library,
     required this.settings,
+    required this.translator,
     required this.meta,
     required this.file,
   });
@@ -37,6 +41,7 @@ class PdfReaderScreen extends StatefulWidget {
 
   final Library library;
   final Settings settings;
+  final Translator translator;
   final BookMeta meta;
   final File file;
 
@@ -51,6 +56,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   final _progress = ValueNotifier<double>(0);
   final _place = ValueNotifier<String?>(null);
   final _backStack = <Position>[];
+  late final _translating = Translating(
+    widget.translator,
+    TranslationCache(widget.library.paths.translationFile(widget.meta.hash)),
+  );
   late Position _position;
   late Position _saved;
   var _contents = const <TocEntry>[];
@@ -97,6 +106,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     _settle?.cancel();
     _pictureDue?.cancel();
     _save();
+    _translating.dispose();
     _progress.dispose();
     _place.dispose();
     super.dispose();
@@ -287,6 +297,12 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     if (beside > 0 && (x < beside || x > width - beside)) _controller.handlePointerSignalEvent(event);
   }
 
+  Future<void> _onSelection(PdfTextSelection selection) async {
+    _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
+    final text = selection.hasSelectedText ? await selection.getSelectedText() : '';
+    if (mounted) _translating.select(text);
+  }
+
   // The keyboard.
 
   bool? _onKey(PdfViewerKeyHandlerParams params, LogicalKeyboardKey key, bool isRealKeyPress) {
@@ -361,6 +377,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
         onGoBack: _goBack,
         onContents: _contents.isEmpty ? null : _openContents,
         textSize: false,
+        translating: _translating,
         child: Listener(
           behavior: HitTestBehavior.translucent,
           onPointerSignal: _onSignalBesideThePage,
@@ -391,11 +408,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
                     // Only the links the PDF itself has: a web address spotted
                     // in the text is nothing Leaf could open.
                     linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink, enableAutoLinkDetection: false),
-                    textSelectionParams: PdfTextSelectionParams(
-                      onTextSelectionChange: (selection) {
-                        _frame.currentState?.selectionChanged(has: selection.hasSelectedText);
-                      },
-                    ),
+                    textSelectionParams: PdfTextSelectionParams(onTextSelectionChange: _onSelection),
                     loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
                   ),
                 ),

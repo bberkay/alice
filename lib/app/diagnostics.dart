@@ -22,8 +22,8 @@ const diagnosticsOn = bool.fromEnvironment('LEAF_DIAGNOSTICS');
 ///
 /// On the desktop it can instead play a script named by LEAF_SCRIPT: one step
 /// a line, such as "wait 500", "wheel 53 20", "tap 400 300", "hover 400 4",
-/// "press 400 300" (a long press), "shot /tmp/x.png", "record scroll", "dump"
-/// and "quit".
+/// "press 400 300" (a long press), "drag 300 400 700 400" (with the mouse
+/// held down), "shot /tmp/x.png", "record scroll", "dump" and "quit".
 class Diagnostics {
   Diagnostics._() {
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
@@ -331,6 +331,30 @@ class Diagnostics {
           await Future<void>.delayed(const Duration(milliseconds: 700));
           _send(PointerUpEvent(pointer: pointer, position: at));
           _send(PointerRemovedEvent(position: at));
+        case 'drag':
+          // The mouse held down from one place to another, as when selecting text.
+          final from = Offset(number(1), number(2));
+          final to = Offset(number(3), number(4));
+          _hover(from);
+          final pointer = _pointer++;
+          const mouse = PointerDeviceKind.mouse;
+          _send(PointerDownEvent(pointer: pointer, kind: mouse, device: 1, position: from, buttons: kPrimaryButton));
+          for (var step = 1; step <= 8; step++) {
+            await Future<void>.delayed(const Duration(milliseconds: 16));
+            final at = Offset.lerp(from, to, step / 8)!;
+            _send(
+              PointerMoveEvent(
+                pointer: pointer,
+                kind: mouse,
+                device: 1,
+                position: at,
+                delta: at - _mouseAt,
+                buttons: kPrimaryButton,
+              ),
+            );
+            _mouseAt = at;
+          }
+          _send(PointerUpEvent(pointer: pointer, kind: mouse, device: 1, position: to));
         case 'record':
           record(words[1]);
         case 'dump':

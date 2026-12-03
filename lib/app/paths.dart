@@ -35,12 +35,16 @@ class AppPaths {
 
   /// Books in Leaf's own form, made from the files in [books]. Not synced.
   Directory get parsed => Directory('${root.path}/parsed');
+
+  /// What has been translated before, for each book. Not synced.
+  Directory get translations => Directory('${root.path}/translations');
   File get settings => File('${root.path}/settings.json');
 
   File bookFile(String hash, String format) => File('${books.path}/$hash.$format');
   File metaFile(String hash) => File('${meta.path}/$hash.json');
   File stateFile(String hash) => File('${state.path}/$hash.json');
   File coverFile(String hash) => File('${covers.path}/$hash.png');
+  File translationFile(String hash) => File('${translations.path}/$hash.json');
   Directory parsedFolder(String hash) => Directory('${parsed.path}/$hash');
 
   void create() {

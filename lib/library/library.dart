@@ -158,6 +158,7 @@ class Library extends ChangeNotifier {
       paths.metaFile(hash),
       paths.stateFile(hash),
       paths.coverFile(hash),
+      paths.translationFile(hash),
     ];
     for (final file in files) {
       if (file.existsSync()) file.deleteSync();

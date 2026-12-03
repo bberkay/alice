@@ -102,11 +102,13 @@ void main() {
 
   test('adding a book stores its file, its details and its parsed form', () async {
     final library = newLibrary();
-    final meta = await library.add(book('Stored'), name: 'stored.epub');
+    // Made once: a file made a second later differs in the time written into it.
+    final file = book('Stored');
+    final meta = await library.add(file, name: 'stored.epub');
 
     expect(meta.title, 'Stored');
     expect(meta.format, 'epub');
-    expect(paths.bookFile(meta.hash, 'epub').readAsBytesSync(), book('Stored'));
+    expect(paths.bookFile(meta.hash, 'epub').readAsBytesSync(), file);
     expect(jsonDecode(paths.metaFile(meta.hash).readAsStringSync()), containsPair('title', 'Stored'));
     expect(File('${paths.parsedFolder(meta.hash).path}/index.json').existsSync(), isTrue);
     expect(library.books.single.hash, meta.hash);

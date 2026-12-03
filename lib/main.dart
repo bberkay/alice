@@ -6,6 +6,7 @@ import 'app/settings.dart';
 import 'app/theme.dart';
 import 'library/library.dart';
 import 'library/library_screen.dart';
+import 'translate/translator.dart';
 
 /// Starts Leaf. On the desktop a book's path can be given to add and open it.
 Future<void> main(List<String> arguments) async {
@@ -14,17 +15,23 @@ Future<void> main(List<String> arguments) async {
   final paths = await AppPaths.find();
   final settings = Settings(paths.settings);
   final library = Library(paths);
-  final app = LeafApp(library: library, settings: settings, openAtStart: arguments.firstOrNull);
+  final app = LeafApp(
+    library: library,
+    settings: settings,
+    translator: GoogleTranslator(),
+    openAtStart: arguments.firstOrNull,
+  );
   final diagnostics = Diagnostics.instance;
   diagnostics?.importInbox((path) async => (await library.addFile(path)).title);
   runApp(diagnostics == null ? app : RepaintBoundary(key: diagnostics.boundary, child: app));
 }
 
 class LeafApp extends StatelessWidget {
-  const LeafApp({super.key, required this.library, required this.settings, this.openAtStart});
+  const LeafApp({super.key, required this.library, required this.settings, required this.translator, this.openAtStart});
 
   final Library library;
   final Settings settings;
+  final Translator translator;
   final String? openAtStart;
 
   @override
@@ -47,7 +54,7 @@ class LeafApp extends StatelessWidget {
           ThemeChoice.light => ThemeMode.light,
           ThemeChoice.dark => ThemeMode.dark,
         },
-        home: LibraryScreen(library: library, settings: settings, openAtStart: openAtStart),
+        home: LibraryScreen(library: library, settings: settings, translator: translator, openAtStart: openAtStart),
       ),
     );
   }

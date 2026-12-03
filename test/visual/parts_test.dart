@@ -92,5 +92,53 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await app.shoot(tester, '$shots/parts-note-desktop$tone.png');
     });
+
+    testWidgets('phone: the translation of a word, low and high on the screen$tone', skip: skip != null, (
+      tester,
+    ) async {
+      final app = await open(tester, phone, dark: dark);
+      app.translator
+        ..says = ((text) => 'paragraf')
+        ..meanings = [
+          (kind: 'isim', words: ['fıkra', 'bent', 'madde', 'satırbaşı']),
+          (kind: 'fiil', words: ['paragraflara ayırmak']),
+        ];
+      Offset word(int number) {
+        final box = tester.getRect(find.textContaining(paragraph(1, number), findRichText: true).first);
+        return Offset(box.left + box.width * 0.5, box.top + 14);
+      }
+
+      await tester.longPressAt(word(2));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/parts-translation-phone$tone.png');
+
+      await tester.tapAt(word(1));
+      await tester.pump(const Duration(milliseconds: 400));
+      app.translator
+        ..says = ((text) => 'Ekranın yalnızca bir kısmını tutması için birkaç satır boyunca devam eder.')
+        ..meanings = const [];
+      await tester.longPressAt(word(5));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/parts-translation-phone-top$tone.png');
+    });
+
+    testWidgets('desktop: the translation of a sentence and of a word$tone', skip: skip != null, (tester) async {
+      final app = await open(tester, desktop, dark: dark);
+      app.translator.says = (text) => 'Ekranın yalnızca bir kısmını tutması için birkaç satır boyunca devam eder.';
+      final box = tester.getRect(find.textContaining(paragraph(1, 4), findRichText: true).first);
+      final from = Offset(box.left + 40, box.top + 14);
+      final to = Offset(box.left + 420, box.top + 14);
+      final mouse = await tester.startGesture(from, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      await mouse.moveTo(to);
+      await tester.pump();
+      await mouse.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/parts-translation-desktop$tone.png');
+      await mouse.removePointer();
+    });
   }
 }

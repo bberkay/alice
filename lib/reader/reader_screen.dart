@@ -12,6 +12,9 @@ import 'contents_panel.dart';
 import 'note_card.dart';
 import 'reader_frame.dart';
 import 'reader_style.dart';
+import '../translate/translating.dart';
+import '../translate/translation_cache.dart';
+import '../translate/translator.dart';
 
 /// An EPUB, open for reading: its text as one scroll, inside a [ReaderFrame].
 class ReaderScreen extends StatefulWidget {
@@ -19,12 +22,14 @@ class ReaderScreen extends StatefulWidget {
     super.key,
     required this.library,
     required this.settings,
+    required this.translator,
     required this.meta,
     required this.book,
   });
 
   final Library library;
   final Settings settings;
+  final Translator translator;
   final BookMeta meta;
   final OpenBook book;
 
@@ -38,6 +43,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   final _progress = ValueNotifier<double>(0);
   final _chapterTitle = ValueNotifier<String?>(null);
   final _backStack = <Position>[];
+  late final _translating = Translating(
+    widget.translator,
+    TranslationCache(widget.library.paths.translationFile(widget.meta.hash)),
+  );
   late Position _position;
   Position? _saved;
 
@@ -59,6 +68,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     Diagnostics.instance?.readerClosed();
     _save();
+    _translating.dispose();
     _progress.dispose();
     _chapterTitle.dispose();
     super.dispose();
@@ -173,12 +183,15 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
       settings: widget.settings,
       onGoBack: _goBack,
       onContents: widget.book.index.toc.isEmpty ? null : _openContents,
+      translating: _translating,
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,
         child: SelectionArea(
           onSelectionChanged: (selection) {
-            _frame.currentState?.selectionChanged(has: selection != null && selection.plainText.isNotEmpty);
+            final text = selection?.plainText ?? '';
+            _frame.currentState?.selectionChanged(has: text.isNotEmpty);
+            _translating.select(text);
           },
           child: BlockList(
             book: widget.book,

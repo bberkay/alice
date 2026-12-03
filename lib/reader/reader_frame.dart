@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../translate/translating.dart';
+import '../translate/translation_panel.dart';
 
 /// What every book on screen has around it, whatever its format: nothing but
 /// the page, until a tap in the middle of the screen or the mouse at the top
@@ -21,6 +23,7 @@ class ReaderFrame extends StatefulWidget {
     required this.onGoBack,
     this.onContents,
     this.textSize = true,
+    this.translating,
     required this.child,
   });
 
@@ -42,6 +45,10 @@ class ReaderFrame extends StatefulWidget {
 
   /// Whether the size of the text can be changed. Not so for a PDF.
   final bool textSize;
+
+  /// Finds the translation of what is selected in [child], which is then
+  /// shown over the page. Null for a page whose text cannot be selected.
+  final Translating? translating;
   final Widget child;
 
   @override
@@ -63,10 +70,14 @@ class ReaderFrameState extends State<ReaderFrame> {
   var _hasSelection = false;
   final _clock = Stopwatch()..start();
 
+  /// Where the finger or the mouse last touched the page or let go of it.
+  final _pointer = ValueNotifier<Offset>(Offset.zero);
+
   @override
   void dispose() {
     _hideBar?.cancel();
     _hideBack?.cancel();
+    _pointer.dispose();
     super.dispose();
   }
 
@@ -110,11 +121,15 @@ class ReaderFrameState extends State<ReaderFrame> {
   }
 
   void _onPointerDown(PointerDownEvent event) {
+    _pointer.value = event.position;
     _downAt = event.kind == PointerDeviceKind.touch ? event.position : null;
     _downTime = _clock.elapsed;
   }
 
   void _onPointerUp(PointerUpEvent event) {
+    // A selection that was being stretched is finished now.
+    _pointer.value = event.position;
+    widget.translating?.settle();
     final downAt = _downAt;
     _downAt = null;
     if (downAt == null) return;
@@ -220,6 +235,10 @@ class ReaderFrameState extends State<ReaderFrame> {
                 ),
               ),
             ),
+            if (widget.translating != null)
+              Positioned.fill(
+                child: TranslationPanel(translating: widget.translating!, pointer: _pointer),
+              ),
           ],
         ),
       ),

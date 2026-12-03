@@ -12,6 +12,7 @@ import '../app/theme.dart';
 import '../epub/epub_parser.dart';
 import '../pdf/pdf_reader.dart';
 import '../reader/reader_screen.dart';
+import '../translate/translator.dart';
 import 'library.dart';
 
 /// The books on this device: nothing but their covers, the one read most
@@ -23,10 +24,17 @@ import 'library.dart';
 /// the first of them and Escape brings all back. A long press or a right
 /// click on a cover says what the book is and offers to remove it.
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({super.key, required this.library, required this.settings, this.openAtStart});
+  const LibraryScreen({
+    super.key,
+    required this.library,
+    required this.settings,
+    required this.translator,
+    this.openAtStart,
+  });
 
   final Library library;
   final Settings settings;
+  final Translator translator;
 
   /// A file to add and open as soon as the app starts.
   final String? openAtStart;
@@ -97,19 +105,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     Diagnostics.instance?.opening(meta.title);
     final library = _library;
     final settings = widget.settings;
+    final translator = widget.translator;
     try {
       if (meta.format == 'pdf') {
         final file = library.paths.bookFile(meta.hash, 'pdf');
         await Navigator.of(context).push(
-          leafRoute<void>((context) => PdfReaderScreen(library: library, settings: settings, meta: meta, file: file)),
+          leafRoute<void>(
+            (context) =>
+                PdfReaderScreen(library: library, settings: settings, translator: translator, meta: meta, file: file),
+          ),
         );
         return;
       }
       final book = await library.open(meta);
       if (!mounted) return;
-      await Navigator.of(
-        context,
-      ).push(leafRoute<void>((context) => ReaderScreen(library: library, settings: settings, meta: meta, book: book)));
+      await Navigator.of(context).push(
+        leafRoute<void>(
+          (context) =>
+              ReaderScreen(library: library, settings: settings, translator: translator, meta: meta, book: book),
+        ),
+      );
     } on BookFormatException catch (error) {
       if (mounted) _tell(error.message);
     }

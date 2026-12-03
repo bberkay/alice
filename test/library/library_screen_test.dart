@@ -12,6 +12,7 @@ import 'package:leaf/main.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/epub_fixture.dart';
+import '../support/fake_translator.dart';
 import '../support/screens.dart';
 
 /// The smallest picture there is: one transparent pixel.
@@ -59,7 +60,9 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
     });
-    await tester.pumpWidget(LeafApp(library: library, settings: Settings(paths.settings)));
+    await tester.pumpWidget(
+      LeafApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator()),
+    );
     await tester.pump();
   }
 
