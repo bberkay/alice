@@ -198,8 +198,8 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 ## 7. Translation design
 
 - Selecting text shows the translation. There is no button to press.
-- The target language is a setting, initially Turkish. The source language is detected.
-- For a single word, the panel also shows other meanings when Google returns them. This is tried in M4 and kept only if it reads well.
+- Into Turkish; text that is Turkish already is put into English instead (the owner confirmed the direction on 2026-12-03). This is not a setting. The source language is detected.
+- For a single word, the panel also shows other meanings when Google returns them.
 - Every result is cached per book, so the same selection is instant the second time.
 - When there is no connection, or Google refuses, the panel says so in one line.
 - The Google endpoint is unofficial. Requests are sent one at a time and only for selections, never for whole pages.
@@ -311,9 +311,13 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M4. Translation
 
-- [ ] Selection in EPUB and PDF opens the translation card or sheet
-- [ ] Google client, cache per book, one-line error states
-- [ ] Other meanings for single words, kept only if it reads well
+- [x] Selection in EPUB and PDF opens the translation: a sheet along the bottom edge on the phone (along the top when the selection is low on the screen), a card under the pointer on the desktop. A tap on it copies it. Checked on the desktop in the real app with the real Google: English into Turkish in an EPUB, Turkish into English in a PDF.
+- [x] Google client, cache per book, one-line error states. Nothing is sent while a selection is still being stretched; one request is out at a time.
+- [x] Other meanings for single words: up to five of each kind of word, under the translation. They read well and stay.
+- [x] In a PDF the selected text shows through its highlight (the viewer paints the highlight over the page)
+- [ ] Phone: translate by a long press in an EPUB and in a PDF, and time it
+- [ ] Phone: what selectable text costs the JPEG 2000 scan (see Risks)
+- [ ] A note opened from a note link in the same card as a translation (section 8), instead of today's sheet
 
 ### M5. Sync
 
@@ -370,7 +374,6 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
-1. **Translation direction.** Assumed English into Turkish. The test library is half Turkish and half English, which fits, but the owner has not confirmed it.
 2. **Setup code.** A QR code shown on the desktop and scanned by the phone, or a code that is pasted. Decided in M5.
 3. **App icon.** Not designed.
 4. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
