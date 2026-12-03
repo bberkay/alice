@@ -68,7 +68,7 @@ void main() {
     meta = (await tester.runAsync(() => app.library.add(readingBook(), name: 'book.epub')))!;
     if (at != null) app.library.saveState(meta.hash, at, 0);
     await tester.pumpWidget(app.widget);
-    await tester.tap(find.text('A Book to Read'));
+    await tester.tap(find.byKey(ValueKey(meta.hash)));
     await app.settle(tester);
     await app.settle(tester);
   }
@@ -116,7 +116,7 @@ void main() {
     await tester.tap(find.byTooltip('Library'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('A Book to Read'));
+    await tester.tap(find.byKey(ValueKey(meta.hash)));
     await app.settle(tester);
     await app.settle(tester);
     expect(lineTopOf(tester, 2, place.block, place.offset), closeTo(0, 0.5));
@@ -376,7 +376,7 @@ void main() {
     expect(app.settings.theme, ThemeChoice.light);
   });
 
-  testWidgets('going back to the library shows the progress', (tester) async {
+  testWidgets('going back to the library keeps the place for next time', (tester) async {
     await openBook(tester);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -6000));
     await app.settle(tester);
@@ -384,7 +384,7 @@ void main() {
     await tester.tap(find.byTooltip('Library'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.textContaining('%'), findsOneWidget);
-    expect(find.text('0%'), findsNothing);
+    expect(find.byKey(ValueKey(meta.hash)), findsOneWidget);
+    expect(app.library.stateOf(meta.hash)!.progress, greaterThan(0));
   });
 }

@@ -42,7 +42,7 @@ void main() {
   Future<void> read(WidgetTester tester, TestApp app, BookMeta meta, int chapter) async {
     app.library.saveState(meta.hash, Position(chapter), 0);
     await tester.pump();
-    await tester.tap(find.text(meta.title));
+    await tester.tap(find.byKey(ValueKey(meta.hash)));
     await app.settle(tester, const Duration(milliseconds: 600));
     await app.settle(tester);
   }

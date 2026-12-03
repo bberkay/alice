@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -12,6 +13,7 @@ import '../book/book_files.dart';
 import '../book/model.dart';
 import '../book/open_book.dart';
 import '../epub/epub_parser.dart';
+import 'covers.dart' as covers;
 
 /// What the library knows about a book without opening it.
 class BookMeta {
@@ -85,9 +87,12 @@ class ReadingState {
   };
 }
 
+/// Makes the picture of a book's cover. Returns whether there is a new one.
+typedef CoverMaker = Future<bool> Function(AppPaths paths, BookMeta meta);
+
 /// The books on this device and where each was left.
 class Library extends ChangeNotifier {
-  Library(this.paths) {
+  Library(this.paths, {this._makeCover = covers.makeCover}) {
     for (final file in paths.meta.listSync().whereType<File>()) {
       try {
         final meta = BookMeta.fromJson(jsonDecode(file.readAsStringSync()) as Map<String, dynamic>);
@@ -107,6 +112,7 @@ class Library extends ChangeNotifier {
   }
 
   final AppPaths paths;
+  final CoverMaker _makeCover;
   final _books = <String, BookMeta>{};
   final _states = <String, ReadingState>{};
 
@@ -119,6 +125,47 @@ class Library extends ChangeNotifier {
   }
 
   ReadingState? stateOf(String hash) => _states[hash];
+
+  /// The picture of the book's cover. It may not exist: not yet, or never.
+  File coverOf(String hash) => paths.coverFile(hash);
+
+  /// Makes the cover of every book that has none yet, one after another.
+  Future<void> makeMissingCovers() async {
+    for (final book in books) {
+      if (!paths.coverFile(book.hash).existsSync()) await _cover(book);
+    }
+  }
+
+  Future<void> _cover(BookMeta meta) async {
+    final made = await _makeCover(paths, meta);
+    if (!made) return;
+    if (_books.containsKey(meta.hash)) {
+      notifyListeners();
+    } else {
+      // The book was removed while its cover was being made.
+      final cover = paths.coverFile(meta.hash);
+      if (cover.existsSync()) cover.deleteSync();
+    }
+  }
+
+  /// Takes a book out of the library, with everything kept about it.
+  void remove(String hash) {
+    final meta = _books.remove(hash);
+    if (meta == null) return;
+    _states.remove(hash);
+    final files = [
+      paths.bookFile(hash, meta.format),
+      paths.metaFile(hash),
+      paths.stateFile(hash),
+      paths.coverFile(hash),
+    ];
+    for (final file in files) {
+      if (file.existsSync()) file.deleteSync();
+    }
+    final parsed = paths.parsedFolder(hash);
+    if (parsed.existsSync()) parsed.deleteSync(recursive: true);
+    notifyListeners();
+  }
 
   /// Adds the book in [bytes], named [name] where it came from. Adding a book
   /// that is already here returns the one that is here.
@@ -139,8 +186,10 @@ class Library extends ChangeNotifier {
   BookMeta _added(Object result) {
     if (result is String) throw BookFormatException(result);
     final meta = BookMeta.fromJson(result as Map<String, dynamic>);
+    final isNew = !_books.containsKey(meta.hash);
     _books[meta.hash] = meta;
     notifyListeners();
+    if (isNew) unawaited(_cover(meta));
     return meta;
   }
 

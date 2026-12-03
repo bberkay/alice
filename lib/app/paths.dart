@@ -30,6 +30,9 @@ class AppPaths {
   Directory get meta => Directory('${root.path}/meta');
   Directory get state => Directory('${root.path}/state');
 
+  /// Small pictures of the books' covers, for the library.
+  Directory get covers => Directory('${root.path}/covers');
+
   /// Books in Leaf's own form, made from the files in [books]. Not synced.
   Directory get parsed => Directory('${root.path}/parsed');
   File get settings => File('${root.path}/settings.json');
@@ -37,10 +40,11 @@ class AppPaths {
   File bookFile(String hash, String format) => File('${books.path}/$hash.$format');
   File metaFile(String hash) => File('${meta.path}/$hash.json');
   File stateFile(String hash) => File('${state.path}/$hash.json');
+  File coverFile(String hash) => File('${covers.path}/$hash.png');
   Directory parsedFolder(String hash) => Directory('${parsed.path}/$hash');
 
   void create() {
-    for (final folder in [books, meta, state, parsed]) {
+    for (final folder in [books, meta, state, covers, parsed]) {
       folder.createSync(recursive: true);
     }
   }

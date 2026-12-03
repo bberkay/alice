@@ -22,7 +22,8 @@ const diagnosticsOn = bool.fromEnvironment('LEAF_DIAGNOSTICS');
 ///
 /// On the desktop it can instead play a script named by LEAF_SCRIPT: one step
 /// a line, such as "wait 500", "wheel 53 20", "tap 400 300", "hover 400 4",
-/// "shot /tmp/x.png", "record scroll", "dump" and "quit".
+/// "press 400 300" (a long press), "shot /tmp/x.png", "record scroll", "dump"
+/// and "quit".
 class Diagnostics {
   Diagnostics._() {
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
@@ -88,18 +89,29 @@ class Diagnostics {
     if (!_scripted) dump();
   }
 
-  /// On the phone: adds the books that tool/measure_phone.py left in the
-  /// "inbox" folder of the app's own storage, and empties it. [add] takes a
-  /// file's path and returns the book's title.
+  /// Adds the books that are waiting to be added. On the phone they are in
+  /// the "inbox" folder of the app's own storage, where tool/measure_phone.py
+  /// puts them, and are removed from there; on the desktop they are whatever
+  /// books the folder named by LEAF_INBOX holds, which are left alone. [add]
+  /// takes a file's path and returns the book's title.
   Future<void> importInbox(Future<String> Function(String path) add) async {
-    if (!Platform.isAndroid) return;
-    final storage = await getExternalStorageDirectory();
-    if (storage == null) return;
-    final switches = File('${storage.path}/flags.txt');
-    if (switches.existsSync()) flags = switches.readAsStringSync().split(RegExp(r'[\s,]+')).toSet();
+    final Directory inbox;
+    if (Platform.isAndroid) {
+      final storage = await getExternalStorageDirectory();
+      if (storage == null) return;
+      final switches = File('${storage.path}/flags.txt');
+      if (switches.existsSync()) flags = switches.readAsStringSync().split(RegExp(r'[\s,]+')).toSet();
+      inbox = Directory('${storage.path}/inbox')..createSync(recursive: true);
+    } else {
+      final named = Platform.environment['LEAF_INBOX'];
+      if (named == null) return;
+      inbox = Directory(named);
+    }
     log('FLAGS|${flags.join(',')}');
-    final inbox = Directory('${storage.path}/inbox')..createSync(recursive: true);
-    final files = inbox.listSync().whereType<File>().toList()..sort((a, b) => a.path.compareTo(b.path));
+    final files = [
+      for (final file in inbox.listSync().whereType<File>())
+        if (file.path.toLowerCase().endsWith('.epub') || file.path.toLowerCase().endsWith('.pdf')) file,
+    ]..sort((a, b) => a.path.compareTo(b.path));
     for (final file in files) {
       final start = Timeline.now;
       final size = file.lengthSync();
@@ -109,7 +121,7 @@ class Diagnostics {
       } on Object catch (error) {
         log('IMPORT_FAILED|$size|$error');
       }
-      file.deleteSync();
+      if (Platform.isAndroid) file.deleteSync();
     }
     log('INBOX|${files.length}');
   }
@@ -308,6 +320,15 @@ class Diagnostics {
           _send(PointerAddedEvent(position: at));
           _send(PointerDownEvent(pointer: pointer, position: at));
           await Future<void>.delayed(const Duration(milliseconds: 60));
+          _send(PointerUpEvent(pointer: pointer, position: at));
+          _send(PointerRemovedEvent(position: at));
+        case 'press':
+          // A finger held down for long enough to count as a long press.
+          final at = Offset(number(1), number(2));
+          final pointer = _pointer++;
+          _send(PointerAddedEvent(position: at));
+          _send(PointerDownEvent(pointer: pointer, position: at));
+          await Future<void>.delayed(const Duration(milliseconds: 700));
           _send(PointerUpEvent(pointer: pointer, position: at));
           _send(PointerRemovedEvent(position: at));
         case 'record':

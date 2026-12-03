@@ -44,10 +44,10 @@ void main() {
     final app = TestApp.create();
     addTearDown(app.dispose);
     if (dark) app.settings.theme = ThemeChoice.dark;
-    await tester.runAsync(() => app.library.add(readingBook(), name: 'book.epub'));
+    final meta = (await tester.runAsync(() => app.library.add(readingBook(), name: 'book.epub')))!;
     await tester.pumpWidget(app.widget);
     await app.shoot(tester, '$shots/parts-list-${screen == phone ? 'phone' : 'desktop'}${dark ? '-dark' : ''}.png');
-    await tester.tap(find.text('A Book to Read'));
+    await tester.tap(find.byKey(ValueKey(meta.hash)));
     await app.settle(tester);
     await app.settle(tester);
     return app;
