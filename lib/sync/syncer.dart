@@ -68,8 +68,9 @@ SyncWork _bookOf(String hash, String format) =>
 
 /// Keeps the library in step with the storage, and so with the other device,
 /// whenever there is reason to: when the app starts or comes back to the
-/// front, when a book is opened or closed, when a book is added or removed,
-/// and when the app is left or its window closed. While a book is being
+/// front, when a book is opened (unless it has only just synced) or closed,
+/// when a book is added or removed, and when the app is left or its window
+/// closed. While a book is being
 /// read, its place alone is sent now and then. Nothing happens in the
 /// background.
 ///
@@ -165,6 +166,18 @@ class Syncer extends ChangeNotifier {
     });
   }
 
+  /// Runs a whole sync unless one has just run: for the moments when the
+  /// other device may have been read on meanwhile, which come in quick
+  /// succession when the app is brought to the front and a book is opened
+  /// right away.
+  void syncUnlessFresh() {
+    final last = _lastRun;
+    if (last == null || DateTime.now().difference(last) > freshFor) unawaited(sync());
+  }
+
+  /// How long after a whole sync another is not worth asking for.
+  static const freshFor = Duration(seconds: 20);
+
   Future<void> _syncWhole() async {
     final connection = _connection;
     if (connection == null || _closed) return;
@@ -177,6 +190,7 @@ class Syncer extends ChangeNotifier {
     _lastRun = DateTime.now();
     _busy = true;
     notifyListeners();
+    Diagnostics.instance?.mark('sync starts');
     final watch = Stopwatch()..start();
     try {
       final moveBooks = !await _metered();
@@ -241,11 +255,41 @@ class Syncer extends ChangeNotifier {
     writeWhole(file, jsonEncode(connection.toJson()));
     // Only for the eyes of whoever uses this device.
     if (Platform.isLinux) Process.runSync('chmod', ['600', file.path]);
+    // What is remembered of one storage says nothing about another.
+    final was = _connection;
+    final same =
+        was != null &&
+        was.endpoint == connection.endpoint &&
+        was.bucket == connection.bucket &&
+        was.folder == connection.folder;
+    if (!same) _forgetRecords();
     _connection = connection;
     _failure = null;
     notifyListeners();
     unawaited(sync());
     return null;
+  }
+
+  /// Stops syncing this device. Its books and places stay as they are, here
+  /// and in the storage.
+  void forget() {
+    _connection = null;
+    _failure = null;
+    _placesDue?.cancel();
+    _placesDue = null;
+    _soon?.cancel();
+    _soon = null;
+    _moved.clear();
+    if (_paths.connection.existsSync()) _paths.connection.deleteSync();
+    _forgetRecords();
+    notifyListeners();
+  }
+
+  void _forgetRecords() {
+    _lastSynced = null;
+    for (final file in [_paths.syncRecords, _paths.synced]) {
+      if (file.existsSync()) file.deleteSync();
+    }
   }
 
   Connection? _readConnection() {
@@ -311,6 +355,7 @@ class Syncer extends ChangeNotifier {
     _moved.clear();
     _queue = _queue.then((_) async {
       for (final hash in hashes) {
+        Diagnostics.instance?.mark('place goes');
         final watch = Stopwatch()..start();
         try {
           await _runner(connection, _paths, moveBooks: false, work: _placeOf(hash), onChange: _onChange);
@@ -325,8 +370,7 @@ class Syncer extends ChangeNotifier {
   void _onLifecycle(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       // Back in front: the other device may have been read on meanwhile.
-      final last = _lastRun;
-      if (last == null || DateTime.now().difference(last) > const Duration(seconds: 20)) unawaited(sync());
+      syncUnlessFresh();
     } else {
       // Leaving may be the last thing that happens to the app.
       unawaited(_flush());

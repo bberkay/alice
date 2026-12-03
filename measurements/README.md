@@ -113,4 +113,33 @@ What was played, and came out right:
 - A book removed on one device, after the question, was gone from the other and from the storage, but for its details.
 - A window closed by the desktop's own means, four seconds after scrolling, sent the place before the app went.
 
-All of it ran in the isolate that syncing has to itself. What it costs the scroll on the phone is still to be measured.
+All of it ran in the isolate that syncing has to itself.
+
+### On the phone
+
+"Leaf test" was given a folder of its own in the bucket, which was deleted afterwards. Its library is the twenty books, 81 MB.
+
+| Measure | Result |
+|---|---|
+| The phone sending its whole library over Wi-Fi | about 35 s |
+| A sync with nothing to settle | 0.3 to 0.7 s, now and then over 1 s |
+| The real Leaf, new on the phone: the desktop's four books, 20 MB | covers after 3 s, every book within 28 s |
+| Back in the app with a book open and a newer place in the storage | the page had moved 0.5 s later, with the offer to undo |
+| Taking that offer | back where the phone was, and that place sent as the newest |
+
+What syncing costs the scroll: slow drags through the JPEG 2000 scan, the book that is hardest on this phone, with syncing on and with it off. Each run is a fresh start of the app, the book opened, six drags, the book closed. Given as refreshes that got a frame, of 100, and the longest wait for a frame.
+
+| Runs | Syncing on | Syncing off |
+|---|---|---|
+| Three and then four, one after the other | 98.6, 99.5, 98.9; waits 65, 33, 49 ms | 99.5, 100, 99.5, 99.5; waits 33, 21, 33, 33 ms |
+| Three pairs, taking turns, on first | 97.6, 99.3, 98.9; waits 163, 33, 49 ms | 99.8, 99.1, 99.5; waits 33, 33, 49 ms |
+| Four pairs, taking turns, off first | 99.6, 100, 99.8, 99.6; waits 33, 21, 31, 33 ms | 99.5, 99.3, 99.6, 99.6; waits 33, 33, 33, 33 ms |
+| One, while the phone was sending its whole library | 99.6; wait 33 ms | |
+
+And through an EPUB: 99.6, 99.2, 98.8, 98.9 with syncing on (waits 31, 33, 49, 49 ms), 98.6, 99.0, 98.8 with it off (waits 49, 33, 33 ms). Opening took the same either way: 40 to 61 ms on and 39 to 58 ms off for the scan, 164 to 184 ms on and 166 to 184 ms off for the EPUB.
+
+Taken together the runs with syncing on average 99.2 and those with it off 99.5, and four of the ten with it on had a wait of 49 ms or more, against one of the eleven without. That is not nothing, but it has no cause that could be found: in every run the only syncing was one sync as the book opened and one as it closed, none while the page moved, and the run made while 81 MB were being sent shows no trace of it. The last batch, the one made with most care, shows no difference. It is put down to the scatter between runs, and is the first thing to measure again should scrolling ever seem less even with syncing on.
+
+Since these runs the sync at opening is left out when one ran in the 20 seconds before, as it had in every run here: the app coming to the front has synced already.
+
+The runs moved the places of six books in "Leaf test", four of them not meant to be touched: the cover that is tapped is found by its position, and the order of the covers changes as books are read. Two were put back exactly, from the versions the bucket still had, and two by what the same drags had moved the others, to within a third of a page. From now on such runs keep to the first cover, which stays first.

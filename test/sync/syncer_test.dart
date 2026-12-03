@@ -184,6 +184,22 @@ void main() {
     expect(syncer.running, isFalse);
   });
 
+  test('a sync that has only just run is not run again for the asking', () async {
+    final library = libraryOf('desktop');
+    final syncer = syncerOf(library);
+    syncer.syncUnlessFresh();
+    await wait(100);
+    expect(remote.lists, 1);
+    // As when the app comes to the front and a book is opened right away.
+    syncer.syncUnlessFresh();
+    syncer.syncUnlessFresh();
+    await wait(100);
+    expect(remote.lists, 1);
+    // Asked for outright, it runs all the same.
+    await syncer.sync();
+    expect(remote.lists, 2);
+  });
+
   test('says why a sync did not go through, and whether waiting will mend it', () async {
     final library = libraryOf('desktop');
     final syncer = syncerOf(library);
@@ -263,6 +279,51 @@ void main() {
       syncers.add(again);
       expect(again.connected, isTrue);
       expect(again.setupCode, code);
+    });
+
+    test('for another storage starts afresh there, and loses nothing here', () async {
+      final library = libraryOf('phone');
+      final syncer = syncerOf(library, connection: null);
+      final meta = await library.add(epub('Walden'), name: 'Walden.epub');
+      library.saveState(meta.hash, const Position(0, 1), 0.5);
+      expect(await syncer.connect(writeSetupCode(anywhere)), isNull);
+      await syncer.sync();
+      expect(remote.files, hasLength(4));
+
+      // The same code again changes nothing; the storage is not asked to take anything twice.
+      remote.sent.clear();
+      expect(await syncer.connect(writeSetupCode(anywhere)), isNull);
+      await syncer.sync();
+      expect(remote.sent, isEmpty);
+
+      // Another storage, which is empty, gets everything.
+      final elsewhere = FakeRemote();
+      final moved = syncerOf(library, runner: runHere(elsewhere));
+      const other = Connection(endpoint: 'storage.example', bucket: 'b', keyId: 'i', key: 'k', folder: 'other/');
+      expect(await moved.connect(writeSetupCode(other)), isNull);
+      await moved.sync();
+      expect(elsewhere.files, hasLength(4));
+      expect(library.stateOf(meta.hash)!.position, const Position(0, 1));
+    });
+
+    test('can be forgotten: the device keeps its books and syncs no more', () async {
+      final library = libraryOf('phone');
+      final syncer = syncerOf(library);
+      final meta = await library.add(epub('Walden'), name: 'Walden.epub');
+      await syncer.sync();
+      final lists = remote.lists;
+
+      syncer.forget();
+      expect(syncer.connected, isFalse);
+      expect(syncer.lastSynced, isNull);
+      expect(library.paths.connection.existsSync(), isFalse);
+      library.saveState(meta.hash, const Position(0, 1), 0.5);
+      await syncer.sync();
+      await wait(150);
+      expect(remote.lists, lists);
+      expect(library.books.single.title, 'Walden');
+      expect(remote.files, hasLength(3));
+      expect(syncerOf(library, connection: null).connected, isFalse);
     });
   });
 

@@ -184,7 +184,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 ### Sync rules
 
-- A whole sync runs when the app starts or comes back to the front, when a book is opened or closed, when a book is added or removed, and on "Sync now". While a book is being read, its place alone is sent: 20 seconds after it moves at the latest, and at once when the app is left or its window is closed. Closing the window waits for that, for 2.5 seconds at most. There is no background sync.
+- A whole sync runs when the app starts or comes back to the front, when a book is opened (unless one ran in the last 20 seconds) or closed, when a book is added or removed, and on "Sync now". While a book is being read, its place alone is sent: 20 seconds after it moves at the latest, and at once when the app is left or its window is closed. Closing the window waits for that, for 2.5 seconds at most. There is no background sync.
 - Nothing is queued. Every sync compares what is on the device with what is in the storage and with what both were after the last sync, and settles each difference. What was changed without a connection is simply still different the next time.
 - Conflict rule per book: the newest position wins. When the other device has a newer position, the book opens there, or moves there if it lies open, and offers "Continued from the phone · Undo" for 15 seconds.
 - Book files upload once. A book the other device has added is in the library at once, shown paler until its file has come. Files come by themselves on Wi-Fi; on mobile data a book is fetched when it is opened. A fetched book is kept only if it matches its fingerprint.
@@ -333,8 +333,9 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Open at the newest position with "Undo", in EPUB and PDF, also when the place arrives while the book lies open
 - [x] Changes made without a connection are sent by the next sync; books come by themselves on Wi-Fi only
 - [x] Setup code from the desktop to the phone: a QR picture, and the same as a line to paste
-- [ ] Phone: set up with the code, first sync, and what syncing costs the scroll
-- [ ] Owner: read the code with the phone's camera
+- [x] Phone (2026-12-03): the real Leaf is installed beside "Leaf test" and was set up with the code, sent to it by adb. Its first sync fetched the desktop's four books; they open where the desktop left them. A newer place arriving while a book lies open moves the page and offers "Undo", which works.
+- [x] Phone: what syncing costs the scroll: nothing that shows clearly in 21 runs, also not while the whole library is being sent (`measurements/README.md`)
+- [ ] Not tried: reading the code with the phone's camera, and pasting it. Neither was needed for this phone.
 
 ### M6. Finish
 

@@ -76,7 +76,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// Connects this device with the setup code that a camera app has read off
   /// the other device's screen.
   Future<void> _setUp(String code) async {
+    // The measuring build can be told to stop syncing, to leave it as it
+    // was found after a trial.
+    if (diagnosticsOn && code.endsWith('#forget')) {
+      widget.syncer.forget();
+      Diagnostics.log('FORGOT');
+      return _tell('This device syncs no more');
+    }
     final problem = await widget.syncer.connect(code);
+    Diagnostics.log('SETUP|${problem ?? 'ok'}');
     if (mounted) _tell(problem ?? 'This device now syncs with the other one');
   }
 
@@ -141,8 +149,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
     Diagnostics.instance?.opening(meta.title);
     // The other device may have read on in it. Asked once the book is on
-    // screen, which nothing may hold up.
-    WidgetsBinding.instance.addPostFrameCallback((_) => syncer.sync());
+    // screen, which nothing may hold up, and not at all if the answer is
+    // only seconds old.
+    WidgetsBinding.instance.addPostFrameCallback((_) => syncer.syncUnlessFresh());
     try {
       if (meta.format == 'pdf') {
         final file = library.paths.bookFile(meta.hash, 'pdf');
