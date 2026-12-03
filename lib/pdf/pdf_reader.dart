@@ -66,6 +66,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   var _ready = false;
   var _drawn = false;
   Timer? _settle;
+  late final StreamSubscription<String> _arrivals;
 
   // A picture of the screen as it was last left. A slow scan takes a second
   // or two to draw; until it has, the reader looks at this.
@@ -84,8 +85,21 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _position = widget.library.stateOf(widget.meta.hash)?.position ?? Position.start;
+    final library = widget.library;
+    final hash = widget.meta.hash;
+    final state = library.stateOf(hash);
+    _position = state?.position ?? Position.start;
     _saved = _position;
+    _arrivals = library.arrivals.where((arrived) => arrived == hash).listen((_) => _follow());
+    // The book was read on on the other device since it was last open here.
+    final was = library.takePrevious(hash);
+    if (was != null && state != null && placesDiffer(was.position, state.position)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _backStack.add(was.position);
+        _frame.currentState?.offerBack(from: state.device);
+      });
+    }
     _picture = _Picture.read(_pictureNote);
     _pictureShown = _picture != null && !placesDiffer(_picture!.position, _position);
     _controller.visibleRenderState.addListener(_onDrawn);
@@ -95,8 +109,26 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
     diagnostics?.position = () => _ready ? _controller.visibleRect.top * _controller.currentZoom : 0;
   }
 
+  /// Goes to the place that has just come from the other device, where the
+  /// book was read on while it lay open here, and offers the way back.
+  void _follow() {
+    final library = widget.library;
+    final state = library.stateOf(widget.meta.hash);
+    library.takePrevious(widget.meta.hash);
+    if (state == null || !placesDiffer(state.position, _position)) return;
+    Diagnostics.log('FOLLOWED|${state.device}');
+    _backStack.add(_position);
+    // Arriving there is not reading: it must not count as this device's place.
+    _position = state.position;
+    _saved = state.position;
+    if (_pictureShown) setState(() => _pictureShown = false);
+    _show(state.position);
+    _frame.currentState?.offerBack(from: state.device);
+  }
+
   @override
   void dispose() {
+    _arrivals.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _controller.visibleRenderState.removeListener(_onDrawn);
     if (_ready) _controller.removeListener(_onMoved);

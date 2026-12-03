@@ -1,6 +1,7 @@
 package io.github.bberkay.leaf
 
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
@@ -12,6 +13,10 @@ import kotlin.concurrent.thread
 // Takes the books other apps hand over ("Open with"): each is copied to
 // Leaf's own cache, off the main thread, and its path passed to the Dart side
 // (lib/app/incoming.dart), which adds it to the library.
+//
+// Also takes the setup code for syncing, which arrives as a "leaf:" link that
+// a camera app has read off the other device's screen, and says whether the
+// connection in use may cost by the megabyte.
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
 
@@ -20,15 +25,17 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        waiting = bookIn(intent)
+        waiting = handedOver(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "leaf/incoming").apply {
             setMethodCallHandler { call, result ->
-                if (call.method != "take") {
-                    result.notImplemented()
-                } else {
-                    val uri = waiting
-                    waiting = null
-                    if (uri == null) result.success(null) else copy(uri) { path -> result.success(path) }
+                when (call.method) {
+                    "take" -> {
+                        val uri = waiting
+                        waiting = null
+                        if (uri == null) result.success(null) else pass(uri) { what -> result.success(what) }
+                    }
+                    "metered" -> result.success(metered())
+                    else -> result.notImplemented()
                 }
             }
         }
@@ -37,11 +44,29 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val uri = bookIn(intent) ?: return
-        copy(uri) { path -> if (path != null) channel?.invokeMethod("incoming", path) }
+        val uri = handedOver(intent) ?: return
+        pass(uri) { what -> if (what != null) channel?.invokeMethod("incoming", what) }
     }
 
-    private fun bookIn(intent: Intent?): Uri? = if (intent?.action == Intent.ACTION_VIEW) intent.data else null
+    private fun handedOver(intent: Intent?): Uri? = if (intent?.action == Intent.ACTION_VIEW) intent.data else null
+
+    // A setup code is passed on as it is, and not kept where it came in. A
+    // book is copied first.
+    private fun pass(uri: Uri, done: (String?) -> Unit) {
+        if (uri.scheme == "leaf") {
+            setIntent(Intent(this, MainActivity::class.java))
+            done(uri.toString())
+        } else {
+            copy(uri, done)
+        }
+    }
+
+    // Where it cannot be told, the connection is taken to be one that costs.
+    private fun metered(): Boolean = try {
+        (getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager).isActiveNetworkMetered
+    } catch (e: Exception) {
+        true
+    }
 
     private fun copy(uri: Uri, done: (String?) -> Unit) {
         thread {

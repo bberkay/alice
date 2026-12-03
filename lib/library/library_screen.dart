@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -12,11 +13,17 @@ import '../app/theme.dart';
 import '../epub/epub_parser.dart';
 import '../pdf/pdf_reader.dart';
 import '../reader/reader_screen.dart';
+import '../sync/remote.dart';
+import '../sync/sync_screen.dart';
+import '../sync/syncer.dart';
 import '../translate/translator.dart';
 import 'library.dart';
 
-/// The books on this device: nothing but their covers, the one read most
-/// recently first, and a "+" to add more.
+/// The books: nothing but their covers, the one read most recently first, a
+/// "+" to add more, and a way to the settings of syncing.
+///
+/// A book that the other device has and this one has not yet is shown paler.
+/// Opening it fetches it first.
 ///
 /// A book is also added by dropping its file on the window, or by "Open with"
 /// from another app on the phone. On the desktop, typing narrows the covers
@@ -29,12 +36,14 @@ class LibraryScreen extends StatefulWidget {
     required this.library,
     required this.settings,
     required this.translator,
+    required this.syncer,
     this.openAtStart,
   });
 
   final Library library;
   final Settings settings;
   final Translator translator;
+  final Syncer syncer;
 
   /// A file to add and open as soon as the app starts.
   final String? openAtStart;
@@ -61,7 +70,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
       await _add([() => _library.addFile(path)]);
       // What another app handed over was copied for Leaf alone.
       File(path).delete().ignore();
-    });
+    }, onSetup: _setUp);
+  }
+
+  /// Connects this device with the setup code that a camera app has read off
+  /// the other device's screen.
+  Future<void> _setUp(String code) async {
+    final problem = await widget.syncer.connect(code);
+    if (mounted) _tell(problem ?? 'This device now syncs with the other one');
   }
 
   // Adding.
@@ -102,10 +118,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _open(BookMeta meta) async {
-    Diagnostics.instance?.opening(meta.title);
     final library = _library;
     final settings = widget.settings;
     final translator = widget.translator;
+    final syncer = widget.syncer;
+    if (!library.isHere(meta)) {
+      // On the other device only, so far. Asked for, it is fetched now.
+      try {
+        await syncer.fetchBook(meta);
+      } on RemoteFailure catch (failure) {
+        final why = failure.missing
+            ? 'This book has not come from the other device yet'
+            : (failure.offline ? 'There is no connection to fetch this book with' : failure.message);
+        if (mounted) _tell(why);
+        return;
+      } on Object {
+        if (mounted) _tell('This book could not be fetched');
+        return;
+      }
+      // The reader may have gone on to another book meanwhile.
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    }
+    Diagnostics.instance?.opening(meta.title);
+    // The other device may have read on in it. Asked once the book is on
+    // screen, which nothing may hold up.
+    WidgetsBinding.instance.addPostFrameCallback((_) => syncer.sync());
     try {
       if (meta.format == 'pdf') {
         final file = library.paths.bookFile(meta.hash, 'pdf');
@@ -115,19 +152,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 PdfReaderScreen(library: library, settings: settings, translator: translator, meta: meta, file: file),
           ),
         );
-        return;
+      } else {
+        final book = await library.open(meta);
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          leafRoute<void>(
+            (context) =>
+                ReaderScreen(library: library, settings: settings, translator: translator, meta: meta, book: book),
+          ),
+        );
       }
-      final book = await library.open(meta);
-      if (!mounted) return;
-      await Navigator.of(context).push(
-        leafRoute<void>(
-          (context) =>
-              ReaderScreen(library: library, settings: settings, translator: translator, meta: meta, book: book),
-        ),
-      );
     } on BookFormatException catch (error) {
       if (mounted) _tell(error.message);
+      return;
+    } on FileSystemException {
+      if (mounted) _tell('This book is not on this device any more');
+      return;
     }
+    // Once the reader is gone and has saved where it was.
+    await WidgetsBinding.instance.endOfFrame;
+    unawaited(syncer.sync());
+  }
+
+  void _openSettings() {
+    final syncer = widget.syncer;
+    Navigator.of(context).push(leafRoute<void>((context) => SyncScreen(syncer: syncer)));
   }
 
   void _tell(String message) {
@@ -164,7 +213,40 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ),
       ],
     );
-    if (chosen == 'remove') _library.remove(meta.hash);
+    if (chosen != 'remove' || !mounted) return;
+    // With syncing, removing is for both devices and cannot be taken back.
+    if (widget.syncer.connected && !await _sure(meta)) return;
+    _library.remove(meta.hash);
+  }
+
+  Future<bool> _sure(BookMeta meta) async {
+    final colors = LeafColors.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: colors.card,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: Text(
+            'Remove “${meta.title}” from this device and the other one?',
+            style: interface(15, colors.text, height: 1.4),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Keep', style: interface(14, colors.secondary, weight: 500)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text('Remove', style: interface(14, colors.accent, weight: 600)),
+          ),
+        ],
+      ),
+    );
+    return sure ?? false;
   }
 
   // Typing, on the desktop.
@@ -219,7 +301,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
           final books = _shown;
           return Column(
             children: [
-              _Header(typed: _typed, adding: _adding > 0, onClear: () => setState(() => _typed = ''), onAdd: _pick),
+              _Header(
+                typed: _typed,
+                adding: _adding > 0,
+                syncer: widget.syncer,
+                onClear: () => setState(() => _typed = ''),
+                onAdd: _pick,
+                onSettings: _openSettings,
+              ),
               Expanded(
                 child: books.isEmpty
                     ? Center(
@@ -228,7 +317,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           style: interface(14, colors.secondary),
                         ),
                       )
-                    : _Covers(books: books, library: _library, onOpen: _open, onMenu: _showMenu),
+                    : _Covers(books: books, library: _library, syncer: widget.syncer, onOpen: _open, onMenu: _showMenu),
               ),
             ],
           );
@@ -271,12 +360,21 @@ String fold(String text) {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.typed, required this.adding, required this.onClear, required this.onAdd});
+  const _Header({
+    required this.typed,
+    required this.adding,
+    required this.syncer,
+    required this.onClear,
+    required this.onAdd,
+    required this.onSettings,
+  });
 
   final String typed;
   final bool adding;
+  final Syncer syncer;
   final VoidCallback onClear;
   final VoidCallback onAdd;
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +413,35 @@ class _Header extends StatelessWidget {
             )
           else
             IconButton(icon: const Icon(Icons.add), tooltip: 'Add a book', color: colors.text, onPressed: onAdd),
+          // The gear wears a dot while syncing is failing for a reason that
+          // waiting will not mend.
+          ListenableBuilder(
+            listenable: syncer,
+            builder: (context, child) => Stack(
+              alignment: Alignment.center,
+              children: [
+                child!,
+                if (syncer.needsAttention)
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: IgnorePointer(
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(color: colors.accent, shape: BoxShape.circle),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Syncing',
+              color: colors.text,
+              onPressed: onSettings,
+            ),
+          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -323,10 +450,17 @@ class _Header extends StatelessWidget {
 }
 
 class _Covers extends StatelessWidget {
-  const _Covers({required this.books, required this.library, required this.onOpen, required this.onMenu});
+  const _Covers({
+    required this.books,
+    required this.library,
+    required this.syncer,
+    required this.onOpen,
+    required this.onMenu,
+  });
 
   final List<BookMeta> books;
   final Library library;
+  final Syncer syncer;
   final void Function(BookMeta book) onOpen;
   final void Function(BookMeta book, Offset at) onMenu;
 
@@ -355,6 +489,8 @@ class _Covers extends StatelessWidget {
               key: ValueKey(book.hash),
               book: book,
               picture: library.coverOf(book.hash),
+              here: library.isHere(book),
+              syncer: syncer,
               width: width,
               onOpen: () => onOpen(book),
               onMenu: (at) => onMenu(book, at),
@@ -371,6 +507,8 @@ class _Cover extends StatelessWidget {
     super.key,
     required this.book,
     required this.picture,
+    required this.here,
+    required this.syncer,
     required this.width,
     required this.onOpen,
     required this.onMenu,
@@ -378,6 +516,11 @@ class _Cover extends StatelessWidget {
 
   final BookMeta book;
   final File picture;
+
+  /// Whether the book's file is on this device. One that is not is shown
+  /// paler, and is fetched when it is opened.
+  final bool here;
+  final Syncer syncer;
   final double width;
   final VoidCallback onOpen;
   final void Function(Offset at) onMenu;
@@ -385,7 +528,38 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    final named = _Named(book: book);
+    final named = _Named(book: book, pale: !here);
+    Widget cover = picture.existsSync()
+        ? Image.file(
+            picture,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+            gaplessPlayback: true,
+            semanticLabel: book.title,
+            // Paler by letting the card show through, which costs nothing to draw.
+            color: here ? null : const Color(0x66FFFFFF),
+            colorBlendMode: here ? null : BlendMode.modulate,
+            errorBuilder: (context, error, stack) => named,
+          )
+        // A book without a picture of its cover is shown by its name.
+        : named;
+    if (!here) {
+      cover = Stack(
+        fit: StackFit.expand,
+        children: [
+          cover,
+          ListenableBuilder(
+            listenable: syncer,
+            builder: (context, child) => syncer.isFetching(book.hash) ? child! : const SizedBox.shrink(),
+            child: const Center(
+              child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
+          ),
+        ],
+      );
+    }
     return Tooltip(
       message: book.title,
       // On the phone a long press brings the menu, which names the book too.
@@ -404,19 +578,7 @@ class _Cover extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(6)),
               border: Border.all(color: colors.border),
             ),
-            // A book without a picture of its cover is shown by its name.
-            child: picture.existsSync()
-                ? Image.file(
-                    picture,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                    cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
-                    gaplessPlayback: true,
-                    semanticLabel: book.title,
-                    errorBuilder: (context, error, stack) => named,
-                  )
-                : named,
+            child: cover,
           ),
         ),
       ),
@@ -425,13 +587,16 @@ class _Cover extends StatelessWidget {
 }
 
 class _Named extends StatelessWidget {
-  const _Named({required this.book});
+  const _Named({required this.book, required this.pale});
 
   final BookMeta book;
+  final bool pale;
 
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
+    final ink = pale ? colors.text.withValues(alpha: 0.4) : colors.text;
+    final faint = pale ? colors.secondary.withValues(alpha: 0.4) : colors.secondary;
     return Padding(
       padding: const EdgeInsets.all(10),
       child: Column(
@@ -447,7 +612,7 @@ class _Named extends StatelessWidget {
                 fontFamily: 'Literata',
                 fontSize: 13,
                 height: 1.3,
-                color: colors.text,
+                color: ink,
                 fontWeight: FontWeight.w700,
                 fontVariations: const [FontVariation('wght', 600), FontVariation('opsz', 13)],
               ),
@@ -460,7 +625,7 @@ class _Named extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: interface(11, colors.secondary, height: 1.3),
+              style: interface(11, faint, height: 1.3),
             ),
           ],
         ],

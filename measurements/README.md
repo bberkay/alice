@@ -90,3 +90,27 @@ What selectable text costs the JPEG 2000 scan, which earlier runs had left in do
 No difference. The waits of 49 to 98 ms seen in M2 came in the first opening of a book just added to an empty library, with selection on or off, and not from selecting.
 
 A touch that adb sends arrives without saying what made it, and Flutter lets only a finger or a pen select text. The measuring build counts such touches as fingers; the normal build is not changed.
+
+## M5: sync, 2026-12-03
+
+On the desktop first: two libraries stood in for the two devices, each in a run of the real app out of sight, against the real bucket. They kept to a folder of their own there, with a made-up EPUB and a made-up PDF, and the folder was deleted afterwards.
+
+| Measure | Result |
+|---|---|
+| A sync with nothing to settle | 0.17 to 0.25 s |
+| The place of the book being read, sent by itself | 0.7 s |
+| The first sync of a device with two new books | 1.5 to 5.5 s |
+| One small file that is new to the storage | 0.2 to 1.0 s |
+| One small file read | 0.06 s |
+| 3 MB sent, and fetched | 1.0 s, 0.5 s |
+| Closing the window with a place not yet sent | the window waits 0.8 s for it |
+
+What was played, and came out right:
+
+- Two books added on one device came to the other with their covers, and opened there where the first had left them.
+- Each device read on in both books in turn. The other then opened them at the newer place and offered "Continued from the phone · Undo"; taking the offer went back to its own place, which then counted as the newest. The same in the EPUB and in the PDF.
+- With a book lying open on one device while the other read on in it, the next sync moved the open book to the new place, with the same offer.
+- A book removed on one device, after the question, was gone from the other and from the storage, but for its details.
+- A window closed by the desktop's own means, four seconds after scrolling, sent the place before the app went.
+
+All of it ran in the isolate that syncing has to itself. What it costs the scroll on the phone is still to be measured.

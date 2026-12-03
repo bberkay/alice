@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- For translating what is selected, and later for syncing. -->
+    <!-- For translating what is selected, and for syncing. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- For telling Wi-Fi from mobile data: whole books move over Wi-Fi only. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
@@ -34,6 +36,13 @@
                 <data android:scheme="file"/>
                 <data android:mimeType="application/epub+zip"/>
                 <data android:mimeType="application/pdf"/>
+            </intent-filter>
+            <!-- The setup code for syncing, read off the other device's screen by a camera app. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="leaf" android:host="setup"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

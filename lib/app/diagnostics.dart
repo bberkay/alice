@@ -23,7 +23,8 @@ const diagnosticsOn = bool.fromEnvironment('LEAF_DIAGNOSTICS');
 /// On the desktop it can instead play a script named by LEAF_SCRIPT: one step
 /// a line, such as "wait 500", "wheel 53 20", "tap 400 300", "hover 400 4",
 /// "press 400 300" (a long press), "drag 300 400 700 400" (with the mouse
-/// held down), "shot /tmp/x.png", "record scroll", "dump" and "quit".
+/// held down), "shot /tmp/x.png", "record scroll", "dump", "sync" (which
+/// waits for a whole sync) and "quit".
 class Diagnostics {
   Diagnostics._() {
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
@@ -69,6 +70,9 @@ class Diagnostics {
 
   /// How far the text of the book on screen has scrolled. Set by the reader.
   double Function()? position;
+
+  /// Runs a whole sync. Set where the app is put together.
+  Future<void> Function()? sync;
 
   // Opening a book: from the tap to the frame that shows its text.
 
@@ -371,6 +375,8 @@ class Diagnostics {
           record(words[1]);
         case 'dump':
           await dump();
+        case 'sync':
+          await sync?.call();
         case 'quit':
           exit(0);
         default:

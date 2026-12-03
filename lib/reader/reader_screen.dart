@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,22 +51,52 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   );
   late Position _position;
   Position? _saved;
+  late final StreamSubscription<String> _arrivals;
+  var _following = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _position = widget.library.stateOf(widget.meta.hash)?.position ?? Position.start;
+    final library = widget.library;
+    final hash = widget.meta.hash;
+    final state = library.stateOf(hash);
+    _position = state?.position ?? Position.start;
     _saved = _position;
+    _arrivals = library.arrivals.where((arrived) => arrived == hash).listen((_) => _follow());
+    // The book was read on on the other device since it was last open here.
+    final was = library.takePrevious(hash);
     Diagnostics.instance?.readerOpened();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (was != null && state != null && was.position != state.position && mounted) {
+        _backStack.add(was.position);
+        _frame.currentState?.offerBack(from: state.device);
+      }
       await widget.book.loadRest();
       Diagnostics.instance?.note('chapters read');
     });
   }
 
+  /// Goes to the place that has just come from the other device, where the
+  /// book was read on while it lay open here, and offers the way back.
+  void _follow() {
+    final library = widget.library;
+    final state = library.stateOf(widget.meta.hash);
+    library.takePrevious(widget.meta.hash);
+    final here = _list.position ?? _position;
+    if (state == null || state.position == here) return;
+    Diagnostics.log('FOLLOWED|${state.device}');
+    _backStack.add(here);
+    // Arriving there is not reading: it must not count as this device's place.
+    _following = true;
+    _saved = state.position;
+    _list.jumpTo(state.position);
+    _frame.currentState?.offerBack(from: state.device);
+  }
+
   @override
   void dispose() {
+    _arrivals.cancel();
     WidgetsBinding.instance.removeObserver(this);
     Diagnostics.instance?.readerClosed();
     _save();
@@ -85,6 +117,10 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     // The last screen of a book is all of it, wherever its top line is.
     _progress.value = atEnd ? 1 : widget.book.progressAt(position);
     _chapterTitle.value = widget.book.tocEntryAt(position)?.title;
+    if (settled && _following) {
+      _following = false;
+      _saved = position;
+    }
     if (settled) _save();
   }
 

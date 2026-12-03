@@ -8,8 +8,11 @@ import 'package:leaf/app/paths.dart';
 import 'package:leaf/app/settings.dart';
 import 'package:leaf/library/library.dart';
 import 'package:leaf/main.dart';
+import 'package:leaf/sync/s3_remote.dart';
+import 'package:leaf/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fake_remote.dart';
 import 'fake_translator.dart';
 
 /// Loads the fonts the app draws with. Without this, tests draw every letter
@@ -37,27 +40,48 @@ void useScreen(WidgetTester tester, ({Size size, double pixelRatio}) screen) {
   addTearDown(tester.view.reset);
 }
 
-/// The app with its own library in a temporary folder.
+/// The app with its own library in a temporary folder, and a storage of its
+/// own in memory to sync with, if it is [connected].
 class TestApp {
-  TestApp._(this.folder, this.paths, this.settings, this.library);
+  TestApp._(this.folder, this.paths, this.settings, this.library, this.remote, this.syncer);
 
   final translator = FakeTranslator();
 
-  factory TestApp.create() {
+  factory TestApp.create({
+    bool connected = false,
+    bool metered = false,
+    FakeRemote? remote,
+    String device = 'desktop',
+    bool covers = true,
+  }) {
     final folder = Directory.systemTemp.createTempSync('leaf-screens-');
     final paths = AppPaths(folder)..create();
-    return TestApp._(folder, paths, Settings(paths.settings), Library(paths));
+    final library = covers ? Library(paths, device: device) : Library(paths, device: device, makeCover: noCover);
+    final storage = remote ?? FakeRemote();
+    final syncer = Syncer(
+      library,
+      connection: connected ? testConnection : null,
+      runner: runHere(storage),
+      metered: () async => metered,
+    );
+    return TestApp._(folder, paths, Settings(paths.settings), library, storage, syncer);
   }
+
+  static const testConnection = Connection(endpoint: 'storage.example', bucket: 'b', keyId: 'i', key: 'k');
+
+  static Future<bool> noCover(AppPaths paths, BookMeta meta) async => false;
 
   final Directory folder;
   final AppPaths paths;
   final Settings settings;
   final Library library;
+  final FakeRemote remote;
+  final Syncer syncer;
   final _boundary = GlobalKey();
 
   Widget get widget => RepaintBoundary(
     key: _boundary,
-    child: LeafApp(library: library, settings: settings, translator: translator),
+    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer),
   );
 
   /// Lets work that happens outside the test's own clock finish: files,
@@ -70,6 +94,24 @@ class TestApp {
       await tester.runAsync(() => Future<void>.delayed(real ~/ 5));
       await tester.pump();
     }
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  /// Waits until [done] says so. A sync is many small pieces of work on files,
+  /// each of which is taken up again only in a frame after it has finished.
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    for (var step = 0; step < 600 && !done(); step++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4)));
+      await tester.pump();
+    }
+    expect(done(), isTrue, reason: 'waited in vain');
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  /// Leaves the screen that is open, as the phone's back button does.
+  Future<void> back(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
   }
 
@@ -86,5 +128,8 @@ class TestApp {
     });
   }
 
-  void dispose() => folder.deleteSync(recursive: true);
+  void dispose() {
+    syncer.dispose();
+    folder.deleteSync(recursive: true);
+  }
 }

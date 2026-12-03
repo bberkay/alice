@@ -9,9 +9,11 @@ import 'package:leaf/app/settings.dart';
 import 'package:leaf/library/library.dart';
 import 'package:leaf/library/library_screen.dart';
 import 'package:leaf/main.dart';
+import 'package:leaf/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/epub_fixture.dart';
+import '../support/fake_remote.dart';
 import '../support/fake_translator.dart';
 import '../support/screens.dart';
 
@@ -27,12 +29,15 @@ void main() {
   late AppPaths paths;
   late Library library;
   late Map<String, BookMeta> books;
+  late FakeRemote remote;
+  late Syncer syncer;
 
   /// Starts the app with three books in its library. [covers] says whether
-  /// a picture of each cover gets made.
+  /// a picture of each cover gets made, [connected] whether the device syncs.
   Future<void> start(
     WidgetTester tester, {
     bool covers = false,
+    bool connected = false,
     ({Size size, double pixelRatio}) screen = desktop,
   }) async {
     useScreen(tester, screen);
@@ -60,8 +65,16 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
     });
+    remote = FakeRemote();
+    syncer = Syncer(
+      library,
+      connection: connected ? TestApp.testConnection : null,
+      runner: runHere(remote),
+      metered: () async => false,
+    );
+    addTearDown(syncer.dispose);
     await tester.pumpWidget(
-      LeafApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator()),
+      LeafApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator(), syncer: syncer),
     );
     await tester.pump();
   }
@@ -163,10 +176,12 @@ void main() {
     expect(find.byKey(ValueKey(hash)), findsNothing);
     expect(cover('Walden'), findsOneWidget);
     expect(paths.bookFile(hash, 'epub').existsSync(), isFalse);
-    expect(paths.metaFile(hash).existsSync(), isFalse);
     expect(paths.coverFile(hash).existsSync(), isFalse);
     expect(paths.parsedFolder(hash).existsSync(), isFalse);
-    expect(Library(paths).books, hasLength(2));
+    // Only its details stay, marked as removed, for the other device to learn of it.
+    final after = Library(paths);
+    expect(after.books, hasLength(2));
+    expect(after.removed.single.hash, hash);
   });
 
   testWidgets('a long press brings the same menu on the phone', (tester) async {

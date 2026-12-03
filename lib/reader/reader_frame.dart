@@ -59,6 +59,7 @@ class ReaderFrameState extends State<ReaderFrame> {
   var _barVisible = false;
   var _mouseOnBar = false;
   var _backOffered = false;
+  String? _backFrom;
   Timer? _hideBar;
   Timer? _hideBack;
 
@@ -94,10 +95,17 @@ class ReaderFrameState extends State<ReaderFrame> {
 
   /// Offers, for a few seconds, to go back to where the reader was before a
   /// jump. Taking the offer calls [ReaderFrame.onGoBack].
-  void offerBack() {
+  ///
+  /// [from] names the other device when the jump was not the reader's doing
+  /// but that device's: the book was read on there, and this one followed.
+  /// That offer says so, and stays longer, since nobody was expecting it.
+  void offerBack({String? from}) {
     _hideBack?.cancel();
-    setState(() => _backOffered = true);
-    _hideBack = Timer(const Duration(seconds: 8), () {
+    setState(() {
+      _backOffered = true;
+      _backFrom = from;
+    });
+    _hideBack = Timer(Duration(seconds: from == null ? 8 : 15), () {
       if (mounted) setState(() => _backOffered = false);
     });
   }
@@ -231,7 +239,12 @@ class ReaderFrameState extends State<ReaderFrame> {
                 child: AnimatedOpacity(
                   opacity: _backOffered ? 1 : 0,
                   duration: const Duration(milliseconds: 160),
-                  child: Center(child: _BackPill(onPressed: _goBack)),
+                  child: Center(
+                    child: _BackPill(
+                      label: _backFrom == null ? 'Back to where you were' : 'Continued from the $_backFrom · Undo',
+                      onPressed: _goBack,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -373,8 +386,9 @@ class _BarButton extends StatelessWidget {
 
 /// Offered for a few seconds after a jump, to return to where the reader was.
 class _BackPill extends StatelessWidget {
-  const _BackPill({required this.onPressed});
+  const _BackPill({required this.label, required this.onPressed});
 
+  final String label;
   final VoidCallback onPressed;
 
   @override
@@ -395,7 +409,7 @@ class _BackPill extends StatelessWidget {
             children: [
               Icon(Icons.undo, size: 18, color: colors.text),
               const SizedBox(width: 8),
-              Text('Back to where you were', style: interface(14, colors.text, weight: 500)),
+              Text(label, style: interface(14, colors.text, weight: 500)),
             ],
           ),
         ),

@@ -14,17 +14,26 @@ void writeWhole(File file, String text) {
 /// Where Leaf keeps its files. The layout of books, meta and state is the same
 /// as in the cloud bucket, so syncing is a comparison of files.
 class AppPaths {
-  AppPaths(this.root);
+  AppPaths(this.root, {this._connection});
 
   /// Finds the data folder. LEAF_DATA overrides it, for trying things out
   /// without touching the real library.
   static Future<AppPaths> find() async {
     final override = Platform.environment['LEAF_DATA'];
-    final root = override != null && override.isNotEmpty ? Directory(override) : await getApplicationSupportDirectory();
-    return AppPaths(root)..create();
+    if (override != null && override.isNotEmpty) return AppPaths(Directory(override))..create();
+    File? connection;
+    if (Platform.isLinux) {
+      // On the desktop the connection is where settings are looked for.
+      final home = Platform.environment['HOME'];
+      final named = Platform.environment['XDG_CONFIG_HOME'];
+      final config = named != null && named.isNotEmpty ? named : (home == null ? null : '$home/.config');
+      if (config != null) connection = File('$config/leaf/b2.json');
+    }
+    return AppPaths(await getApplicationSupportDirectory(), connection: connection)..create();
   }
 
   final Directory root;
+  final File? _connection;
 
   Directory get books => Directory('${root.path}/books');
   Directory get meta => Directory('${root.path}/meta');
@@ -39,6 +48,19 @@ class AppPaths {
   /// What has been translated before, for each book. Not synced.
   Directory get translations => Directory('${root.path}/translations');
   File get settings => File('${root.path}/settings.json');
+
+  /// What opens the storage the books are kept in besides this device. It
+  /// never leaves the device except as a setup code the reader asks for.
+  File get connection => _connection ?? File('${root.path}/connection.json');
+
+  /// What every synced file looked like, here and in the storage, after the
+  /// last sync, and when the last sync that went through was.
+  File get syncRecords => File('${root.path}/sync.json');
+  File get synced => File('${root.path}/synced.txt');
+
+  /// Where books were on this device before a place from the other device
+  /// took over, for the reader to go back to.
+  File get previous => File('${root.path}/previous.json');
 
   File bookFile(String hash, String format) => File('${books.path}/$hash.$format');
   File metaFile(String hash) => File('${meta.path}/$hash.json');

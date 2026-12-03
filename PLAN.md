@@ -130,7 +130,9 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 |---|---|
 | `flutter test` | The parser against made-up books and all the owner's EPUBs; the reader's behaviour: place kept, bar, contents, notes, links, keyboard, wheel, pointer shapes. |
 | `LEAF_SHOTS=<folder> flutter test test/visual` | Pictures of every one of the owner's EPUBs in the reader, phone-sized and desktop-sized, for looking at. They show book text, so the folder is outside the repository. |
-| `tool/headless.sh` | Runs the real desktop app out of sight, in a KWin without a screen, and plays a script of waits, mouse moves, wheel notches, taps and pictures. No window appears on the desktop in use. |
+| `tool/headless.sh` | Runs the real desktop app out of sight, in a KWin without a screen, and plays a script of waits, mouse moves, wheel notches, taps, syncs and pictures. No window appears on the desktop in use. With `LEAF_DATA` and `LEAF_DEVICE` two such runs stand in for the two devices. |
+| `tool/remote_check.dart` | Tries the storage named in a connection file: writes, lists, reads, sends and fetches a file, and removes what it wrote. |
+| `tool/bucket.dart` | Says what the bucket holds under a prefix, folder by folder, and deletes it if told to: for clearing away what a trial put there. |
 | `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Leaf test", adds books to it, and times starting, adding, opening and scrolling. The Leaf that is read with is not touched. |
 
 A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTICS=true`; the normal build has none of that code.
@@ -145,7 +147,7 @@ A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTIC
 |  - library   (JSON files)        |
 |  - epub      (own parser)        |
 |  - pdf       (pdfrx / PDFium)    |
-|  - sync      (S3 client)         |
+|  - sync      (S3, own isolate)   |
 |  - translate (Google endpoint)   |
 +--------+----------------+--------+
          |                |
@@ -182,18 +184,22 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 ### Sync rules
 
-- Sync runs when the app starts, when a book is opened or closed, when the app goes to the background, and on "Sync now" in settings. There is no background sync.
-- Conflict rule per book: the newest position wins. When the other device has a newer position, the book opens there and shows a brief "Undo".
-- Book files upload once. New books download in the background on Wi-Fi; on mobile data a book downloads when it is opened.
-- Removing a book removes it everywhere, after a confirmation. The `meta` file stays behind with a removed flag so the other device does not upload the book again.
-- Changes made offline are queued and sent when the network returns.
+- A whole sync runs when the app starts or comes back to the front, when a book is opened or closed, when a book is added or removed, and on "Sync now". While a book is being read, its place alone is sent: 20 seconds after it moves at the latest, and at once when the app is left or its window is closed. Closing the window waits for that, for 2.5 seconds at most. There is no background sync.
+- Nothing is queued. Every sync compares what is on the device with what is in the storage and with what both were after the last sync, and settles each difference. What was changed without a connection is simply still different the next time.
+- Conflict rule per book: the newest position wins. When the other device has a newer position, the book opens there, or moves there if it lies open, and offers "Continued from the phone · Undo" for 15 seconds.
+- Book files upload once. A book the other device has added is in the library at once, shown paler until its file has come. Files come by themselves on Wi-Fi; on mobile data a book is fetched when it is opened. A fetched book is kept only if it matches its fingerprint.
+- Removing a book removes it everywhere, after a confirmation. The `meta` file stays behind with the time of removal, so the other device learns of it and does not upload the book again.
+- Nothing on a device is deleted because the storage lacks it: an emptied bucket is filled again, not obeyed.
+- Syncing runs in an isolate of its own, away from the screen, whatever there is to compare or to carry.
+- The devices tell each other apart by kind, "phone" and "desktop". Two devices of the same kind would stay in step too, but neither would offer the way back.
 
 ### Backblaze B2 setup
 
 - Account in the EU Central region (Amsterdam). The region is chosen at signup and cannot be changed later.
-- One private bucket, and one application key limited to that bucket.
+- One private bucket, and one application key limited to that bucket. Created by the owner on 2026-12-03.
 - Lifecycle setting "Keep only the last version of the file". B2 buckets always keep old versions, and the position files are rewritten often.
-- The desktop is set up first. The phone receives the same settings as one setup code, so nothing long is typed on the phone.
+- The desktop reads the connection from `~/.config/leaf/b2.json`, a file that only its owner can read. The phone keeps it in the app's own storage, which no other app can read.
+- The phone receives the connection as a setup code: one line that looks like a link (`leaf://setup#…`). Leaf on the desktop shows it as a QR picture and gives it as text. The phone's own camera app reads the picture and opens the link in Leaf; pasted on Leaf's page for syncing, the text does the same. Leaf itself asks for no camera. What the code carries comes after the "#", which Android leaves out of its records of opened links.
 
 ## 7. Translation design
 
@@ -209,10 +215,10 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
-1. **Library.** Only the cover grid, most recently read first. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
+1. **Library.** Only the cover grid, most recently read first. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
 2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
-4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
+4. **Syncing.** The one page of settings, behind the gear: whether this device syncs, when it last did, "Sync now", and "Set up another device", which shows the setup code as a picture and gives it as text. On a device that does not sync yet there is "Paste the code" instead. The gear wears a dot while syncing fails for a reason that waiting will not mend. The target language is not a setting (decided in M4).
 
 Automatic instead of optional:
 
@@ -321,12 +327,14 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M5. Sync
 
-- [ ] Owner creates the B2 account, bucket and key (section 6)
-- [ ] S3 client with request signing; credentials in the keychain
-- [ ] Sync `meta`, `state`, covers and book files, including removals
-- [ ] Open at the newest position with "Undo"
-- [ ] Offline queue; background download on Wi-Fi
-- [ ] Setup code from the desktop to the phone
+- [x] Owner creates the B2 account, bucket and key (2026-12-03)
+- [x] S3 client with request signing, checked against Amazon's worked examples and against the real bucket. The connection is in a file only the owner can read, not in the keychain (section 12)
+- [x] Sync `meta`, `state`, covers and book files, including removals: played between two libraries on the desktop, against the real bucket
+- [x] Open at the newest position with "Undo", in EPUB and PDF, also when the place arrives while the book lies open
+- [x] Changes made without a connection are sent by the next sync; books come by themselves on Wi-Fi only
+- [x] Setup code from the desktop to the phone: a QR picture, and the same as a line to paste
+- [ ] Phone: set up with the code, first sync, and what syncing costs the scroll
+- [ ] Owner: read the code with the phone's camera
 
 ### M6. Finish
 
@@ -350,6 +358,9 @@ Each milestone ends with something usable and a measurement on the phone against
 | Very long paragraphs are laid out in one piece. The longest in the owner's EPUBs has 7,454 characters. | A hitch when one scrolls into view | Measured in M1 with a made-up book: paragraphs of 3,000 and 6,000 characters each cost at most one frame of 23 ms as they scrolled in. Nothing to do unless a book with far longer ones turns up. |
 | Scanned PDFs rely on recognised text | Selection picks up wrong or broken words | Nothing to fix in Leaf; noted so it is not mistaken for a bug |
 | B2 keeps every old version of a file | Stored size grows quietly | Lifecycle setting in section 6 |
+| Downloads from B2 are free up to three times what is stored, each month. What happens beyond that on an account without a card is not known. | Fetching the whole library to a device a fourth time in one month might be refused | A device fetches each book once. To keep in mind before the phone app is installed afresh several times in a month. |
+| The newest place wins by the two devices' own clocks | A device whose clock is wrong could take the place of the other, or lose its own | Both set their clocks from the network, and "Undo" is the way out. A clock more than 15 minutes off is refused by the storage, and the page for syncing says so. |
+| B2 takes 0.2 to 1 second over each small file that is new to it | The very first sync of a library takes a minute or two | Small files go four at a time, and all of it happens away from the screen, once |
 | Free tiers change | Extra setup later | Storage uses the generic S3 API, translation sits behind one interface |
 
 ## 12. Decisions made
@@ -366,6 +377,8 @@ Each milestone ends with something usable and a measurement on the phone against
 | Technology | Flutter with its default renderer, and PDFium; confirmed by the scroll test on the phone on 2026-12-02 |
 | Signups | No payment card anywhere; a phone number is acceptable |
 | Sync | Backblaze B2, book files plus reading position |
+| Connection | Kept in a file that only the owner can read, not in the keychain: the keychain would add a part that can ask for a password when the app starts, to guard a key that opens one bucket of books |
+| Setup code | Both ways: a QR picture that the phone's own camera app reads, and the same code as text to paste |
 | Translation | Google's keyless endpoint, selected text only, into Turkish by default |
 | Themes | Light and dark, following the system |
 | Code | Built and maintained by Claude; the owner does not read it |
@@ -374,9 +387,8 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
-1. **Setup code.** A QR code shown on the desktop and scanned by the phone, or a code that is pasted. Decided in M5.
-2. **App icon.** Not designed.
-3. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
+1. **App icon.** Not designed.
+2. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
 
 ## 14. Design reference
 
