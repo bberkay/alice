@@ -10,7 +10,6 @@ import 'translate/translator.dart';
 
 /// Starts Leaf. On the desktop a book's path can be given to add and open it.
 Future<void> main(List<String> arguments) async {
-  WidgetsFlutterBinding.ensureInitialized();
   Diagnostics.start();
   final paths = await AppPaths.find();
   final settings = Settings(paths.settings);

@@ -27,8 +27,8 @@ class TranslationPanel extends StatefulWidget {
 }
 
 class _TranslationPanelState extends State<TranslationPanel> {
-  /// Where the pointer was when the selection now shown began to be
-  /// translated. The panel stays put for as long as that selection lasts.
+  /// Where the pointer was when the translation now shown arrived. The panel
+  /// keeps clear of that place, so it moves when another word is pressed.
   Offset? _at;
   var _copied = false;
   Timer? _forget;
@@ -60,7 +60,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
       if (widget.translating.selected == null) {
         _at = null;
       } else if (widget.translating.result != null || widget.translating.failure != null) {
-        _at ??= widget.pointer.value;
+        _at = widget.pointer.value;
       }
       _copied = false;
     });

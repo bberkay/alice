@@ -68,3 +68,25 @@ Twenty books, ten of each kind, shown as a grid of covers. Measured by hand with
 | Removing a book by a long press | gone from the grid and from storage |
 
 "Open with" was played with a file in the app's own folder and an intent sent by adb. A real file manager hands over a link to the file instead of the file's place, which goes down the same path in the app but was not tried.
+
+## M4: translation, 2026-12-03
+
+Played on the phone with long presses sent by adb, in an English EPUB and in the JPEG 2000 scan, against the real Google.
+
+| Measure | Result |
+|---|---|
+| A word in the EPUB, first request of the session | 460 ms |
+| The next word in the EPUB | 111 ms |
+| A word in the scanned PDF | 261 ms |
+| The same selection again | no request: kept in the book's own store |
+
+What selectable text costs the JPEG 2000 scan, which earlier runs had left in doubt: slow drags through it, three times with text selection on and three times with it off, in the library as it stood.
+
+| Text selection | Refreshes that got a frame | Longest wait for a frame |
+|---|---|---|
+| on | 100, 100, 100 of 100 | 18, 18, 18 ms |
+| off | 100, 99.8, 100 of 100 | 18, 31, 18 ms |
+
+No difference. The waits of 49 to 98 ms seen in M2 came in the first opening of a book just added to an empty library, with selection on or off, and not from selecting.
+
+A touch that adb sends arrives without saying what made it, and Flutter lets only a finger or a pen select text. The measuring build counts such touches as fingers; the normal build is not changed.

@@ -58,6 +58,24 @@ void main() {
     expect(tester.getRect(translation()).bottom, lessThan(300));
   });
 
+  testWidgets('pressing another word, lower down, moves it out of the way', (tester) async {
+    await openBook(tester);
+    await tester.longPressAt(inParagraph(tester, 2));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.getRect(translation()).top, greaterThan(500));
+
+    // Without a tap in between: the first word is still selected. This one
+    // is in the lower part of the screen, above where the sheet lies.
+    final lower = inParagraph(tester, 4, across: 0.05);
+    expect(lower.dy, inExclusiveRange(440, 640));
+    await tester.longPressAt(lower);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(app.translator.asked.toSet(), hasLength(2));
+    expect(tester.getRect(translation()).bottom, lessThan(300));
+  });
+
   testWidgets('a tap elsewhere ends the selection and takes the translation away', (tester) async {
     await openBook(tester);
     await tester.longPressAt(inParagraph(tester, 3));

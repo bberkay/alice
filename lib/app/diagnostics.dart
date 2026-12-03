@@ -33,9 +33,13 @@ class Diagnostics {
   /// Null unless [diagnosticsOn].
   static Diagnostics? instance;
 
-  /// Call first thing in main.
+  /// Call first thing in main, in place of WidgetsFlutterBinding.ensureInitialized.
   static void start() {
-    if (!diagnosticsOn) return;
+    if (!diagnosticsOn) {
+      WidgetsFlutterBinding.ensureInitialized();
+      return;
+    }
+    _ScriptedTouchBinding();
     final started = Timeline.now;
     final diagnostics = instance = Diagnostics._();
     final script = Platform.environment['LEAF_SCRIPT'];
@@ -325,12 +329,18 @@ class Diagnostics {
           _send(PointerUpEvent(pointer: pointer, position: at));
           _send(PointerRemovedEvent(position: at));
         case 'press':
-          // A finger held down for long enough to count as a long press.
+          // A finger held down for long enough to count as a long press. It
+          // trembles the way a real one does: the screen keeps reporting it,
+          // a pixel here or there.
           final at = Offset(number(1), number(2));
           final pointer = _pointer++;
           _send(PointerAddedEvent(position: at));
           _send(PointerDownEvent(pointer: pointer, position: at));
-          await Future<void>.delayed(const Duration(milliseconds: 700));
+          for (var step = 0; step < 45; step++) {
+            await Future<void>.delayed(const Duration(milliseconds: 16));
+            final now = at + Offset(step.isEven ? 0.5 : 0, step % 3 == 0 ? 0.5 : 0);
+            _send(PointerMoveEvent(pointer: pointer, position: now, delta: const Offset(0.5, 0)));
+          }
           _send(PointerUpEvent(pointer: pointer, position: at));
           _send(PointerRemovedEvent(position: at));
         case 'drag':
@@ -392,6 +402,18 @@ class Diagnostics {
       ..parent.createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
     log('SHOT|$path');
+  }
+}
+
+/// The app's link to the engine in the measuring build. A touch made by a
+/// script through adb arrives without saying what made it, and text can only
+/// be selected by something known to be a finger. Here such touches count as
+/// the fingers they stand in for.
+class _ScriptedTouchBinding extends WidgetsFlutterBinding {
+  @override
+  void handlePointerEvent(PointerEvent event) {
+    final finger = event.kind == PointerDeviceKind.unknown;
+    super.handlePointerEvent(finger ? event.copyWith(kind: PointerDeviceKind.touch) : event);
   }
 }
 

@@ -203,7 +203,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 - Every result is cached per book, so the same selection is instant the second time.
 - When there is no connection, or Google refuses, the panel says so in one line.
 - The Google endpoint is unofficial. Requests are sent one at a time and only for selections, never for whole pages.
-- Measured from the phone on 2026-12-02: five of five sentences were answered, in 0.3 to 0.8 seconds each.
+- Measured from the phone on 2026-12-02: five of five sentences were answered, in 0.3 to 0.8 seconds each. In the real reader on 2026-12-03: single words in 0.1 to 0.5 seconds.
 
 ## 8. Screens
 
@@ -315,8 +315,8 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Google client, cache per book, one-line error states. Nothing is sent while a selection is still being stretched; one request is out at a time.
 - [x] Other meanings for single words: up to five of each kind of word, under the translation. They read well and stay.
 - [x] In a PDF the selected text shows through its highlight (the viewer paints the highlight over the page)
-- [ ] Phone: translate by a long press in an EPUB and in a PDF, and time it
-- [ ] Phone: what selectable text costs the JPEG 2000 scan (see Risks)
+- [x] Phone (2026-12-03): a long press on a word translates it in an EPUB and in a scanned PDF, in 0.1 to 0.5 seconds
+- [x] Phone: selectable text costs the JPEG 2000 scan nothing that can be measured (three runs each way, `measurements/README.md`)
 - [ ] A note opened from a note link in the same card as a translation (section 8), instead of today's sheet
 
 ### M5. Sync
@@ -342,7 +342,7 @@ Each milestone ends with something usable and a measurement on the phone against
 | A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
 | Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`probe/scroll/results/RESULTS.md`). |
 | pdfrx takes every page of a PDF to be the size of the first until it has measured them, in batches, after showing the book. Where pages differ from the first, each batch shifts the pages on screen and they are drawn again. | Measured in M2: harmless for fast PDFs (sharp in 0.2 to 1.1 seconds), but the JPEG 2000 scan opened in the middle takes 5 to 7 seconds to turn sharp | The picture of the last screen covers the wait unless the reader scrolls at once. A real cure would be to give pdfrx the page sizes up front, which it has no way to take; to be raised with its author or patched if the owner minds. |
-| With text selection on, the JPEG 2000 scan showed waits of up to 98 ms for a frame in slow drags (31 to 98 ms in four runs; 21 ms in the one run with selection off) | Occasional stutter in that one book | M4: measure properly; if it holds, load a page's text only when the reader presses on it |
+| In M2 the JPEG 2000 scan showed waits of up to 98 ms for a frame in slow drags, and text selection was suspected | Occasional stutter in that one book | Measured in M4, three runs each way: no difference between selection on and off, and no wait over 31 ms. The long waits belonged to the first opening of a book just added. Closed. |
 | Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663). On this desktop the window check passed: 264 resizes and 8 moves between the monitors. Display scale was not tested, because both monitors run at 100%. | A wrongly sized window if a monitor is ever set to another scale | Run `probe/scroll/tool/desktop_check.py` again after a scale change or a Flutter upgrade; XWayland passed too and is the fallback |
 | Flutter on Linux draws 60 frames a second, also on the 75 Hz monitor | Scrolling there is a little less fluid than the monitor allows | None planned; check again with new Flutter versions |
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
