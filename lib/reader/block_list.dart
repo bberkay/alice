@@ -228,7 +228,7 @@ class _BlockListState extends State<BlockList> {
     if (notification is ScrollEndNotification) {
       _reportSoon(settled: true);
     } else if (notification is ScrollUpdateNotification) {
-      // Often enough for the progress line to follow, cheap enough to ignore.
+      // Often enough for the percentage in the bar to follow, cheap enough to ignore.
       if (_clock.elapsed - _lastReport > const Duration(milliseconds: 80)) {
         _lastReport = _clock.elapsed;
         _reportSoon(settled: false);

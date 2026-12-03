@@ -37,8 +37,8 @@ class LeafApp extends StatelessWidget {
         // Light and dark swap at once: fading would set every line anew for
         // each frame of the fade.
         themeAnimationDuration: Duration.zero,
-        // The line of progress says where the reader is; a scrollbar on a
-        // list that only knows the blocks near the screen would not.
+        // The percentage in the bar says where the reader is; a scrollbar on
+        // a list that only knows the blocks near the screen would not.
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
         theme: leafTheme(Brightness.light),
         darkTheme: leafTheme(Brightness.dark),

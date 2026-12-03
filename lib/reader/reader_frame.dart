@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 
-/// What every book on screen has around it, whatever its format: a thin line
-/// of progress along the bottom edge, and a slim bar with the few controls
-/// there are, which comes down on a tap in the middle of the screen or when
-/// the mouse reaches the top edge, and leaves by itself.
+/// What every book on screen has around it, whatever its format: nothing but
+/// the page, until a tap in the middle of the screen or the mouse at the top
+/// edge brings down a slim bar with the few controls there are. The bar
+/// leaves by itself.
 class ReaderFrame extends StatefulWidget {
   const ReaderFrame({
     super.key,
@@ -29,7 +29,8 @@ class ReaderFrame extends StatefulWidget {
   /// Where in the book the reader is, in words: a chapter's name, a page.
   final ValueListenable<String?> place;
 
-  /// From 0 to 1.
+  /// How far through the book the reader is, from 0 to 1. Shown in the bar as
+  /// a percentage and nowhere else.
   final ValueListenable<double> progress;
   final Settings settings;
 
@@ -159,7 +160,6 @@ class ReaderFrameState extends State<ReaderFrame> {
                 child: Listener(onPointerDown: _onPointerDown, onPointerUp: _onPointerUp, child: widget.child),
               ),
             ),
-            Positioned(left: 0, right: 0, bottom: 0, child: _ProgressLine(progress: widget.progress)),
             // Reaching the top edge with the mouse brings the bar down.
             Positioned(
               left: 0,
@@ -221,31 +221,6 @@ class ReaderFrameState extends State<ReaderFrame> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The thin line along the bottom edge that shows how far into the book the
-/// reader is.
-class _ProgressLine extends StatelessWidget {
-  const _ProgressLine({required this.progress});
-
-  final ValueListenable<double> progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
-    return RepaintBoundary(
-      child: ValueListenableBuilder(
-        valueListenable: progress,
-        builder: (context, value, child) => Align(
-          alignment: Alignment.centerLeft,
-          child: FractionallySizedBox(
-            widthFactor: value.clamp(0.0, 1.0),
-            child: Container(height: 2, color: colors.accent),
-          ),
         ),
       ),
     );

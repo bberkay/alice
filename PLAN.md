@@ -209,8 +209,8 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
-1. **Library.** Only the cover grid, most recently read first, with a thin progress line under each cover. A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
-2. **Reader.** Only the text, plus a thin progress line along the bottom edge. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
+1. **Library.** Only the cover grid, most recently read first. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
+2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** B2 connection, target language, and a "Sync now" line with the time of the last sync.
 
@@ -271,7 +271,7 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Reader: one scroll through the whole book, built lazily, in Literata. The list is built around the block at the top of the screen, so a book opens in the middle without laying out what comes before.
 - [x] Text size and light or dark. Light and dark swap at once: a fade would set every line anew for each of its frames.
 - [x] Save and restore the reading position: the line that was at the top comes back to the top, in the first frame, also after a new text size or window width
-- [x] Contents panel, progress line and percentage; the bar that hides itself (brought forward from M3)
+- [x] Contents panel and percentage; the bar that hides itself (brought forward from M3). The progress line that came with them was removed at the owner's wish.
 - [x] Note links open in a card; other links inside the book jump, with a way back
 - [x] Desktop: Page Up, Page Down, Space, the arrows, Home and End move through the book, Ctrl with + or - changes the text size, and the mouse wheel glides instead of jumping. A glide moves like something on a soft, well-damped spring: it sets off gently, and a wheel that keeps turning gives it further to go without starting it over. The first version started over at every notch, which showed as a standstill and a push each time; the owner felt it (2026-12-03).
 - [x] Checked on the desktop in the real app, out of sight (`tool/headless.sh`): a book opens in 0.04 to 0.05 seconds, and 80 wheel notches drew 154 frames with one late
@@ -282,7 +282,7 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M2. Read a PDF
 
-- [x] Viewer: continuous scroll, fit to width, the same fling as EPUB, in the same frame as an EPUB (bar, progress line, way back). On a wide window a page is at most 900 pixels wide. Pinch zoom and "no sideways movement" are pdfrx's, set as in the probe; to be tried by hand on the phone.
+- [x] Viewer: continuous scroll, fit to width, the same fling as EPUB, in the same frame as an EPUB (bar, way back). On a wide window a page is at most 900 pixels wide. Pinch zoom and "no sideways movement" are pdfrx's, set as in the probe; to be tried by hand on the phone.
 - [x] Adding a PDF: kept as it is, named after its file ("Author - Title" and a download site's "Title (Author) (Z-Library)" are understood), never held in memory whole
 - [x] The PDF's own table of contents in the contents panel; links inside the PDF jump, with a way back
 - [x] Save and restore the reading position; progress. The place is a page and a part of it, so it means the same on any screen.
