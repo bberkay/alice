@@ -6,12 +6,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/paths.dart';
+import 'package:leaf/app/settings.dart';
 import 'package:leaf/book/model.dart';
 import 'package:leaf/library/library.dart';
 import 'package:leaf/sync/remote.dart';
 import 'package:leaf/sync/setup_code.dart';
 import 'package:leaf/sync/sync_engine.dart';
-import 'package:leaf/sync/sync_screen.dart';
+import 'package:leaf/sync/sync_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../library/library_screen_test.dart' show onePixel;
@@ -191,7 +192,7 @@ void main() {
     });
   });
 
-  group('the page for syncing', () {
+  group('the settings page', () {
     /// Makes the clipboard hold [text], and returns what the app copies.
     List<String> clipboard(WidgetTester tester, String text) {
       final copied = <String>[];
@@ -209,10 +210,41 @@ void main() {
       final app = TestApp.create(connected: connected);
       addTearDown(app.dispose);
       await tester.pumpWidget(app.widget);
-      await tester.tap(find.byTooltip('Syncing'));
+      await tester.tap(find.byTooltip('Settings'));
       await tester.pump();
       return app;
     }
+
+    testWidgets('makes the app light or dark, or hands that back to the device', (tester) async {
+      final app = await open(tester, connected: false);
+      Brightness shown() => Theme.of(tester.element(find.text('Theme'))).brightness;
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await tester.pump();
+      expect(app.settings.theme, ThemeChoice.system);
+      expect(shown(), Brightness.light);
+
+      await tester.tap(find.text('Dark'));
+      await tester.pump();
+      expect(app.settings.theme, ThemeChoice.dark);
+      expect(shown(), Brightness.dark);
+
+      // Back in the device's hands, it follows the device from then on.
+      await tester.tap(find.text('System'));
+      await tester.pump();
+      expect(app.settings.theme, ThemeChoice.system);
+      expect(shown(), Brightness.light);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await tester.pump();
+      expect(shown(), Brightness.dark);
+      // And still does after the app has been started again.
+      expect(Settings(app.paths.settings).theme, ThemeChoice.system);
+
+      await tester.tap(find.text('Light'));
+      await tester.pump();
+      expect(shown(), Brightness.light);
+      expect(Settings(app.paths.settings).theme, ThemeChoice.light);
+    });
 
     testWidgets('on a device that does not sync takes a setup code from what was copied', (tester) async {
       final app = await open(tester, connected: false);
@@ -268,12 +300,17 @@ void main() {
 
       await tester.tap(find.text('Set up another device'));
       await tester.pump();
+      // The code is a tall picture: what is under it is a scroll away.
+      await tester.ensureVisible(find.text('Copy the code'));
+      await tester.pump();
       await tester.tap(find.text('Copy the code'));
       await tester.pump();
       expect(copied.single, app.syncer.setupCode);
       expect(readSetupCode(copied.single)!.bucket, TestApp.testConnection.bucket);
       expect(find.text('Copied'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Hide the code'));
+      await tester.pump();
       await tester.tap(find.text('Hide the code'));
       await tester.pump();
       expect(find.text('Copied'), findsNothing);

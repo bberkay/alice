@@ -100,6 +100,39 @@ class SystemBars extends StatelessWidget {
   }
 }
 
+/// One of the few things there are to choose on the settings page. The one
+/// that is in force, among several that exclude each other, is [selected].
+class LeafChoice extends StatelessWidget {
+  const LeafChoice({super.key, required this.label, required this.onPressed, this.selected = false});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LeafColors.of(context);
+    return Material(
+      color: selected ? colors.selection : colors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: controlRadius,
+        side: BorderSide(color: selected ? colors.accent : colors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Text(
+            label,
+            style: interface(14, onPressed == null ? colors.secondary : colors.text, weight: selected ? 600 : 500),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The way to a new screen: it is simply there. On the phone the first frame
 /// of a book is the costly one, so a fade would only hide that frame and show
 /// the text one frame later.

@@ -9,18 +9,18 @@ import 'package:material_ui/material_ui.dart';
 import '../app/diagnostics.dart';
 import '../app/incoming.dart';
 import '../app/settings.dart';
+import '../app/settings_screen.dart';
 import '../app/theme.dart';
 import '../epub/epub_parser.dart';
 import '../pdf/pdf_reader.dart';
 import '../reader/reader_screen.dart';
 import '../sync/remote.dart';
-import '../sync/sync_screen.dart';
 import '../sync/syncer.dart';
 import '../translate/translator.dart';
 import 'library.dart';
 
 /// The books: nothing but their covers, the one read most recently first, a
-/// "+" to add more, and a way to the settings of syncing.
+/// "+" to add more, and a gear that leads to the few settings.
 ///
 /// A book that the other device has and this one has not yet is shown paler.
 /// Opening it fetches it first.
@@ -184,8 +184,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _openSettings() {
+    final settings = widget.settings;
     final syncer = widget.syncer;
-    Navigator.of(context).push(leafRoute<void>((context) => SyncScreen(syncer: syncer)));
+    Navigator.of(context).push(leafRoute<void>((context) => SettingsScreen(settings: settings, syncer: syncer)));
   }
 
   void _tell(String message) {
@@ -446,7 +447,7 @@ class _Header extends StatelessWidget {
             ),
             child: IconButton(
               icon: const Icon(Icons.settings_outlined),
-              tooltip: 'Syncing',
+              tooltip: 'Settings',
               color: colors.text,
               onPressed: onSettings,
             ),

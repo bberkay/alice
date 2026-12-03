@@ -5,21 +5,22 @@ import 'package:qr/qr.dart';
 import '../app/theme.dart';
 import 'syncer.dart';
 
-/// The one page of settings: whether this device is kept in step with the
-/// other one, when it last was, and the way to bring another device in.
+/// What the settings page says about syncing: whether this device is kept
+/// in step with the other one, when it last was, and the way to bring another
+/// device in.
 ///
 /// A device is brought in with a setup code, which the device that syncs
 /// already shows as a picture for a camera and gives as text to copy.
-class SyncScreen extends StatefulWidget {
-  const SyncScreen({super.key, required this.syncer});
+class SyncPanel extends StatefulWidget {
+  const SyncPanel({super.key, required this.syncer});
 
   final Syncer syncer;
 
   @override
-  State<SyncScreen> createState() => _SyncScreenState();
+  State<SyncPanel> createState() => _SyncPanelState();
 }
 
-class _SyncScreenState extends State<SyncScreen> {
+class _SyncPanelState extends State<SyncPanel> {
   QrImage? _code;
   var _copied = false;
   var _trying = false;
@@ -66,47 +67,11 @@ class _SyncScreenState extends State<SyncScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    return SystemBars(
-      color: colors.background,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 52,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      tooltip: 'Library',
-                      color: colors.text,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
-                    const SizedBox(width: 4),
-                    Text('Syncing', style: interface(15, colors.text, weight: 600)),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: ListenableBuilder(
-                      listenable: _syncer,
-                      builder: (context, child) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _syncer.connected ? _connected(colors) : _alone(colors),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: _syncer,
+      builder: (context, child) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: _syncer.connected ? _connected(colors) : _alone(colors),
       ),
     );
   }
@@ -126,9 +91,9 @@ class _SyncScreenState extends State<SyncScreen> {
         style: interface(13, colors.secondary, height: 1.4),
       ),
       const SizedBox(height: 16),
-      _Choice(label: 'Sync now', onPressed: _syncer.running ? null : _syncer.sync),
+      LeafChoice(label: 'Sync now', onPressed: _syncer.running ? null : _syncer.sync),
       const SizedBox(height: 28),
-      _Choice(label: code == null ? 'Set up another device' : 'Hide the code', onPressed: _toggleCode),
+      LeafChoice(label: code == null ? 'Set up another device' : 'Hide the code', onPressed: _toggleCode),
       if (code != null) ...[
         const SizedBox(height: 16),
         Container(
@@ -145,7 +110,7 @@ class _SyncScreenState extends State<SyncScreen> {
         const SizedBox(height: 6),
         Text('The code opens your storage. Show it to nobody.', style: interface(13, colors.secondary, height: 1.45)),
         const SizedBox(height: 14),
-        _Choice(label: _copied ? 'Copied' : 'Copy the code', onPressed: _copy),
+        LeafChoice(label: _copied ? 'Copied' : 'Copy the code', onPressed: _copy),
       ],
     ];
   }
@@ -161,7 +126,7 @@ class _SyncScreenState extends State<SyncScreen> {
         style: interface(13, colors.secondary, height: 1.45),
       ),
       const SizedBox(height: 16),
-      _Choice(label: _trying ? 'Trying the storage…' : 'Paste the code', onPressed: _trying ? null : _paste),
+      LeafChoice(label: _trying ? 'Trying the storage…' : 'Paste the code', onPressed: _trying ? null : _paste),
       if (_problem != null) ...[
         const SizedBox(height: 12),
         Text(_problem!, style: interface(13, colors.text, height: 1.4)),
@@ -177,34 +142,6 @@ String ago(DateTime time, {DateTime? now}) {
   if (passed.inMinutes < 60) return passed.inMinutes == 1 ? 'a minute ago' : '${passed.inMinutes} minutes ago';
   if (passed.inHours < 24) return passed.inHours == 1 ? 'an hour ago' : '${passed.inHours} hours ago';
   return passed.inDays == 1 ? 'yesterday' : '${passed.inDays} days ago';
-}
-
-/// One of the few things there are to choose on this page.
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
-    return Material(
-      color: colors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: controlRadius,
-        side: BorderSide(color: colors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Text(label, style: interface(14, onPressed == null ? colors.secondary : colors.text, weight: 500)),
-        ),
-      ),
-    );
-  }
 }
 
 /// Draws a setup code as the pattern of squares that cameras read, always

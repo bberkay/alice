@@ -1,5 +1,5 @@
-// Pictures of what syncing adds to the screens, on the phone: the page for
-// syncing in its two states, a book that has not come over yet among those
+// Pictures of what syncing adds to the screens, on the phone: the settings
+// page in its two states, a book that has not come over yet among those
 // that have, and the offer to go back after following the other device.
 // Saved to the folder named by LEAF_SHOTS, and skipped without it.
 import 'dart:convert';
@@ -33,7 +33,7 @@ void main() {
       addTearDown(app.dispose);
       if (dark) app.settings.theme = ThemeChoice.dark;
       await tester.pumpWidget(app.widget);
-      await tester.tap(find.byTooltip('Syncing'));
+      await tester.tap(find.byTooltip('Settings'));
       await tester.pump();
       await app.shoot(tester, '$shots/sync-alone$tone.png');
     });
@@ -44,7 +44,7 @@ void main() {
       addTearDown(app.dispose);
       if (dark) app.settings.theme = ThemeChoice.dark;
       await tester.pumpWidget(app.widget);
-      await tester.tap(find.byTooltip('Syncing'));
+      await tester.tap(find.byTooltip('Settings'));
       await tester.pump();
       await tester.tap(find.text('Sync now'));
       await app.until(tester, () => app.syncer.lastSynced != null);
