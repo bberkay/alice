@@ -195,10 +195,9 @@ def chunks(lines, kind, name):
 
 def push(phone, files):
     phone.shell(f"mkdir -p {INBOX}")
-    for index, path in enumerate(files):
-        # Numbered so that they are added in this order. A PDF is named after
-        # its file, so the name is kept.
-        said = phone.adb("push", path, f"{INBOX}/{index:02d} {os.path.basename(path)}", timeout=900)
+    for path in files:
+        # Under its own name, because that is what a PDF is called in the library.
+        said = phone.adb("push", path, f"{INBOX}/{os.path.basename(path)}", timeout=900)
         if "pushed" not in said:
             sys.exit("A book could not be copied to the phone: " + said.strip()[-300:])
 

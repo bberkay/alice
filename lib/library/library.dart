@@ -241,7 +241,9 @@ bool isPdf(List<int> start) {
 /// its file, and books are often kept as "Author - Title.pdf", or come from a
 /// download site as "Title (Author) (Z-Library).pdf".
 ({String title, String? author}) namesFrom(String fileName) {
-  var name = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  var name = p.basenameWithoutExtension(fileName).replaceAll('_', ' ');
+  // Brackets with nothing in them say nothing.
+  name = name.replaceAll(RegExp(r'\(\s*\)|\[\s*\]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   final tagged = RegExp(r'\s*\((z-library|z-lib\.org)\)$', caseSensitive: false);
   if (tagged.hasMatch(name)) {
     name = name.replaceFirst(tagged, '');

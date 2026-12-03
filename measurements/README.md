@@ -52,3 +52,19 @@ What was learnt:
 - **The picture of the last screen covers that wait.** It is taken when the pages have been at rest for a moment and again on leaving the book, and is on screen within a tenth of a second. Someone who scrolls at once after opening this one scan still sees blank pages for some seconds.
 - **Fast flicks outrun this scan**, as in the probe: nothing can draw its pages faster than PDFium does.
 - **Selecting text may cost this scan some smoothness.** In four runs with text selection on, the longest wait for a frame in slow drags was 31, 49, 54 and 98 ms; in one run with it off, 21 ms. One run is not proof. To be looked at in M4, where selection matters.
+
+## M3: the library, 2026-12-03
+
+Twenty books, ten of each kind, shown as a grid of covers. Measured by hand with adb, three starts and six swipes.
+
+| Measure | Result |
+|---|---|
+| Cold start to the grid | 630 to 637 ms as Android counts it; Leaf's first frame 195 to 205 ms after its own start |
+| The first frame of the grid | 11 to 13 ms of building, 35 to 41 ms of drawing |
+| Slow frames in six swipes up and down the grid | three, of 17, 19 and 38 ms |
+| Making the twenty covers, once, after the update that brought them | about half a minute in the background; during it the start took 0.72 seconds and two frames of a swipe took about 100 ms |
+| A book handed over by "Open with", app closed | added and open 0.16 seconds after the app's start |
+| The same with the app running | added and open |
+| Removing a book by a long press | gone from the grid and from storage |
+
+"Open with" was played with a file in the app's own folder and an intent sent by adb. A real file manager hands over a link to the file instead of the file's place, which goes down the same path in the app but was not tried.

@@ -51,7 +51,7 @@ The targets are measured on the phone at the end of every milestone, and a miss 
 
 | Measure | Target on the phone | Measured in M1 |
 |---|---|---|
-| Cold start to library | About 1 second | 0.54 to 0.59 seconds, with twenty books |
+| Cold start to library | About 1 second | 0.63 to 0.64 seconds to the grid of twenty covers (M3) |
 | Open a book at the saved place | Under 0.5 seconds | EPUB: 0.13 to 0.18 seconds the first time after the app starts, 0.03 to 0.04 after that. PDF (M2): the last screen is shown within 0.1; sharp pages after 0.2 to 0.6 for text, 0.7 to 1.1 for the largest scan, 3 to 7 for the one JPEG 2000 scan |
 | Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 99.6 to 100 of 100, longest wait 33 ms. PDF (M2): 98.6 to 100, longest wait 33 ms |
 | Response to a tap | Under 0.1 seconds | Not measured on its own yet |
@@ -299,13 +299,14 @@ Each milestone ends with something usable and a measurement on the phone against
 ### M3. Library
 
 - [x] Add a book: the file picker, several at once if wanted
-- [ ] Add a book by dropping it on the desktop window, and by "Open with" on the phone: both written, neither can be played by a script, so both wait for the owner to try them
+- [x] Add a book by "Open with" on the phone: played with adb, with the app closed and with it running (2026-12-03). From a real file manager it is still for the owner to try.
+- [ ] Add a book by dropping it on the desktop window: written, cannot be played by a script, waits for the owner to try it
 - [x] On adding: hash, title, author, cover thumbnail, parse. The cover is the one an EPUB names or the first page of a PDF, kept 360 pixels wide; books that have none yet get theirs when the app starts.
 - [x] Cover grid, most recent first: three across on the phone, about 160 pixels wide on the desktop. No progress is shown, at the owner's wish. A book without a cover is shown by its name.
 - [x] Remove a book: a long press or a right click names it and offers to
 - [x] Desktop: typing narrows the covers down by title or author; Enter opens the first, Escape brings all back
 - [x] The reader's slim bar that hides itself (done in M1)
-- [ ] Measure the start with the grid of covers on the phone
+- [x] Measured on the phone (2026-12-03): 0.63 seconds from nothing to the grid with twenty covers; three slightly late frames in six swipes
 - Moved: the settings screen. Until translation (M4) and sync (M5) exist there is nothing to set, and an empty screen behind a gear is not wanted. It comes with the first thing it has to hold.
 
 ### M4. Translation
