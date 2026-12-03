@@ -165,7 +165,7 @@ Each book is identified by the SHA-256 hash of its file, so both devices agree o
 
 ```
 books/<hash>.epub | .pdf      the book file
-covers/<hash>.jpg             cover thumbnail
+covers/<hash>.png             cover thumbnail
 meta/<hash>.json              title, author, format, size, date added, removed flag
 state/<hash>.json             reading position, time, device name
 ```
@@ -298,12 +298,15 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M3. Library
 
-- [ ] Add a book: file picker, drop on the window, "Open with" on Android
-- [ ] On adding: hash, title, author, cover thumbnail, parse
-- [ ] Cover grid, most recent first, with progress
-- [ ] Remove a book
-- [ ] The reader's slim bar that hides itself
-- [ ] Settings screen
+- [x] Add a book: the file picker, several at once if wanted
+- [ ] Add a book by dropping it on the desktop window, and by "Open with" on the phone: both written, neither can be played by a script, so both wait for the owner to try them
+- [x] On adding: hash, title, author, cover thumbnail, parse. The cover is the one an EPUB names or the first page of a PDF, kept 360 pixels wide; books that have none yet get theirs when the app starts.
+- [x] Cover grid, most recent first: three across on the phone, about 160 pixels wide on the desktop. No progress is shown, at the owner's wish. A book without a cover is shown by its name.
+- [x] Remove a book: a long press or a right click names it and offers to
+- [x] Desktop: typing narrows the covers down by title or author; Enter opens the first, Escape brings all back
+- [x] The reader's slim bar that hides itself (done in M1)
+- [ ] Measure the start with the grid of covers on the phone
+- Moved: the settings screen. Until translation (M4) and sync (M5) exist there is nothing to set, and an empty screen behind a gear is not wanted. It comes with the first thing it has to hold.
 
 ### M4. Translation
 
