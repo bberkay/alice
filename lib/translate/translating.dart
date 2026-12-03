@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../app/diagnostics.dart';
 import 'translation_cache.dart';
 import 'translator.dart';
 
@@ -64,11 +65,13 @@ class Translating extends ChangeNotifier {
     final known = _cache.get(wanted);
     if (known != null) {
       _result = known;
+      Diagnostics.log('TRANSLATED|0|${wanted.length}|kept');
       notifyListeners();
       return;
     }
     if (_asking) return;
     _asking = true;
+    final watch = Stopwatch()..start();
     Translation? answer;
     String? failure;
     try {
@@ -78,6 +81,7 @@ class Translating extends ChangeNotifier {
       failure = error.message;
     }
     _asking = false;
+    Diagnostics.log('TRANSLATED|${watch.elapsedMilliseconds}|${wanted.length}|${failure ?? 'asked'}');
     if (_closed) return;
     if (_selected == wanted) {
       _result = answer;

@@ -46,7 +46,9 @@ class Diagnostics {
     });
   }
 
+  /// Writes a line for the tools to read. Says nothing in the normal build.
   static void log(String line) {
+    if (!diagnosticsOn) return;
     // ignore: avoid_print
     print('LEAF|$line');
   }

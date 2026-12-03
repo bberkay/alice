@@ -211,7 +211,7 @@ def mark(lines, what):
     return None
 
 
-def measure_book(phone, path, width, height, row, only=None, flags=""):
+def measure_book(phone, path, width, height, first, only=None, flags=""):
     """Adds one book to an empty library, then opens it once per pattern."""
     phone.shell(f"pm clear {PACKAGE}")
     push(phone, [path])
@@ -229,6 +229,26 @@ def measure_book(phone, path, width, height, row, only=None, flags=""):
         "patterns": {},
     }
     time.sleep(1.0)
+    play(phone, result, width, height, first, pdf, only)
+    return result
+
+
+def measure_in_place(phone, width, height, tile, pdf, only=None, flags=""):
+    """Measures the book whose cover is at [tile] in the library as it is. Nothing is cleared."""
+    switches = f"{os.path.dirname(INBOX)}/flags.txt"
+    phone.shell(f"echo {flags} > {switches}" if flags else f"rm -f {switches}")
+    phone.start()
+    if phone.wait_for(r"^FIRST_FRAME\|", 30) is None:
+        return {"error": "the app did not start: " + phone.trouble()}
+    result = {"format": "pdf" if pdf else "epub", "flags": flags, "patterns": {}}
+    time.sleep(1.5)
+    play(phone, result, width, height, tile, pdf, only)
+    phone.shell(f"rm -f {switches}")
+    return result
+
+
+def play(phone, result, width, height, tile, pdf, only):
+    """Opens the book at [tile] once per pattern and writes what was measured into [result]."""
     plays = dict(patterns(width, height))
     if pdf:
         # Opened and left alone: the place must still be the same afterwards.
@@ -237,7 +257,7 @@ def measure_book(phone, path, width, height, row, only=None, flags=""):
         plays = {name: swipes for name, swipes in plays.items() if name in only}
     for number, (name, swipes) in enumerate(plays.items(), start=1):
         phone.adb("logcat", "-c")
-        phone.shell(f"input tap {width // 2} {row}")
+        phone.shell(f"input tap {tile[0]} {tile[1]}")
         opened = phone.wait_for(r"^OPEN\|", 30)
         if opened is None:
             result["patterns"][name] = {"error": "the book did not open"}
@@ -282,7 +302,6 @@ def measure_book(phone, path, width, height, row, only=None, flags=""):
                 stats["place"] = {"opened": came[0], "left": left[0]}
         result["patterns"][name] = stats
         time.sleep(0.8)
-    return result
 
 
 def main():
@@ -296,6 +315,8 @@ def main():
     parser.add_argument("--patterns", default="", help="only these patterns, such as read,untouched")
     parser.add_argument("--flags", default="", help="switches for the app to try, such as nolinks")
     parser.add_argument("--books-only", action="store_true", help="skip adding every book and timing the start")
+    parser.add_argument("--tile", default="", help="measure the book whose cover is at X,Y on the screen, in the library as it is")
+    parser.add_argument("--tile-is-pdf", action="store_true", help="the book at --tile is a PDF")
     arguments = parser.parse_args()
 
     phone = Phone(arguments.serial)
@@ -322,15 +343,22 @@ def main():
     print(phone.adb("install", "-r", APK).strip().splitlines()[-1])
 
     width, height = phone.size()
-    # The first row of the list: below the status bar and the app's own header.
-    row = round(108 * phone.density())
+    if arguments.tile:
+        tile = tuple(int(part) for part in arguments.tile.split(","))
+        only = set(filter(None, arguments.patterns.split(",")))
+        measured = measure_in_place(phone, width, height, tile, arguments.tile_is_pdf, only, arguments.flags)
+        print(json.dumps(measured))
+        return
+    # The middle of the first cover of the grid, which is the only one when
+    # the library holds one book.
+    first = (round(66 * phone.density()), round(160 * phone.density()))
     results = {"device": phone.shell("getprop ro.product.model").strip(), "books": [], "all": {}}
 
     for path in picked(epubs, arguments.epub) + picked(pdfs, arguments.pdf):
         if not phone.usable():
             sys.exit("The phone went to sleep or was locked.")
         only = set(filter(None, arguments.patterns.split(",")))
-        measured = measure_book(phone, path, width, height, row, only=only, flags=arguments.flags)
+        measured = measure_book(phone, path, width, height, first, only=only, flags=arguments.flags)
         results["books"].append(measured)
         print(json.dumps(measured))
 

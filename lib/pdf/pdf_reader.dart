@@ -386,30 +386,44 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
               constraints: const BoxConstraints(maxWidth: PdfReaderScreen.maxPageWidth),
               child: _withPicture(
                 dark: dark,
-                pages: PdfViewer.file(
-                  widget.file.path,
-                  controller: _controller,
-                  params: PdfViewerParams(
-                    backgroundColor: colors.surface,
-                    layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
-                    pageDropShadow: null,
-                    // The same fling as an EPUB, and no sideways give at the edges.
-                    scrollPhysics: const ClampingScrollPhysics(),
-                    // The mouse wheel and the keys glide as they do in an EPUB, and
-                    // a notch of the wheel goes as far.
-                    interactionDelegateProvider: _glide,
-                    scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
-                    onKey: _onKey,
-                    keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
-                    getPageRenderingScale: _sharpness,
-                    pageImageColorFilter: dark ? _darkPages(colors) : null,
-                    calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
-                    onViewerReady: _onReady,
-                    // Only the links the PDF itself has: a web address spotted
-                    // in the text is nothing Leaf could open.
-                    linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink, enableAutoLinkDetection: false),
-                    textSelectionParams: PdfTextSelectionParams(onTextSelectionChange: _onSelection),
-                    loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
+                pages: Theme(
+                  // The viewer paints what is selected over the page, not under
+                  // the letters, so the colour has to let them through.
+                  data: Theme.of(context).copyWith(
+                    textSelectionTheme: TextSelectionThemeData(
+                      selectionColor: colors.accent.withValues(alpha: 0.28),
+                      selectionHandleColor: colors.accent,
+                    ),
+                  ),
+                  child: PdfViewer.file(
+                    widget.file.path,
+                    controller: _controller,
+                    params: PdfViewerParams(
+                      backgroundColor: colors.surface,
+                      layoutStrategy: const SequentialPagesLayout(fitMode: PdfFitMode.fill, margin: 0),
+                      pageDropShadow: null,
+                      // The same fling as an EPUB, and no sideways give at the edges.
+                      scrollPhysics: const ClampingScrollPhysics(),
+                      // The mouse wheel and the keys glide as they do in an EPUB, and
+                      // a notch of the wheel goes as far.
+                      interactionDelegateProvider: _glide,
+                      scrollByMouseWheel: GlidingScrollPosition.wheelFactor,
+                      onKey: _onKey,
+                      keyHandlerParams: const PdfViewerKeyHandlerParams(autofocus: true),
+                      getPageRenderingScale: _sharpness,
+                      pageImageColorFilter: dark ? _darkPages(colors) : null,
+                      calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
+                      onViewerReady: _onReady,
+                      // Only the links the PDF itself has: a web address spotted
+                      // in the text is nothing Leaf could open.
+                      linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink, enableAutoLinkDetection: false),
+                      textSelectionParams: PdfTextSelectionParams(
+                        // A switch for measuring what selectable text costs.
+                        enabled: !(Diagnostics.instance?.flags.contains('noselect') ?? false),
+                        onTextSelectionChange: _onSelection,
+                      ),
+                      loadingBannerBuilder: (context, bytesDownloaded, totalBytes) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
