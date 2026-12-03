@@ -10,8 +10,8 @@ import 'translator.dart';
 
 /// Shows the translation of what is selected, and nothing when nothing is.
 ///
-/// On the phone it is a sheet along the bottom edge, or along the top when
-/// the selection is in the lower part of the screen. On a wide window it is a
+/// On the phone it is a sheet along the bottom edge, always there and nowhere
+/// else: the owner wants it in one place. On a wide window it is a
 /// card just under the place where the mouse let go. A tap on it copies the
 /// translation.
 class TranslationPanel extends StatefulWidget {
@@ -27,8 +27,8 @@ class TranslationPanel extends StatefulWidget {
 }
 
 class _TranslationPanelState extends State<TranslationPanel> {
-  /// Where the pointer was when the translation now shown arrived. The panel
-  /// keeps clear of that place, so it moves when another word is pressed.
+  /// Where the pointer was when the translation now shown arrived. On a wide
+  /// window the card goes under that place.
   Offset? _at;
   var _copied = false;
   Timer? _forget;
@@ -91,24 +91,20 @@ class _TranslationPanelState extends State<TranslationPanel> {
     final content = _Content(result: translating.result, failure: translating.failure, copied: _copied);
 
     if (screen.width < 600) {
-      final below = at.dy < screen.height * 0.55;
-      const round = Radius.circular(20);
       return Align(
-        alignment: below ? Alignment.bottomCenter : Alignment.topCenter,
+        alignment: Alignment.bottomCenter,
         child: Material(
           color: colors.card,
           elevation: 8,
           shadowColor: const Color(0x55000000),
-          shape: RoundedRectangleBorder(
-            borderRadius: below ? const BorderRadius.vertical(top: round) : const BorderRadius.vertical(bottom: round),
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _copy,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: screen.height * 0.4, minWidth: double.infinity),
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(22, (below ? 0 : insets.top) + 18, 22, (below ? insets.bottom : 0) + 18),
+                padding: EdgeInsets.fromLTRB(22, 18, 22, insets.bottom + 18),
                 child: content,
               ),
             ),

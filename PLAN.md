@@ -311,7 +311,7 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M4. Translation
 
-- [x] Selection in EPUB and PDF opens the translation: a sheet along the bottom edge on the phone (along the top when the selection is low on the screen), a card under the pointer on the desktop. A tap on it copies it. Checked on the desktop in the real app with the real Google: English into Turkish in an EPUB, Turkish into English in a PDF.
+- [x] Selection in EPUB and PDF opens the translation: a sheet along the bottom edge on the phone, a card under the pointer on the desktop. The sheet first moved to the top for words low on the screen; the owner wants it at the bottom every time (2026-12-03). A tap on it copies it. Checked on the desktop in the real app with the real Google: English into Turkish in an EPUB, Turkish into English in a PDF.
 - [x] Google client, cache per book, one-line error states. Nothing is sent while a selection is still being stretched; one request is out at a time.
 - [x] Other meanings for single words: up to five of each kind of word, under the translation. They read well and stay.
 - [x] In a PDF the selected text shows through its highlight (the viewer paints the highlight over the page)

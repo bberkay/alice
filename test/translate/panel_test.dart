@@ -43,37 +43,25 @@ void main() {
     expect(app.translator.asked, hasLength(1));
     expect(app.translator.asked.single, isNot(contains(' ')));
     expect(find.text('${app.translator.asked.single} in Turkish'), findsOneWidget);
-    // On the phone it lies along the bottom edge, since the word is higher up.
+    // On the phone it lies along the bottom edge.
     expect(tester.getRect(translation()).top, greaterThan(500));
     // And the bar has not come down for that press.
     expect(find.byTooltip('Contents').hitTestable(), findsNothing);
   });
 
-  testWidgets('it lies along the top when the word is low on the screen', (tester) async {
+  testWidgets('on the phone it is along the bottom wherever the word is', (tester) async {
     await openBook(tester);
-    await tester.longPressAt(inParagraph(tester, 5));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(inParagraph(tester, 5).dy, greaterThan(430));
-    expect(tester.getRect(translation()).bottom, lessThan(300));
-  });
-
-  testWidgets('pressing another word, lower down, moves it out of the way', (tester) async {
-    await openBook(tester);
-    await tester.longPressAt(inParagraph(tester, 2));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(tester.getRect(translation()).top, greaterThan(500));
-
-    // Without a tap in between: the first word is still selected. This one
-    // is in the lower part of the screen, above where the sheet lies.
-    final lower = inParagraph(tester, 4, across: 0.05);
-    expect(lower.dy, inExclusiveRange(440, 640));
-    await tester.longPressAt(lower);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+    // A word high up, then one low on the screen, just above where the sheet lies.
+    for (final (number, across) in [(2, 0.5), (4, 0.05)]) {
+      final word = inParagraph(tester, number, across: across);
+      await tester.longPressAt(word);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final sheet = tester.getRect(find.ancestor(of: translation(), matching: find.byType(InkWell)).first);
+      expect(sheet.bottom, 780, reason: 'word at ${word.dy}');
+      expect(sheet.top, greaterThan(600));
+    }
     expect(app.translator.asked.toSet(), hasLength(2));
-    expect(tester.getRect(translation()).bottom, lessThan(300));
   });
 
   testWidgets('a tap elsewhere ends the selection and takes the translation away', (tester) async {
