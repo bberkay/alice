@@ -404,6 +404,9 @@ String fold(String text) {
   return out.toString();
 }
 
+/// How far the covers stand from the sides of a screen this wide.
+double _edgeOf(double width) => width < 600 ? 18 : 28;
+
 class _Header extends StatelessWidget {
   const _Header({
     required this.typed,
@@ -425,12 +428,16 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final ink = colors.text;
+    // The name and the buttons stand a little inside the edges of the card
+    // under them. Flush with it they look further out than it is, because
+    // its corners are round.
+    final inset = _edgeOf(MediaQuery.sizeOf(context).width) + 2;
     return Container(
       padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       height: 52 + MediaQuery.paddingOf(context).top,
       child: Row(
         children: [
-          const SizedBox(width: 20),
+          SizedBox(width: inset),
           Expanded(
             child: typed.isEmpty
                 ? Text('Feather', style: titleStyle(22, colors.accent, italic: true, weight: 500))
@@ -489,7 +496,9 @@ class _Header extends StatelessWidget {
               onPressed: onSettings,
             ),
           ),
-          const SizedBox(width: 8),
+          // A button has 12 of room around its picture, and the gear is drawn
+          // 2 inside that: so its ink ends as far in as the name's begins.
+          SizedBox(width: inset - 14),
         ],
       ),
     );
@@ -528,7 +537,7 @@ class _Shelf extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final phone = constraints.maxWidth < 600;
-        final edge = phone ? 18.0 : 28.0;
+        final edge = _edgeOf(constraints.maxWidth);
         final gap = phone ? 14.0 : 24.0;
         // Three across on the phone; on a window, as many as fit at about 160 wide.
         final across = phone ? 3 : ((constraints.maxWidth - 2 * edge + gap) / (160 + gap)).floor().clamp(3, 12);

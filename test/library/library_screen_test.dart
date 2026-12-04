@@ -152,6 +152,21 @@ void main() {
     expect(find.text('Continue reading'), findsNothing);
   });
 
+  for (final (where, screen) in [('desktop', desktop), ('phone', phone)]) {
+    testWidgets('the name and the buttons at the top stand inside the edges of the card under them, $where', (
+      tester,
+    ) async {
+      await start(tester, covers: true, screen: screen, read: {'A Room': 0.5});
+      // The card is 4 wider on each side than the covers and the heading over them.
+      final card = tester.getTopLeft(find.text('Library')).dx - 4;
+      final name = tester.getTopLeft(find.text('Feather')).dx;
+      final gear = tester.getTopRight(find.byIcon(Icons.settings_outlined)).dx;
+      expect(name - card, 6);
+      // The gear is drawn a little inside its own square, which makes up the difference.
+      expect((screen.size.width - card) - gear, inInclusiveRange(4, 5));
+    });
+  }
+
   testWidgets('the name of a long book is cut where its colon is', (tester) async {
     await start(tester, covers: true);
     await tester.runAsync(() async {

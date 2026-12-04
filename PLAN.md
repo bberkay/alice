@@ -367,7 +367,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] One palette (2026-12-05): the paper leans towards the ruby; the ground under the book being read runs from one shade into another; the report of the syncing is a strip under its card's heading. Version 1.5.0, installed on the desktop.
 - [x] Three things put right after the owner had seen them (2026-12-05): the ground under the book being read is one colour again; the names under the covers keep to one line; the report of the syncing is one line where there is room. Version 1.5.1, installed on the desktop.
 - [x] The ground under the book being read made quieter (2026-12-05): nearer the page and with less of the cover's colour in it. The owner found it too bright. Version 1.5.2, installed on the desktop.
-- [ ] Version 1.5.2 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
+- [x] The name and the buttons at the top of the library moved in (2026-12-05), to stand inside the round corners of the card under them. Version 1.5.3, installed on the desktop.
+- [ ] Version 1.5.3 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
 
 ## 11. Risks
 
@@ -449,6 +450,7 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 - Corner radius: 10 px on controls, 14 px on cards, 18 px on the card of the book being read, 3 px on covers.
 - Covers lie on the page like books: a soft shadow under them and a fold where the spine would be. On the dark page, where a shadow does not show, they have a fine edge.
 - A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, none of them green, always the same for the same book, with a thin frame, the title and the writer.
+- The app's name and the buttons at the top of the library stand 6 px inside the edges of the card under them, counted to where their ink begins. Flush with the card they looked further out than it, its corners being round; the owner saw that (2026-12-05) and wanted the round corners kept.
 - Touch targets at least 44 px.
 - Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone, each with its name on one line and its percentage under it, so that the covers stand in even rows (the owner's wish, 2026-12-05; it was two lines at first). A long name is cut at its colon, and then where the line ends.
 - The book being read says, under its name and its writer, how far in it the reader is and when it was last read: "34% · 2 hours ago", "yesterday", "3 weeks ago", "12 March".
