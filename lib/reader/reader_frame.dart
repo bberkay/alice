@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/diagnostics.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
+import '../library/cover_colour.dart';
 import '../translate/translating.dart';
 import '../translate/translation_panel.dart';
 
@@ -25,6 +26,7 @@ class ReaderFrame extends StatefulWidget {
     this.onContents,
     this.textSize = true,
     this.translating,
+    this.colour,
     required this.child,
   });
 
@@ -50,6 +52,10 @@ class ReaderFrame extends StatefulWidget {
   /// Finds the translation of what is selected in [child], which is then
   /// shown over the page. Null for a page whose text cannot be selected.
   final Translating? translating;
+
+  /// The colour of the book's cover, which the bar takes a shade of. See
+  /// [colourOfCover].
+  final int? colour;
   final Widget child;
 
   @override
@@ -218,6 +224,11 @@ class ReaderFrameState extends State<ReaderFrame> {
                       _hideBarSoon();
                     },
                     child: _TopBar(
+                      ground: barOf(
+                        widget.colour,
+                        dark: Theme.of(context).brightness == Brightness.dark,
+                        otherwise: colors.chrome,
+                      ),
                       title: widget.title,
                       chapter: widget.place,
                       progress: widget.progress,
@@ -264,6 +275,7 @@ class ReaderFrameState extends State<ReaderFrame> {
 
 class _TopBar extends StatelessWidget {
   const _TopBar({
+    required this.ground,
     required this.title,
     required this.chapter,
     required this.progress,
@@ -276,6 +288,7 @@ class _TopBar extends StatelessWidget {
     required this.onUsed,
   });
 
+  final Color ground;
   final String title;
   final ValueListenable<String?> chapter;
   final ValueListenable<double> progress;
@@ -300,7 +313,7 @@ class _TopBar extends StatelessWidget {
             onUsed();
           };
     return Material(
-      color: colors.chrome,
+      color: ground,
       child: Container(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: colors.border)),
@@ -329,13 +342,13 @@ class _TopBar extends StatelessWidget {
                               title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: titleStyle(14.5, colors.onChrome),
+                              style: titleStyle(14.5, colors.text),
                             ),
                             Text(
                               name == null || name == title ? percent : '$percent · $name',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: interface(12, colors.onChromeMuted),
+                              style: interface(12, colors.secondary),
                             ),
                           ],
                         );
@@ -377,8 +390,8 @@ class _BarButton extends StatelessWidget {
       icon: Icon(icon, size: 22),
       tooltip: tooltip,
       onPressed: onPressed,
-      color: colors.onChrome,
-      disabledColor: colors.onChromeMuted.withValues(alpha: 0.45),
+      color: colors.text,
+      disabledColor: colors.secondary.withValues(alpha: 0.45),
       padding: EdgeInsets.zero,
       // Wide enough for a thumb, narrow enough to leave the title some room.
       constraints: const BoxConstraints.tightFor(width: 42, height: 44),

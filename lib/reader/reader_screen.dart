@@ -220,6 +220,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
       onGoBack: _goBack,
       onContents: widget.book.index.toc.isEmpty ? null : _openContents,
       translating: _translating,
+      colour: widget.library.colourOf(widget.meta.hash),
       child: Focus(
         autofocus: true,
         onKeyEvent: _onKey,

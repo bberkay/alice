@@ -13,6 +13,7 @@ import '../book/book_files.dart';
 import '../book/model.dart';
 import '../book/open_book.dart';
 import '../epub/epub_parser.dart';
+import 'cover_colour.dart';
 import 'covers.dart' as covers;
 
 /// What the library knows about a book without opening it.
@@ -119,6 +120,8 @@ class Library extends ChangeNotifier {
   final _states = <String, ReadingState>{};
   final _here = <String>{};
   final _previous = <String, ReadingState>{};
+  final _colours = <String, int>{};
+  Future<void> _colouring = Future.value();
   final _arrivals = StreamController<String>.broadcast(sync: true);
   final _edits = StreamController<String>.broadcast(sync: true);
   Future<void> _preparing = Future.value();
@@ -161,6 +164,10 @@ class Library extends ChangeNotifier {
   /// The picture of the book's cover. It may not exist: not yet, or never.
   File coverOf(String hash) => paths.coverFile(hash);
 
+  /// The colour the book's cover has most of, if that is known and the
+  /// cover has one. See [colourOfCover].
+  int? colourOf(String hash) => _colours[hash];
+
   /// Reads everything from disk.
   void _read() {
     for (final file in paths.meta.listSync().whereType<File>()) {
@@ -179,6 +186,14 @@ class Library extends ChangeNotifier {
       final name = p.basename(file.path);
       // A file still arriving has more after its ending.
       if (name.endsWith('.epub') || name.endsWith('.pdf')) _here.add(p.basenameWithoutExtension(name));
+    }
+    try {
+      final json = jsonDecode(paths.colours.readAsStringSync()) as Map<String, dynamic>;
+      for (final entry in json.entries) {
+        _colours[entry.key] = entry.value as int;
+      }
+    } on Object {
+      // Found again from the covers, as they are needed.
     }
     try {
       final json = jsonDecode(paths.previous.readAsStringSync()) as Map<String, dynamic>;
@@ -239,6 +254,7 @@ class Library extends ChangeNotifier {
   /// taken apart, and a cover is made if none came.
   void arrived(String hash) {
     final meta = _books[hash];
+    _colour(hash);
     if (meta != null && !_here.contains(hash) && paths.bookFile(hash, meta.format).existsSync()) {
       _here.add(hash);
       // One book after another: many may come at once.
@@ -269,11 +285,33 @@ class Library extends ChangeNotifier {
     }
   }
 
-  /// Makes the cover of every book that has none yet, one after another.
+  /// Makes the cover of every book that has none yet, one after another,
+  /// and finds the colour of every cover whose colour is not known.
   Future<void> makeMissingCovers() async {
     for (final book in books) {
       if (isHere(book) && !paths.coverFile(book.hash).existsSync()) await _cover(book);
     }
+    for (final book in books) {
+      _colour(book.hash);
+    }
+  }
+
+  /// Finds the colour of a book's cover, unless it is known. One cover at a
+  /// time: a library new to the phone may have many to look at.
+  void _colour(String hash) {
+    if (_colours.containsKey(hash)) return;
+    _colouring = _colouring.then((_) async {
+      final cover = paths.coverFile(hash);
+      if (_colours.containsKey(hash) || !_books.containsKey(hash) || !cover.existsSync()) return;
+      _colours[hash] = await colourOfCover(cover);
+      if (!_books.containsKey(hash)) return;
+      try {
+        writeWhole(paths.colours, jsonEncode(_colours));
+      } on FileSystemException {
+        // Found again the next time.
+      }
+      notifyListeners();
+    });
   }
 
   Future<void> _cover(BookMeta meta) async {
@@ -281,6 +319,7 @@ class Library extends ChangeNotifier {
     if (!made) return;
     if (_books.containsKey(meta.hash)) {
       notifyListeners();
+      _colour(meta.hash);
     } else {
       // The book was removed while its cover was being made.
       final cover = paths.coverFile(meta.hash);
@@ -306,6 +345,7 @@ class Library extends ChangeNotifier {
     final hash = meta.hash;
     _states.remove(hash);
     _here.remove(hash);
+    _colours.remove(hash);
     if (_previous.remove(hash) != null) _writePrevious();
     final files = [
       paths.bookFile(hash, meta.format),

@@ -58,6 +58,9 @@ class AppPaths {
   File get syncRecords => File('${root.path}/sync.json');
   File get synced => File('${root.path}/synced.txt');
 
+  /// The colour each book's cover has most of. Worked out here, not synced.
+  File get colours => File('${root.path}/colours.json');
+
   /// Where books were on this device before a place from the other device
   /// took over, for the reader to go back to.
   File get previous => File('${root.path}/previous.json');

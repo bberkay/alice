@@ -35,11 +35,11 @@ class SettingsScreen extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.arrow_back),
                     tooltip: 'Library',
-                    color: colors.onChrome,
+                    color: colors.text,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(width: 6),
-                  Text('Settings', style: titleStyle(19, colors.onChrome)),
+                  Text('Settings', style: titleStyle(19, colors.text)),
                 ],
               ),
             ),
@@ -57,6 +57,7 @@ class SettingsScreen extends StatelessWidget {
                         children: [
                           LeafCard(
                             heading: 'Appearance',
+                            icon: Icons.contrast,
                             children: [
                               // The button in a book's bar chooses light or
                               // dark too. Only here can the choice be handed

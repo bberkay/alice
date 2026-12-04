@@ -76,9 +76,6 @@ class _SyncPanelState extends State<SyncPanel> {
     );
   }
 
-  /// Something has gone wrong and waiting will not mend it.
-  static const _trouble = Color(0xFFB4532A);
-
   Widget _state(
     LeafColors colors, {
     required IconData icon,
@@ -86,7 +83,7 @@ class _SyncPanelState extends State<SyncPanel> {
     String? under,
     bool trouble = false,
   }) {
-    final tint = trouble ? _trouble : colors.accent;
+    final tint = trouble ? colors.trouble : colors.accent;
     return Row(
       children: [
         Container(
@@ -117,6 +114,7 @@ class _SyncPanelState extends State<SyncPanel> {
     return [
       LeafCard(
         heading: 'Syncing',
+        icon: Icons.sync,
         children: [
           if (_syncer.running)
             _state(colors, icon: Icons.sync, says: 'Syncing…', under: when)
@@ -142,6 +140,7 @@ class _SyncPanelState extends State<SyncPanel> {
       const SizedBox(height: 14),
       LeafCard(
         heading: 'Another device',
+        icon: Icons.devices_other,
         children: [
           Text(
             'A new phone or computer gets your books by a code. Show the code here, then point that device’s '
@@ -184,6 +183,7 @@ class _SyncPanelState extends State<SyncPanel> {
     return [
       LeafCard(
         heading: 'Syncing',
+        icon: Icons.sync,
         children: [
           _state(colors, icon: Icons.cloud_off_outlined, says: 'This device keeps its books to itself'),
           const SizedBox(height: 14),
@@ -201,7 +201,7 @@ class _SyncPanelState extends State<SyncPanel> {
           ),
           if (_problem != null) ...[
             const SizedBox(height: 12),
-            Text(_problem!, style: interface(13, _trouble, weight: 500, height: 1.4)),
+            Text(_problem!, style: interface(13, colors.trouble, weight: 500, height: 1.4)),
           ],
         ],
       ),

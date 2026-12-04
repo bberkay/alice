@@ -410,6 +410,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
         onContents: _contents.isEmpty ? null : _openContents,
         textSize: false,
         translating: _translating,
+        colour: widget.library.colourOf(widget.meta.hash),
         child: Listener(
           behavior: HitTestBehavior.translucent,
           onPointerSignal: _onSignalBesideThePage,

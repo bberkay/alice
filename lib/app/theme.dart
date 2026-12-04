@@ -1,14 +1,18 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The app's colours, light and dark: paper and ink. Warm page tones, a quiet
-/// green for what can be pressed. The owner chose this look over a cooler,
-/// flatter one on 2026-12-04; see "Design reference" in PLAN.md.
+/// The one colour beside paper and ink, as in a book printed in two colours.
+/// Three are drawn, for the owner to choose between.
+enum Spot { rust, blue, burgundy }
+
+/// The app's colours, light and dark: paper and ink, and one spot colour.
 ///
-/// The page is not all one colour. What matters most on a screen stands on a
-/// ground of its own, the [zone], a soft sage; the bars are [chrome], a
-/// deeper paper; what comes up over the page is a [sheet]. The owner chose
-/// these quiet grounds over the green itself across the top of every screen.
+/// Warm page tones; ink for the words and for what is pressed; the spot
+/// colour, the [accent], for the few things that should catch the eye: the
+/// app's name, a link, a mark. There is no green: the owner did not like it
+/// (2026-12-04). The colour on a screen comes from the books themselves:
+/// the one being read lies on a ground the colour of its own cover (see
+/// cover_colour.dart).
 class LeafColors extends ThemeExtension<LeafColors> {
   const LeafColors({
     required this.background,
@@ -21,51 +25,53 @@ class LeafColors extends ThemeExtension<LeafColors> {
     required this.onAccent,
     required this.selection,
     required this.zone,
-    required this.onZone,
-    required this.onZoneMuted,
     required this.chrome,
-    required this.onChrome,
-    required this.onChromeMuted,
-    required this.sheet,
+    required this.trouble,
   });
 
-  static const light = LeafColors(
-    background: Color(0xFFF3EFE6),
-    surface: Color(0xFFFAF7F0),
-    card: Color(0xFFFFFDF9),
-    border: Color(0xFFE2DACB),
-    text: Color(0xFF2B2723),
-    secondary: Color(0xFF6E665B),
-    accent: Color(0xFF2F5D50),
-    onAccent: Color(0xFFFAF7F0),
-    selection: Color(0xFFD7E5DB),
-    zone: Color(0xFFDFE8DC),
-    onZone: Color(0xFF26302A),
-    onZoneMuted: Color(0xFF5A685E),
-    chrome: Color(0xFFEBE4D4),
-    onChrome: Color(0xFF2B2723),
-    onChromeMuted: Color(0xFF6E665B),
-    sheet: Color(0xFFEAF0E6),
+  static LeafColors _light(Color accent, Color selection) => LeafColors(
+    background: const Color(0xFFF3EFE6),
+    surface: const Color(0xFFFAF7F0),
+    card: const Color(0xFFFFFDF9),
+    border: const Color(0xFFE2DACB),
+    text: const Color(0xFF2B2723),
+    secondary: const Color(0xFF6E665B),
+    accent: accent,
+    onAccent: const Color(0xFFFFFDF9),
+    selection: selection,
+    zone: const Color(0xFFE9E1D0),
+    chrome: const Color(0xFFEBE4D4),
+    trouble: const Color(0xFFB3261E),
   );
 
-  static const dark = LeafColors(
-    background: Color(0xFF171511),
-    surface: Color(0xFF1A1814),
-    card: Color(0xFF24211B),
-    border: Color(0xFF37322A),
-    text: Color(0xFFECE5D8),
-    secondary: Color(0xFFA79E90),
-    accent: Color(0xFF9CCFB4),
-    onAccent: Color(0xFF15241D),
-    selection: Color(0xFF2B4339),
-    zone: Color(0xFF222D27),
-    onZone: Color(0xFFECE5D8),
-    onZoneMuted: Color(0xFFA3AFA6),
-    chrome: Color(0xFF242019),
-    onChrome: Color(0xFFECE5D8),
-    onChromeMuted: Color(0xFFA79E90),
-    sheet: Color(0xFF222A25),
+  static LeafColors _dark(Color accent, Color onAccent, Color selection) => LeafColors(
+    background: const Color(0xFF171511),
+    surface: const Color(0xFF1A1814),
+    card: const Color(0xFF24211B),
+    border: const Color(0xFF37322A),
+    text: const Color(0xFFECE5D8),
+    secondary: const Color(0xFFA79E90),
+    accent: accent,
+    onAccent: onAccent,
+    selection: selection,
+    zone: const Color(0xFF28241C),
+    chrome: const Color(0xFF242019),
+    trouble: const Color(0xFFF2B8B5),
   );
+
+  // Made once: the text of a book is laid out afresh when its colours are
+  // other colours, and must not be when they are the same ones again.
+  static final light = {
+    Spot.rust: _light(const Color(0xFFA8492B), const Color(0xFFF2DCCF)),
+    Spot.blue: _light(const Color(0xFF2F3F73), const Color(0xFFD8DEF2)),
+    Spot.burgundy: _light(const Color(0xFF7B2D3B), const Color(0xFFF0D7DC)),
+  };
+
+  static final dark = {
+    Spot.rust: _dark(const Color(0xFFE7A482), const Color(0xFF2A1A12), const Color(0xFF4B3226)),
+    Spot.blue: _dark(const Color(0xFFA9B6F0), const Color(0xFF141B36), const Color(0xFF2B3454)),
+    Spot.burgundy: _dark(const Color(0xFFE6A4B0), const Color(0xFF2E1118), const Color(0xFF4A2A32)),
+  };
 
   /// Behind the library and the settings.
   final Color background;
@@ -74,29 +80,28 @@ class LeafColors extends ThemeExtension<LeafColors> {
   final Color surface;
   final Color card;
   final Color border;
+
+  /// Ink: the words, and what is pressed.
   final Color text;
   final Color secondary;
-  final Color accent;
 
-  /// What is written on the accent, as on a button filled with it.
+  /// The spot colour, and what is written on it.
+  final Color accent;
   final Color onAccent;
 
   /// Behind selected text.
   final Color selection;
 
-  /// The ground under what matters most on a screen, such as the book being
-  /// read, with the two inks that are written on it.
+  /// The ground under the book being read, where its cover has no colour of
+  /// its own to give.
   final Color zone;
-  final Color onZone;
-  final Color onZoneMuted;
 
-  /// The bars: over a book, at the top of the settings.
+  /// The bars: over a book whose cover has no colour, at the top of the
+  /// settings.
   final Color chrome;
-  final Color onChrome;
-  final Color onChromeMuted;
 
-  /// What comes up over the page: a translation.
-  final Color sheet;
+  /// For saying that something has gone wrong.
+  final Color trouble;
 
   static LeafColors of(BuildContext context) => Theme.of(context).extension<LeafColors>()!;
 
@@ -138,8 +143,8 @@ class SystemBars extends StatelessWidget {
   }
 }
 
-/// A button for the one thing a card is there to do, filled with the accent;
-/// or, [quiet], for something beside it, with an edge only.
+/// A button for the one thing a card is there to do, filled with ink; or,
+/// [quiet], for something beside it, with an edge only.
 class LeafButton extends StatelessWidget {
   const LeafButton({super.key, required this.label, required this.onPressed, this.quiet = false, this.icon});
 
@@ -152,9 +157,9 @@ class LeafButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final off = onPressed == null;
-    final ink = quiet ? (off ? colors.secondary : colors.text) : colors.onAccent;
+    final ink = quiet ? (off ? colors.secondary : colors.text) : colors.background;
     return Material(
-      color: quiet ? colors.card : colors.accent.withValues(alpha: off ? 0.5 : 1),
+      color: quiet ? colors.card : colors.text.withValues(alpha: off ? 0.45 : 1),
       shape: RoundedRectangleBorder(
         borderRadius: controlRadius,
         side: quiet ? BorderSide(color: colors.border) : BorderSide.none,
@@ -178,11 +183,12 @@ class LeafButton extends StatelessWidget {
 }
 
 /// A group of things on the settings page that belong together, on a ground
-/// of their own, under a heading.
+/// of their own, under a heading with a small picture in the spot colour.
 class LeafCard extends StatelessWidget {
-  const LeafCard({super.key, required this.heading, required this.children});
+  const LeafCard({super.key, required this.heading, required this.icon, required this.children});
 
   final String heading;
+  final IconData icon;
   final List<Widget> children;
 
   @override
@@ -199,8 +205,19 @@ class LeafCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(heading, style: titleStyle(16.5, colors.text)),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(color: colors.accent.withValues(alpha: 0.13), shape: BoxShape.circle),
+                child: Icon(icon, size: 17, color: colors.accent),
+              ),
+              const SizedBox(width: 10),
+              Text(heading, style: titleStyle(16.5, colors.text)),
+            ],
+          ),
+          const SizedBox(height: 14),
           ...children,
         ],
       ),
@@ -209,7 +226,7 @@ class LeafCard extends StatelessWidget {
 }
 
 /// A few choices that exclude each other, side by side in one frame, the one
-/// in force filled with the accent.
+/// in force filled with ink.
 class LeafSegments<T> extends StatelessWidget {
   const LeafSegments({super.key, required this.choices, required this.chosen, required this.onChosen});
 
@@ -228,7 +245,7 @@ class LeafSegments<T> extends StatelessWidget {
           for (final (value, label) in choices)
             Expanded(
               child: Material(
-                color: value == chosen ? colors.accent : const Color(0x00000000),
+                color: value == chosen ? colors.text : const Color(0x00000000),
                 borderRadius: const BorderRadius.all(Radius.circular(9)),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -240,7 +257,7 @@ class LeafSegments<T> extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: interface(
                         14,
-                        value == chosen ? colors.onAccent : colors.text,
+                        value == chosen ? colors.background : colors.text,
                         weight: value == chosen ? 600 : 500,
                       ),
                     ),
@@ -293,8 +310,8 @@ TextStyle titleStyle(double size, Color color, {int weight = 600, double? height
   );
 }
 
-ThemeData leafTheme(Brightness brightness) {
-  final colors = brightness == Brightness.dark ? LeafColors.dark : LeafColors.light;
+ThemeData leafTheme(Brightness brightness, [Spot spot = Spot.rust]) {
+  final colors = (brightness == Brightness.dark ? LeafColors.dark : LeafColors.light)[spot]!;
   final scheme = ColorScheme.fromSeed(seedColor: colors.accent, brightness: brightness).copyWith(
     primary: colors.accent,
     surface: colors.card,

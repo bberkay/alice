@@ -94,7 +94,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
       return Align(
         alignment: Alignment.bottomCenter,
         child: Material(
-          color: colors.sheet,
+          color: colors.card,
           elevation: 8,
           shadowColor: const Color(0x55000000),
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
@@ -103,9 +103,18 @@ class _TranslationPanelState extends State<TranslationPanel> {
             onTap: _copy,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: screen.height * 0.4, minWidth: double.infinity),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(22, 18, 22, insets.bottom + 18),
-                child: content,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // A rule in the spot colour, as over a note in a book.
+                  Container(height: 3, color: colors.accent),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(22, 16, 22, insets.bottom + 18),
+                      child: SizedBox(width: double.infinity, child: content),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -116,7 +125,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
     return CustomSingleChildLayout(
       delegate: _UnderPointer(at),
       child: Material(
-        color: colors.sheet,
+        color: colors.card,
         elevation: 6,
         shadowColor: const Color(0x44000000),
         shape: RoundedRectangleBorder(

@@ -17,6 +17,7 @@ import '../reader/reader_screen.dart';
 import '../sync/remote.dart';
 import '../sync/syncer.dart';
 import '../translate/translator.dart';
+import 'cover_colour.dart';
 import 'library.dart';
 
 /// The books: nothing but their covers, the one read most recently first, a
@@ -546,7 +547,12 @@ class _Shelf extends StatelessWidget {
                   margin: EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: colors.zone,
+                    // The colour of the book's own cover, made quiet.
+                    color: groundOf(
+                      library.colourOf(current.hash),
+                      dark: Theme.of(context).brightness == Brightness.dark,
+                      otherwise: colors.zone,
+                    ),
                     borderRadius: const BorderRadius.all(Radius.circular(18)),
                   ),
                   child: Align(
@@ -572,7 +578,9 @@ class _Shelf extends StatelessWidget {
                       children: [
                         Text('Library', style: titleStyle(17, colors.text)),
                         const SizedBox(width: 8),
-                        Text('${others.length}', style: interface(13, colors.secondary)),
+                        Text('${others.length}', style: titleStyle(14, colors.secondary, weight: 400, italic: true)),
+                        const SizedBox(width: 14),
+                        Expanded(child: Container(height: 1, color: colors.border)),
                       ],
                     ),
                   ),
@@ -639,13 +647,13 @@ class _Continue extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Continue reading', style: interface(12.5, colors.onZoneMuted)),
+                  Text('Continue reading', style: interface(12.5, colors.secondary)),
                   const SizedBox(height: 7),
                   Text(
                     _short(book.title),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: titleStyle(wide ? 24 : 20, colors.onZone, height: 1.22),
+                    style: titleStyle(wide ? 24 : 20, colors.text, height: 1.22),
                   ),
                   if (book.author != null) ...[
                     const SizedBox(height: 5),
@@ -653,22 +661,35 @@ class _Continue extends StatelessWidget {
                       book.author!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: interface(13.5, colors.onZoneMuted, height: 1.3),
+                      style: interface(13.5, colors.secondary, height: 1.3),
                     ),
                   ],
                   SizedBox(height: wide ? 18 : 14),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      // In ink, which reads on a ground of any colour.
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                         decoration: BoxDecoration(
-                          color: colors.accent,
+                          color: colors.text,
                           borderRadius: const BorderRadius.all(Radius.circular(20)),
                         ),
-                        child: Text('Continue', style: interface(13, colors.onAccent, weight: 600)),
+                        child: Text('Continue', style: interface(13, colors.background, weight: 600)),
                       ),
-                      const SizedBox(width: 12),
-                      Text('$percent%', style: titleStyle(15, colors.onZoneMuted, weight: 400, italic: true)),
+                      const Spacer(),
+                      // How far in the book, as a number set large and light.
+                      Text(
+                        '$percent%',
+                        style: titleStyle(
+                          wide ? 34 : 29,
+                          colors.text.withValues(alpha: 0.5),
+                          weight: 400,
+                          italic: true,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
                     ],
                   ),
                 ],
@@ -801,12 +822,12 @@ class _Named extends StatelessWidget {
 
   /// The cloths such books are bound in.
   static const _cloths = [
-    Color(0xFF2F4F45),
     Color(0xFF6B2F2B),
     Color(0xFF2C3B57),
     Color(0xFF7A5C2A),
     Color(0xFF4A3350),
-    Color(0xFF3C4A4E),
+    Color(0xFF8A4A2C),
+    Color(0xFF3A3632),
   ];
 
   final BookMeta book;
