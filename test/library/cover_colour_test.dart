@@ -65,12 +65,15 @@ void main() {
     const paper = Color(0xFFEFDCDA);
     final light = HSLColor.fromColor(groundOf(wine, dark: false, otherwise: paper));
     final dark = HSLColor.fromColor(groundOf(wine, dark: true, otherwise: paper));
-    expect(light.lightness, closeTo(0.865, 0.01));
-    expect(dark.lightness, closeTo(0.2, 0.01));
-    expect(light.hue, closeTo(dark.hue, 3));
-    expect(light.saturation, lessThan(0.45));
-    // And a shade nearer the page for the bar over its pages.
-    expect(HSLColor.fromColor(barOf(wine, dark: false, otherwise: paper)).lightness, greaterThan(light.lightness));
+    expect(light.lightness, closeTo(0.895, 0.01));
+    expect(dark.lightness, closeTo(0.15, 0.01));
+    // The same colour in both, as near as so little of it can be told.
+    expect(light.hue, closeTo(dark.hue, 8));
+    // Quiet: a tint of the cover's colour, not the colour.
+    expect(light.saturation, lessThan(0.3));
+    expect(dark.saturation, lessThan(0.3));
+    // The bar over the book's pages has the same colour in it.
+    expect(HSLColor.fromColor(barOf(wine, dark: false, otherwise: paper)).hue, closeTo(light.hue, 8));
     // Without a colour, the plain tone.
     expect(groundOf(0, dark: false, otherwise: paper), paper);
     expect(groundOf(null, dark: true, otherwise: paper), paper);

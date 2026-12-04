@@ -70,17 +70,19 @@ Future<int> colourOfCover(File picture) async {
 ///
 /// One colour, flat. For a day it ran from a lighter shade into a deeper
 /// one; the owner asked for that, saw it, and did not like it (2026-12-05).
+/// And a quiet one, not far from the page: it was stronger at first, which
+/// the owner found too bright.
 Color groundOf(int? colour, {required bool dark, required Color otherwise}) {
   if (colour == null || colour == 0) return otherwise;
   final found = HSLColor.fromColor(Color(colour));
   final muted = math.min(found.saturation, 0.55);
   return (dark
-          ? found.withSaturation(muted * 0.62).withLightness(0.2)
-          : found.withSaturation(muted * 0.72).withLightness(0.865))
+          ? found.withSaturation(muted * 0.42).withLightness(0.15)
+          : found.withSaturation(muted * 0.5).withLightness(0.895))
       .toColor();
 }
 
-/// The same for the bar over the book's pages: a shade nearer the page.
+/// The same for the bar over the book's pages, in a shade of its own.
 Color barOf(int? colour, {required bool dark, required Color otherwise}) {
   if (colour == null || colour == 0) return otherwise;
   final found = HSLColor.fromColor(Color(colour));
