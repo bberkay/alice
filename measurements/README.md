@@ -164,3 +164,20 @@ The one miss is the known one: the JPEG 2000 scan takes five to eight seconds to
 Never waiting on the network could not be played on the phone, whose only link to the desktop is its Wi-Fi. On the desktop, with a storage that never answers, the first frame came after 25 to 35 ms and a book opened in 33 to 41 ms, the same as without syncing (32 to 35 ms and 32 to 36 ms); the sync gave up after 8 seconds, behind the app. With a storage whose name leads nowhere it gave up after 14 ms.
 
 Also played on the desktop, out of sight: Feather started a second time while it ran left the first as the only one and was gone after 22 ms; started with a book, it handed the book to the one that ran, which added and opened it, and the book's file was left where it was.
+
+## M7: the new look, 2026-12-04
+
+The library got a design: the book being read at the top, covers with a soft shadow and a fold, titles in Literata. Whether that costs the phone anything was measured before it was installed there, in "Feather test" with its twenty books. One build drew the covers both ways, with a switch: lying on the page, with shadow and fold, or flat as before.
+
+The covers were flicked up and down three times each way and then dragged slowly, three times each way.
+
+| Covers | Refreshes that got a frame, of 100 | Longest wait for a frame | Drawing a frame, middle and nine in ten |
+|---|---|---|---|
+| lying, with shadow and fold | 99.0, 99.7 | 31, 31 ms | 8.7 and 9.9 ms |
+| flat | 99.7, 99.7, 99.0 | 31, 33, 33 ms | 7.4 and 8.3 ms |
+
+The shadows and folds cost 1.3 ms of the 16.7 ms a frame has, and no more frames are missed for them. A third run with shadows was lost to an install that hung.
+
+Cold start to the grid of twenty covers, five times: 0.61, 0.63, 0.63, 0.62, 0.62 s as Android counts it, against 0.65 to 0.67 s before. The app's own first frame took 0.24 s where it had taken 0.21: the reading face is now needed at once, for the app's name and for the title of the book being read.
+
+Starts measured straight after an install are slower, about one second, and say nothing: the phone has yet to settle the new app. The five above were measured after that.

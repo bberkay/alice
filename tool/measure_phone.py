@@ -233,10 +233,10 @@ def measure_book(phone, path, width, height, first, only=None, flags=""):
     return result
 
 
-def measure_library(phone, width, height):
+def measure_library(phone, width, height, flags=""):
     """Flicks and drags the library's covers up and down, in the library as it is, and says how evenly they moved."""
     switches = f"{os.path.dirname(INBOX)}/flags.txt"
-    phone.shell(f"echo library > {switches}")
+    phone.shell(f"echo library,{flags} > {switches}")
     try:
         android = phone.start()
         first = phone.wait_for(r"^FIRST_FRAME\|", 30)
@@ -381,7 +381,7 @@ def main():
 
     width, height = phone.size()
     if arguments.library:
-        print(json.dumps(measure_library(phone, width, height)))
+        print(json.dumps(measure_library(phone, width, height, arguments.flags)))
         return
     if arguments.tile:
         tile = tuple(int(part) for part in arguments.tile.split(","))

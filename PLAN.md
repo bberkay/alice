@@ -51,7 +51,7 @@ The targets were measured on the phone at the end of every milestone, and a miss
 
 | Measure | Target on the phone | Measured at the end (M6) |
 |---|---|---|
-| Cold start to library | About 1 second | 0.65 to 0.67 seconds to the grid of twenty covers |
+| Cold start to library | About 1 second | 0.65 to 0.67 seconds to the grid of twenty covers; 0.61 to 0.63 with the new look (M7) |
 | Open a book at the saved place | Under 0.5 seconds | EPUB: 0.16 to 0.17 seconds the first time after the app starts, 0.03 to 0.04 after that. PDF: the last screen is shown within 0.05; sharp pages after 0.4 to 0.7 for an ordinary PDF, 4.7 to 8.0 for the one JPEG 2000 scan, which is the known exception (section 11) |
 | Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 98.7 to 100 of 100, longest wait 33 ms. PDF: 98.6 to 100, longest wait 49 ms |
 | Response to a tap | Under 0.1 seconds | 0.06 to 0.07 seconds from the finger leaving the page to the bar starting to move |
@@ -134,6 +134,7 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 | `tool/remote_check.dart` | Tries the storage named in a connection file: writes, lists, reads, sends and fetches a file, and removes what it wrote. |
 | `tool/bucket.dart` | Says what the bucket holds under a prefix, folder by folder, deletes it if told to, and carries single files there and back: for clearing away what a trial put there, and for the copy of the signing key. |
 | `tool/install_desktop.sh` | Builds Feather and installs it on the desktop, or removes it. |
+| `tool/measure_phone.py --library` | Flicks and drags the covers of "Feather test" as they are, and says how evenly they moved. |
 | `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Feather test", adds books to it, and times starting, adding, opening and scrolling. The Feather that is read with is not touched. |
 
 A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTICS=true`; the normal build has none of that code.
@@ -355,8 +356,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Two looks drawn with the owner's books, "paper and ink" and "clean and modern"; the owner chose the first (section 14)
 - [x] "Continue reading": the book read last sits at the top of the library with its cover, name, writer and percentage. The owner had first wanted covers only.
 - [x] The icon is a feather
-- [ ] Phone: how the covers scroll now that they have shadows, measured before the new look is installed there
-- [ ] Installed on both devices
+- [x] Phone (2026-12-04): how the covers scroll now that they have shadows, measured before the new look was installed there. The shadows and the folds cost 1.3 ms of the 16.7 a frame has; no frame more is missed for them (`measurements/README.md`)
+- [x] Installed on both devices as version 1.1.0, over what was there
 
 ## 11. Risks
 
@@ -407,7 +408,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 
 ## 14. Design reference
 
-The design is "paper and ink", which the owner chose on 2026-12-05 over a cooler, flatter one, from pictures of both with the owner's own books. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
+The design is "paper and ink", which the owner chose on 2026-12-04 over a cooler, flatter one, from pictures of both with the owner's own books. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
 
 | Token | Light | Dark |
 |---|---|---|

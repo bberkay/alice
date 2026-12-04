@@ -69,6 +69,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     });
     Incoming.listen(_handedOver, onSetup: _setUp);
     Diagnostics.instance?.libraryPosition = () => _scroll.hasClients ? _scroll.offset : 0;
+    // The covers are drawn anew once the switches for a trial are known.
+    Diagnostics.instance?.onFlags = () {
+      if (mounted) setState(() {});
+    };
   }
 
   @override
@@ -667,6 +671,8 @@ class _Cover extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    // A switch for measuring what the shadows and the folds cost.
+    final lying = here && !(Diagnostics.instance?.flags.contains('flatcovers') ?? false);
     final named = _Named(book: book, pale: !here);
     Widget cover = picture.existsSync()
         ? Image.file(
@@ -719,7 +725,7 @@ class _Cover extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(3)),
               // On a dark page a shadow does not show: a fine edge does.
               border: dark ? Border.all(color: colors.border) : null,
-              boxShadow: here
+              boxShadow: lying
                   ? [
                       BoxShadow(
                         color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
@@ -735,7 +741,7 @@ class _Cover extends StatelessWidget {
                   : null,
             ),
             // The fold where a book's cover meets its spine.
-            foregroundDecoration: here
+            foregroundDecoration: lying
                 ? const BoxDecoration(
                     gradient: LinearGradient(
                       stops: [0, 0.022, 0.05, 0.09],

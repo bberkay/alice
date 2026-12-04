@@ -74,6 +74,10 @@ class Diagnostics {
   /// How far the library's covers have scrolled, for when no book is open.
   double Function()? libraryPosition;
 
+  /// Called once [flags] have been read, which on the phone is a moment
+  /// after the app has started.
+  void Function()? onFlags;
+
   /// Runs a whole sync. Set where the app is put together.
   Future<void> Function()? sync;
 
@@ -135,6 +139,7 @@ class Diagnostics {
       inbox = Directory(named);
     }
     log('FLAGS|${flags.join(',')}');
+    onFlags?.call();
     if (flags.contains('library')) {
       // The covers are what is measured: every frame from now until the app
       // is left, which is when the frames are written out.

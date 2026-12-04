@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The app's colours, light and dark: paper and ink. Warm page tones, a quiet
 /// green for what can be pressed. The owner chose this look over a cooler,
-/// flatter one on 2026-12-05; see "Design reference" in PLAN.md.
+/// flatter one on 2026-12-04; see "Design reference" in PLAN.md.
 class LeafColors extends ThemeExtension<LeafColors> {
   const LeafColors({
     required this.background,
