@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr/qr.dart';
 
+import '../app/ago.dart';
 import '../app/theme.dart';
 import 'syncer.dart';
 
@@ -207,15 +208,6 @@ class _SyncPanelState extends State<SyncPanel> {
       ),
     ];
   }
-}
-
-/// How long ago [time] was, in words.
-String ago(DateTime time, {DateTime? now}) {
-  final passed = (now ?? DateTime.now()).difference(time);
-  if (passed.inMinutes < 1) return 'just now';
-  if (passed.inMinutes < 60) return passed.inMinutes == 1 ? 'a minute ago' : '${passed.inMinutes} minutes ago';
-  if (passed.inHours < 24) return passed.inHours == 1 ? 'an hour ago' : '${passed.inHours} hours ago';
-  return passed.inDays == 1 ? 'yesterday' : '${passed.inDays} days ago';
 }
 
 /// Draws a setup code as the pattern of squares that cameras read, always

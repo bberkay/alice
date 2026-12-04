@@ -6,6 +6,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/ago.dart';
 import '../app/diagnostics.dart';
 import '../app/incoming.dart';
 import '../app/settings.dart';
@@ -20,8 +21,9 @@ import '../translate/translator.dart';
 import 'cover_colour.dart';
 import 'library.dart';
 
-/// The books: nothing but their covers, the one read most recently first, a
-/// "+" to add more, and a gear that leads to the few settings.
+/// The books: their covers, the one read most recently first, each with its
+/// name and how far it has been read under it; a "+" to add more, and a gear
+/// that leads to the few settings.
 ///
 /// A book that the other device has and this one has not yet is shown paler.
 /// Opening it fetches it first.
@@ -58,6 +60,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   var _adding = 0;
   var _typed = '';
 
+  late final AppLifecycleListener _returning;
+
   Library get _library => widget.library;
 
   @override
@@ -69,6 +73,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
       _library.makeMissingCovers();
     });
     Incoming.listen(_handedOver, onSetup: _setUp);
+    // "Two hours ago" is said afresh whenever the app is come back to.
+    _returning = AppLifecycleListener(onResume: () => setState(() {}));
     Diagnostics.instance?.libraryPosition = () => _scroll.hasClients ? _scroll.offset : 0;
     // The covers are drawn anew once the switches for a trial are known.
     Diagnostics.instance?.onFlags = () {
@@ -78,6 +84,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   void dispose() {
+    _returning.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -533,10 +540,13 @@ class _Shelf extends StatelessWidget {
           here: library.isHere(book),
           syncer: syncer,
           width: width,
-          onOpen: () => onOpen(book),
-          onMenu: (at) => onMenu(book, at),
         );
         final large = phone ? 108.0 : 132.0;
+        // Under each cover, room for two lines of its name and one that says
+        // how far it has been read, whatever size the phone sets letters in.
+        final caption = 12 + 48 * MediaQuery.textScalerOf(context).scale(13) / 13;
+        // A switch for measuring what the words under the covers cost.
+        final worded = !(Diagnostics.instance?.flags.contains('nocaptions') ?? false);
         return CustomScrollView(
           controller: controller,
           slivers: [
@@ -562,9 +572,11 @@ class _Shelf extends StatelessWidget {
                       child: _Continue(
                         book: current,
                         percent: ((library.stateOf(current.hash)?.progress ?? 0) * 100).floor(),
+                        read: library.stateOf(current.hash)?.updated,
                         cover: cover(current, large),
                         coverWidth: large,
                         onOpen: () => onOpen(current),
+                        onMenu: (at) => onMenu(current, at),
                       ),
                     ),
                   ),
@@ -591,12 +603,25 @@ class _Shelf extends StatelessWidget {
               sliver: SliverGrid.builder(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: across,
-                  mainAxisSpacing: gap + 2,
+                  mainAxisSpacing: phone ? 12 : 20,
                   crossAxisSpacing: gap,
-                  childAspectRatio: 2 / 3,
+                  // Covers are half again as tall as they are wide.
+                  mainAxisExtent: width * 1.5 + caption,
                 ),
                 itemCount: others.length,
-                itemBuilder: (context, index) => cover(others[index], width),
+                itemBuilder: (context, index) {
+                  final book = others[index];
+                  final state = library.stateOf(book.hash);
+                  return _Shelved(
+                    cover: cover(book, width),
+                    coverHeight: width * 1.5,
+                    title: worded ? _short(book.title) : null,
+                    percent: state == null || !worded ? null : (state.progress * 100).floor(),
+                    pale: !library.isHere(book),
+                    onOpen: () => onOpen(book),
+                    onMenu: (at) => onMenu(book, at),
+                  );
+                },
               ),
             ),
           ],
@@ -606,38 +631,46 @@ class _Shelf extends StatelessWidget {
   }
 }
 
-/// The book that is being read: its cover, its name, and how far in it the
-/// reader is, as a number. A tap anywhere on it opens the book.
+/// A long title without what comes after its colon: "How …", "The …".
+String _short(String title) {
+  final colon = title.indexOf(': ');
+  return title.length > 36 && colon > 3 ? title.substring(0, colon) : title;
+}
+
+/// The book that is being read: its cover, its name, how far in it the
+/// reader is, as a number, and when it was last read. A tap anywhere on it
+/// opens the book; a long press or a right click brings its menu.
 class _Continue extends StatelessWidget {
   const _Continue({
     required this.book,
     required this.percent,
+    required this.read,
     required this.cover,
     required this.coverWidth,
     required this.onOpen,
+    required this.onMenu,
   });
 
   final BookMeta book;
   final int percent;
+  final DateTime? read;
   final Widget cover;
   final double coverWidth;
   final VoidCallback onOpen;
-
-  /// A long title without what comes after its colon: "How …", "The …".
-  static String _short(String title) {
-    final colon = title.indexOf(': ');
-    return title.length > 36 && colon > 3 ? title.substring(0, colon) : title;
-  }
+  final void Function(Offset at) onMenu;
 
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
     final wide = coverWidth > 120;
+    final read = this.read;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onOpen,
+        onLongPressStart: (details) => onMenu(details.globalPosition),
+        onSecondaryTapUp: (details) => onMenu(details.globalPosition),
         child: Row(
           children: [
             SizedBox(width: coverWidth, height: coverWidth * 1.5, child: cover),
@@ -664,33 +697,29 @@ class _Continue extends StatelessWidget {
                       style: interface(13.5, colors.secondary, height: 1.3),
                     ),
                   ],
-                  SizedBox(height: wide ? 18 : 14),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // In ink, which reads on a ground of any colour.
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: colors.text,
-                          borderRadius: const BorderRadius.all(Radius.circular(20)),
-                        ),
-                        child: Text('Continue', style: interface(13, colors.background, weight: 600)),
-                      ),
-                      const Spacer(),
-                      // How far in the book, as a number set large and light.
-                      Text(
-                        '$percent%',
-                        style: titleStyle(
-                          wide ? 34 : 29,
-                          colors.text.withValues(alpha: 0.5),
-                          weight: 400,
-                          italic: true,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                    ],
+                  SizedBox(height: wide ? 12 : 9),
+                  // How far in the book, and when: with what else is said of
+                  // the book, not off in a corner by itself.
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '$percent%', style: interface(13.5, colors.text, weight: 600, height: 1.3)),
+                        if (read != null) TextSpan(text: '  ·  ${ago(read)}'),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: interface(13.5, colors.secondary, height: 1.3),
+                  ),
+                  SizedBox(height: wide ? 16 : 12),
+                  // In ink, which reads on a ground of any colour.
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: colors.text,
+                      borderRadius: const BorderRadius.all(Radius.circular(20)),
+                    ),
+                    child: Text('Continue', style: interface(13, colors.background, weight: 600)),
                   ),
                 ],
               ),
@@ -702,6 +731,70 @@ class _Continue extends StatelessWidget {
   }
 }
 
+/// A book among the others: its cover, and under it its name and how far it
+/// has been read, if it has been opened at all. A tap anywhere on it opens
+/// the book; a long press or a right click brings its menu.
+///
+/// It is built as covers come into view while the shelf is moving, so there
+/// is as little to it as will do.
+class _Shelved extends StatelessWidget {
+  const _Shelved({
+    required this.cover,
+    required this.coverHeight,
+    required this.title,
+    required this.percent,
+    required this.pale,
+    required this.onOpen,
+    required this.onMenu,
+  });
+
+  final Widget cover;
+  final double coverHeight;
+  final String? title;
+  final int? percent;
+
+  /// Whether the book has yet to come from the other device.
+  final bool pale;
+  final VoidCallback onOpen;
+  final void Function(Offset at) onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LeafColors.of(context);
+    final title = this.title;
+    final percent = this.percent;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        onLongPressStart: (details) => onMenu(details.globalPosition),
+        onSecondaryTapUp: (details) => onMenu(details.globalPosition),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: double.infinity, height: coverHeight, child: cover),
+            if (title != null) ...[
+              const SizedBox(height: 9),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: interface(12.5, pale ? colors.secondary : colors.text, height: 1.3),
+              ),
+            ],
+            if (percent != null) ...[
+              const SizedBox(height: 2),
+              Text('$percent%', style: interface(11.5, colors.secondary, height: 1.3)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The picture of a book's cover, lying on the page.
 class _Cover extends StatelessWidget {
   const _Cover({
     super.key,
@@ -710,8 +803,6 @@ class _Cover extends StatelessWidget {
     required this.here,
     required this.syncer,
     required this.width,
-    required this.onOpen,
-    required this.onMenu,
   });
 
   final BookMeta book;
@@ -722,8 +813,6 @@ class _Cover extends StatelessWidget {
   final bool here;
   final Syncer syncer;
   final double width;
-  final VoidCallback onOpen;
-  final void Function(Offset at) onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -763,54 +852,40 @@ class _Cover extends StatelessWidget {
         ],
       );
     }
-    return Tooltip(
-      message: book.title,
-      // On the phone a long press brings the menu, which names the book too.
-      triggerMode: TooltipTriggerMode.manual,
-      waitDuration: const Duration(milliseconds: 700),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onOpen,
-          onLongPressStart: (details) => onMenu(details.globalPosition),
-          onSecondaryTapUp: (details) => onMenu(details.globalPosition),
-          child: Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: colors.card,
-              // Covers lie on the page as books do: nearly square corners, a
-              // soft shadow under them. A book that is not here yet lies flat.
-              borderRadius: const BorderRadius.all(Radius.circular(3)),
-              // On a dark page a shadow does not show: a fine edge does.
-              border: dark ? Border.all(color: colors.border) : null,
-              boxShadow: lying
-                  ? [
-                      BoxShadow(
-                        color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                      BoxShadow(
-                        color: dark ? const Color(0x66000000) : const Color(0x243A2F1E),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ]
-                  : null,
-            ),
-            // The fold where a book's cover meets its spine.
-            foregroundDecoration: lying
-                ? const BoxDecoration(
-                    gradient: LinearGradient(
-                      stops: [0, 0.022, 0.05, 0.09],
-                      colors: [Color(0x1F000000), Color(0x26FFFFFF), Color(0x12000000), Color(0x00000000)],
-                    ),
-                  )
-                : null,
-            child: cover,
-          ),
-        ),
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: colors.card,
+        // Covers lie on the page as books do: nearly square corners, a
+        // soft shadow under them. A book that is not here yet lies flat.
+        borderRadius: const BorderRadius.all(Radius.circular(3)),
+        // On a dark page a shadow does not show: a fine edge does.
+        border: dark ? Border.all(color: colors.border) : null,
+        boxShadow: lying
+            ? [
+                BoxShadow(
+                  color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+                BoxShadow(
+                  color: dark ? const Color(0x66000000) : const Color(0x243A2F1E),
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ]
+            : null,
       ),
+      // The fold where a book's cover meets its spine.
+      foregroundDecoration: lying
+          ? const BoxDecoration(
+              gradient: LinearGradient(
+                stops: [0, 0.022, 0.05, 0.09],
+                colors: [Color(0x1F000000), Color(0x26FFFFFF), Color(0x12000000), Color(0x00000000)],
+              ),
+            )
+          : null,
+      child: cover,
     );
   }
 }
@@ -822,11 +897,11 @@ class _Named extends StatelessWidget {
 
   /// The cloths such books are bound in.
   static const _cloths = [
-    Color(0xFF6B2F2B),
+    Color(0xFF5A4332),
     Color(0xFF2C3B57),
     Color(0xFF7A5C2A),
     Color(0xFF4A3350),
-    Color(0xFF8A4A2C),
+    Color(0xFF7B1E36),
     Color(0xFF3A3632),
   ];
 

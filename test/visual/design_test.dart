@@ -28,8 +28,8 @@ void main() {
   setUpAll(loadAppFonts);
 
   /// Starts the app with the owner's EPUBs and a few books that have no
-  /// cover, the one whose file is named with [reading] a third read. Returns
-  /// that one.
+  /// cover, the one whose file is named with [reading] a third read and a
+  /// few of the others read some way before it. Returns that one.
   Future<(TestApp, BookMeta)> start(
     WidgetTester tester,
     ({Size size, double pixelRatio}) screen, {
@@ -47,6 +47,7 @@ void main() {
         (kind: 'fiil', words: ['üzülmek', 'kederlenmek']),
       ];
     late BookMeta read;
+    final others = <BookMeta>[];
     await tester.runAsync(() async {
       Future<void> made(String title, String author) async {
         await app.library.add(
@@ -59,11 +60,15 @@ void main() {
         if (index == 3) await made('Saatleri Ayarlama Enstitüsü', 'Ahmet Hamdi Tanpınar');
         if (index == 6) await made('Walden', 'Henry David Thoreau');
         final meta = await app.library.add(await file.readAsBytes(), name: file.path);
-        if (file.path.contains(reading)) read = meta;
+        file.path.contains(reading) ? read = meta : others.add(meta);
         // So that each was added a moment after the one before.
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
       await made('A Room of One’s Own', 'Virginia Woolf');
+      for (final (index, progress) in [0.07, 0.62, 0.914, 0.28].indexed) {
+        if (index * 2 < others.length) app.library.saveState(others[index * 2].hash, Position.start, progress);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
       final chapters = (await app.library.open(read)).index.chapters.length;
       app.library.saveState(read.hash, Position((chapters * 0.34).floor(), 3), 0.34);
       // The covers are made after the books are in, and their colours after that.

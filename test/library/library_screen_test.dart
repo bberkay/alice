@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/paths.dart';
 import 'package:leaf/app/settings.dart';
+import 'package:leaf/book/model.dart';
 import 'package:leaf/library/library.dart';
 import 'package:leaf/library/library_screen.dart';
 import 'package:leaf/main.dart';
@@ -33,11 +34,13 @@ void main() {
   late Syncer syncer;
 
   /// Starts the app with three books in its library. [covers] says whether
-  /// a picture of each cover gets made, [connected] whether the device syncs.
+  /// a picture of each cover gets made, [connected] whether the device syncs,
+  /// [read] how far which books have been read, the last of them last.
   Future<void> start(
     WidgetTester tester, {
     bool covers = false,
     bool connected = false,
+    Map<String, double> read = const {},
     ({Size size, double pixelRatio}) screen = desktop,
   }) async {
     useScreen(tester, screen);
@@ -64,6 +67,10 @@ void main() {
         // So that each has a later time of adding than the one before.
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
+      for (final MapEntry(key: title, value: progress) in read.entries) {
+        library.saveState(books[title]!.hash, const Position(0, 0), progress);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
     });
     remote = FakeRemote();
     syncer = Syncer(
@@ -83,7 +90,9 @@ void main() {
 
   testWidgets('shows every book, the one added last first, by name where it has no cover', (tester) async {
     await start(tester);
-    expect(find.text('Walden'), findsOneWidget);
+    // On the cover drawn for it, and under that cover.
+    expect(find.descendant(of: cover('Walden'), matching: find.text('Walden')), findsOneWidget);
+    expect(find.text('Walden'), findsNWidgets(2));
     expect(find.text('Virginia Woolf'), findsOneWidget);
     expect(tester.getTopLeft(cover('Walden')).dx, lessThan(tester.getTopLeft(cover('A Room')).dx));
     expect(tester.getTopLeft(cover('A Room')).dx, lessThan(tester.getTopLeft(cover('Dünya Tarihi')).dx));
@@ -102,7 +111,73 @@ void main() {
   testWidgets('shows the picture of a cover once there is one', (tester) async {
     await start(tester, covers: true);
     expect(find.descendant(of: cover('Walden'), matching: find.byType(Image)), findsOneWidget);
-    expect(find.text('Walden'), findsNothing);
+    expect(find.descendant(of: cover('Walden'), matching: find.text('Walden')), findsNothing);
+  });
+
+  testWidgets('names each book under its cover, and says how far it has been read', (tester) async {
+    // The book read last is at the top, by itself; the one before it is among the others.
+    await start(tester, covers: true, read: {'Walden': 0.349, 'A Room': 0.5});
+    final name = find.text('Walden');
+    expect(name, findsOneWidget);
+    expect(tester.getTopLeft(name).dy, greaterThan(tester.getBottomLeft(cover('Walden')).dy));
+    expect(tester.getTopLeft(name).dx, closeTo(tester.getTopLeft(cover('Walden')).dx, 0.5));
+    expect(tester.getTopLeft(find.text('34%')).dy, greaterThan(tester.getBottomLeft(name).dy));
+    // A book that has not been opened says nothing of how far.
+    expect(find.text('Dünya Tarihi'), findsOneWidget);
+    expect(find.text('0%'), findsNothing);
+  });
+
+  testWidgets('the book being read says how far in it the reader is and when it was read', (tester) async {
+    await start(tester, covers: true, read: {'Walden': 0.349, 'A Room': 0.5});
+    expect(find.text('Continue reading'), findsOneWidget);
+    final said = find.text('50%  ·  just now', findRichText: true);
+    expect(said, findsOneWidget);
+    // With the book's name and its writer, over the button.
+    expect(tester.getTopLeft(said).dy, greaterThan(tester.getBottomLeft(find.text('Virginia Woolf')).dy));
+    expect(tester.getBottomLeft(said).dy, lessThan(tester.getTopLeft(find.text('Continue')).dy));
+    expect(tester.getTopLeft(said).dx, tester.getTopLeft(find.text('A Room')).dx);
+  });
+
+  testWidgets('the book being read has the same menu as the others, wherever on it the click is', (tester) async {
+    await start(tester, covers: true, read: {'A Room': 0.5});
+    await tester.tap(find.text('Continue reading'), buttons: kSecondaryButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Remove'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(library.books, hasLength(2));
+    expect(find.text('Continue reading'), findsNothing);
+  });
+
+  testWidgets('the name of a long book is cut where its colon is', (tester) async {
+    await start(tester, covers: true);
+    await tester.runAsync(() async {
+      final epub = buildEpub(
+        title: 'How the Shelf Was Won: A History of Small Things in Rows',
+        chapters: {'a.xhtml': xhtml('<p>Text.</p>')},
+      );
+      await library.add(epub, name: 'long.epub');
+    });
+    await tester.pump();
+    expect(find.text('How the Shelf Was Won'), findsOneWidget);
+  });
+
+  testWidgets('a tap on the name of a book opens it too', (tester) async {
+    await start(tester, covers: true);
+    await tester.tap(find.text('A Room'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Text of A Room.', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('the names keep to their room when the phone sets letters larger', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await start(tester, covers: true, screen: phone, read: {'Walden': 0.349, 'A Room': 0.5});
+    expect(tester.takeException(), isNull);
+    expect(find.text('34%'), findsOneWidget);
   });
 
   testWidgets('a tap opens the book', (tester) async {
@@ -167,7 +242,8 @@ void main() {
     await tester.tap(cover('A Room'), buttons: kSecondaryButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('A Room'), findsOneWidget);
+    // Under its cover and in the menu.
+    expect(find.text('A Room'), findsNWidgets(2));
     expect(find.text('Virginia Woolf'), findsOneWidget);
 
     await tester.tap(find.text('Remove'));

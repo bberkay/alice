@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leaf/app/ago.dart';
 import 'package:leaf/app/paths.dart';
 import 'package:leaf/app/settings.dart';
 import 'package:leaf/book/model.dart';
@@ -12,7 +13,6 @@ import 'package:leaf/library/library.dart';
 import 'package:leaf/sync/remote.dart';
 import 'package:leaf/sync/setup_code.dart';
 import 'package:leaf/sync/sync_engine.dart';
-import 'package:leaf/sync/sync_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../library/library_screen_test.dart' show onePixel;
@@ -328,6 +328,11 @@ void main() {
       expect(of(const Duration(hours: 7)), '7 hours ago');
       expect(of(const Duration(hours: 30)), 'yesterday');
       expect(of(const Duration(days: 4)), '4 days ago');
+      // Further back, as when a book was last read.
+      expect(of(const Duration(days: 9)), 'a week ago');
+      expect(of(const Duration(days: 23)), '3 weeks ago');
+      expect(of(const Duration(days: 60)), '4 October');
+      expect(of(const Duration(days: 400)), 'October 2025');
     });
   });
 

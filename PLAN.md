@@ -217,7 +217,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
-1. **Library.** The book being read at the top, with its name and how far in it the reader is, as a number; under it the covers of the others, most recently read first. The app's name stands in the corner. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
+1. **Library.** The book being read at the top, with its name, how far in it the reader is, as a number, and when it was last read; under it the covers of the others, most recently read first, each with its name and its percentage under it (2026-12-05; the owner had first wanted covers only). The app's name stands in the corner. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
 2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** The one page of them, behind the gear, as cards: Appearance, Syncing, Another device, and the version under them. First the theme: System, Light or Dark. The owner asked for this (2026-12-04): the button in a book's bar chooses light or dark, and there was no way to hand the choice back to the device. Then syncing: whether this device syncs, when it last did, "Sync now", and "Set up another device", which shows the setup code as a picture and gives it as text. On a device that does not sync yet there is "Paste the code" instead. The gear wears a dot while syncing fails for a reason that waiting will not mend. The target language is not a setting (decided in M4).
@@ -362,7 +362,9 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The settings page redrawn: a bar, and a card each for appearance, syncing and bringing in another device. "Set up another device", which the owner did not understand, is now the card "Another device", which says what the code is for.
 - [x] Version 1.2.0 installed on the desktop
 - [x] No green (2026-12-05): the owner did not like it and asked for something more creative. Now the look of a book printed in two colours, with rust as the spot colour, and the colour on a screen coming from the cover of the book being read (section 14). Version 1.3.0, installed on the desktop.
-- [ ] Version 1.3.0 on the phone, which has 1.1.0: measured first, then installed, when the owner says so
+- [x] Names and numbers (2026-12-05): under each cover the book's name and how far it has been read; on the book being read, when it was last read, and its percentage with the book's other details, not large in the corner, where the owner did not like it. What the words cost was measured on the desktop (`measurements/README.md`).
+- [x] Ruby in place of rust (2026-12-05): the owner liked the warmth, but paper with rust was "too Claude like". What has gone wrong is said in amber now, the spot colour being a red. Version 1.4.0, installed on the desktop.
+- [ ] Version 1.4.0 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
 
 ## 11. Risks
 
@@ -389,7 +391,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 | Topic | Decision |
 |---|---|
 | Name | Feather, since 2026-12-04. It was Leaf before, and still is wherever nobody looks: the app's id, its folders, the code |
-| Design | Paper and ink, as a book printed in two colours: warm page tones, ink, one spot colour (rust), and the colour of the cover of the book being read. No green (section 14) |
+| Design | Paper and ink, as a book printed in two colours: warm page tones, ink, one spot colour (ruby), and the colour of the cover of the book being read. No green (section 14) |
 | Users | One person, personal use, designed for that person's comfort |
 | Platforms | Linux desktop and Android only |
 | Formats | EPUB and PDF |
@@ -417,7 +419,8 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 
 - 2026-12-04: paper and ink over a cooler, flatter look. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
 - 2026-12-04: more colour, because the first version was too plain. Not harsher contrast: grounds of other colours. The quiet strength of that over a bold one.
-- 2026-12-05: no green, which the owner came to dislike, and "be more creative". So the colour now comes from the books, and the one spot colour is a rust, chosen over an ink blue and a burgundy.
+- 2026-12-05: no green, which the owner came to dislike, and "be more creative". So the colour now comes from the books, and there is one spot colour: a rust, chosen over an ink blue and a burgundy.
+- 2026-12-05: ruby in place of the rust. Warm is good, the owner said, but warm paper with rust is the look of Claude's own app.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -427,24 +430,25 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 | Border | `#E2DACB` | `#37322A` |
 | Ink: text, and what is pressed | `#2B2723` | `#ECE5D8` |
 | Secondary text | `#6E665B` | `#A79E90` |
-| Spot colour: rust | `#A8492B` | `#E7A482` |
-| Selected text background | `#F2DCCF` | `#4B3226` |
+| Spot colour: ruby | `#A4133C` | `#EC5E7A` |
+| Selected text background | `#F4D5DC` | `#4D2431` |
 | Ground under a book whose cover has no colour | `#E9E1D0` | `#28241C` |
 | Bars: at the top of the settings, over such a book | `#EBE4D4` | `#242019` |
-| Something has gone wrong | `#B3261E` | `#F2B8B5` |
+| Something has gone wrong: amber, the spot colour being a red | `#9A5B00` | `#EDB458` |
 
 - **Two colours, as in print.** Paper; ink for the words, for buttons and for what is chosen; and the spot colour, used sparingly: the app's name, links in a book, the rule along the top of a translation, small marks, the icon.
 - **The books bring the colour.** The book being read lies on a card the colour of its own cover, made pale on the light page and deep on the dark one, and the bar over its pages takes a shade of the same. The colour is the hue the cover has most of, vivid parts counting for more (`lib/library/cover_colour.dart`). It is worked out once, from a copy of the cover 24 pixels wide, when the cover is made or first seen, and kept in `colours.json`; nothing is worked out while anything moves. A cover in black, white and grey gives none, and the card is a deeper paper.
 - Everything is flat colour, which costs nothing to draw. The one thing that costs is the shadow under the covers: 1.3 ms of the 16.7 a frame has (`measurements/README.md`).
-- Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation, the large light percentage on the book being read. Everything else is in Inter, 14 px base.
+- Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation. Everything else is in Inter, 14 px base. That includes the names under the covers: Literata is too wide for a column that narrow, and Inter in its regular weight is on the screen already, so it costs the start nothing more.
 - Reading font: Literata, 18 to 19 px, line height about 1.65.
 - Corner radius: 10 px on controls, 14 px on cards, 18 px on the card of the book being read, 3 px on covers.
 - Covers lie on the page like books: a soft shadow under them and a fold where the spine would be. On the dark page, where a shadow does not show, they have a fine edge.
 - A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, none of them green, always the same for the same book, with a thin frame, the title and the writer.
 - Touch targets at least 44 px.
-- Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone.
+- Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone, each with its name on two lines at most and its percentage under it. A long name is cut at its colon.
+- The book being read says, under its name and its writer, how far in it the reader is and when it was last read: "34% · 2 hours ago", "yesterday", "3 weeks ago", "12 March".
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
 - Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour.
-- The icon is a feather, the page colour on rust; "Feather test" has it on grey.
+- The icon is a feather, the page colour on ruby; "Feather test" has it on grey.
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

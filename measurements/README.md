@@ -181,3 +181,24 @@ The shadows and folds cost 1.3 ms of the 16.7 ms a frame has, and no more frames
 Cold start to the grid of twenty covers, five times: 0.61, 0.63, 0.63, 0.62, 0.62 s as Android counts it, against 0.65 to 0.67 s before. The app's own first frame took 0.24 s where it had taken 0.21: the reading face is now needed at once, for the app's name and for the title of the book being read.
 
 Starts measured straight after an install are slower, about one second, and say nothing: the phone has yet to settle the new app. The five above were measured after that.
+
+## The words under the covers, 2026-12-05
+
+The library got the name of each book and its percentage under its cover. What that costs was measured on the desktop, out of sight (`tool/headless.sh`), with one build that draws the shelf both ways: as it is, and without the words (the switch `nocaptions`). Twenty books, five covers across, the covers wheeled down and up five times; six runs each way, in turn.
+
+| | With the words | Without |
+|---|---|---|
+| Building a frame, the middle one | 0.25 ms | 0.25 ms |
+| Building a frame in which a new row of five comes in (the ten heaviest) | 1.42 ms | 1.01 ms |
+| Drawing a frame, middle and nine in ten | 1.97 and 2.35 ms | 1.77 and 2.23 ms |
+| The first frame after the start, fourteen starts each | 77 ms in the middle, 65 to 98 | 71 ms in the middle, 61 to 96 |
+
+So the words cost a fifth of a millisecond of drawing in every frame, and four tenths of one of building when a row comes in, of the 16.7 a frame has; and perhaps 6 ms of the start, which is within what the starts differ by anyway.
+
+Three things kept it that small:
+
+- The words are in Inter's regular weight, which the first screen uses already. In the medium weight the first frame took 86 ms against 73: a weight that is nowhere else on the screen has to be made ready first.
+- The covers lost the label that came up under the mouse, now that the name stands under each, and each book has one thing listening for taps and presses where it had two.
+- The room under a cover is the same whether a book has been opened or not, so that nothing is measured twice when a percentage appears.
+
+Not measured on the phone, which still has version 1.1.0. It is four to five times slower, and has three covers in a row, not five: by that reckoning about 1 ms more of drawing in a frame that now takes 9 to 10, about 1 ms more of building when a row comes in, and 0.03 s more of start. That is a reckoning, not a measurement. Before the phone gets this version: `tool/measure_phone.py --library`, and the same with `--flags nocaptions`.

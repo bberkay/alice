@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 /// The app's colours, light and dark: paper and ink, and one spot colour.
 ///
 /// Warm page tones; ink for the words and for what is pressed; the spot
-/// colour, the [accent], a rust, for the few things that should catch the
+/// colour, the [accent], a ruby, for the few things that should catch the
 /// eye: the app's name, a link, a mark. It is the look of a book printed in
-/// two colours. The owner chose rust over an ink blue and a burgundy
-/// (2026-12-05), after a green that the owner came to dislike.
+/// two colours. Before the ruby there was a green, which the owner came to
+/// dislike, and then a rust, which on warm paper looked too much like
+/// Claude's own app (2026-12-05).
+///
+/// Since the spot colour is a red, what has gone wrong is said in amber.
 ///
 /// The colour on a screen comes from the books themselves:
 /// the one being read lies on a ground the colour of its own cover (see
@@ -35,12 +38,12 @@ class LeafColors extends ThemeExtension<LeafColors> {
     border: Color(0xFFE2DACB),
     text: Color(0xFF2B2723),
     secondary: Color(0xFF6E665B),
-    accent: Color(0xFFA8492B),
+    accent: Color(0xFFA4133C),
     onAccent: Color(0xFFFFFDF9),
-    selection: Color(0xFFF2DCCF),
+    selection: Color(0xFFF4D5DC),
     zone: Color(0xFFE9E1D0),
     chrome: Color(0xFFEBE4D4),
-    trouble: Color(0xFFB3261E),
+    trouble: Color(0xFF9A5B00),
   );
 
   static const dark = LeafColors(
@@ -50,12 +53,12 @@ class LeafColors extends ThemeExtension<LeafColors> {
     border: Color(0xFF37322A),
     text: Color(0xFFECE5D8),
     secondary: Color(0xFFA79E90),
-    accent: Color(0xFFE7A482),
-    onAccent: Color(0xFF2A1A12),
-    selection: Color(0xFF4B3226),
+    accent: Color(0xFFEC5E7A),
+    onAccent: Color(0xFF2B0F17),
+    selection: Color(0xFF4D2431),
     zone: Color(0xFF28241C),
     chrome: Color(0xFF242019),
-    trouble: Color(0xFFF2B8B5),
+    trouble: Color(0xFFEDB458),
   );
 
   /// Behind the library and the settings.
