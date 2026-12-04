@@ -368,7 +368,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Three things put right after the owner had seen them (2026-12-05): the ground under the book being read is one colour again; the names under the covers keep to one line; the report of the syncing is one line where there is room. Version 1.5.1, installed on the desktop.
 - [x] The ground under the book being read made quieter (2026-12-05): nearer the page and with less of the cover's colour in it. The owner found it too bright. Version 1.5.2, installed on the desktop.
 - [x] The name and the buttons at the top of the library moved in (2026-12-05), to stand inside the round corners of the card under them. Version 1.5.3, installed on the desktop.
-- [ ] Version 1.5.3 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
+- [x] Version 1.5.3 on the phone (2026-12-05), over 1.1.0, after measuring there what the words under the covers cost: 1.3 ms of drawing a frame and 0.03 s of start, and no frame missed for them (`measurements/README.md`). "Feather test" has 1.5.3 too.
 
 ## 11. Risks
 

@@ -201,7 +201,7 @@ Three things kept it that small:
 - The covers lost the label that came up under the mouse, now that the name stands under each, and each book has one thing listening for taps and presses where it had two.
 - The room under a cover is the same whether a book has been opened or not, so that nothing is measured twice when a percentage appears.
 
-Not measured on the phone, which still has version 1.1.0. It is four to five times slower, and has three covers in a row, not five: by that reckoning about 1 ms more of drawing in a frame that now takes 9 to 10, about 1 ms more of building when a row comes in, and 0.03 s more of start. That is a reckoning, not a measurement. Before the phone gets this version: `tool/measure_phone.py --library`, and the same with `--flags nocaptions`.
+Not measured on the phone, which still has version 1.1.0. It is four to five times slower, and has three covers in a row, not five: by that reckoning about 1 ms more of drawing in a frame that now takes 9 to 10, about 1 ms more of building when a row comes in, and 0.03 s more of start. That is a reckoning, not a measurement; the measurement is further down.
 
 ## The ground that runs from one shade into another, 2026-12-05
 
@@ -217,3 +217,24 @@ The card of the book being read got a ground that runs from a lighter shade of t
 No difference that these runs can tell from none. It is one rectangle, filled by the graphics card either way. Not measured on the phone.
 
 The owner did not like how it looked, and it was taken out again the same day; the switch went with it.
+
+## The words under the covers, on the phone, 2026-12-05
+
+Measured before version 1.5.3 went onto the phone, in "Feather test" with its twenty books: the covers flicked and dragged as for M7, three runs with the words under the covers and three without (the switch `nocaptions`), in turn, after one run that let the colours of the covers be found. Then the starts, once the phone had settled the new app. The numbers are in `m7-captions.json`.
+
+| | With the words | Without |
+|---|---|---|
+| Refreshes that got a frame, of 100 | 100, 100, 99.8 | 99.8, 100, 99.6 |
+| Longest wait for a frame | 20, 20, 31 ms | 31, 19, 31 ms |
+| Drawing a frame, middle and nine in ten | 9.2 and 10.3 to 10.6 ms | 7.9 and 8.7 to 8.9 ms |
+| Building a frame, middle and ninety-nine in a hundred | 1.2 and 5.2 to 6.1 ms | 1.3 and 2.4 to 2.6 ms |
+| Cold start as Android counts it | 636 to 659 ms, ten times | 625 to 661 ms, six times |
+| The app's own first frame | 263 to 275 ms | 237 to 248 ms |
+
+The words cost 1.3 ms of drawing in every frame, of the 16.7 a frame has, and 3 ms of building when a row comes in. No frame more is missed for them: one in three runs with them, three in three runs without. The start is 25 ms later by the app's own count; by Android's the two cannot be told apart.
+
+Against version 1.1.0, which the phone had (M7): drawing a frame took 8.7 and 9.9 ms and takes 9.2 and 10.4; the start took 0.61 to 0.63 s and takes 0.64 to 0.66; the first frame took 0.24 s and takes 0.27.
+
+The reckoning from the desktop had said about 1 ms of drawing and 0.03 s of start. It was near enough.
+
+Feather 1.5.3 was then installed over 1.1.0 and started once, without errors.
