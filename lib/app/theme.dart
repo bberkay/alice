@@ -10,6 +10,9 @@ import 'package:material_ui/material_ui.dart';
 /// dislike, and then a rust, which on warm paper looked too much like
 /// Claude's own app (2026-12-05).
 ///
+/// The paper leans towards the ruby: a blush, where it was a cream. Cream
+/// and ruby side by side looked like two palettes, the owner found.
+///
 /// Since the spot colour is a red, what has gone wrong is said in amber.
 ///
 /// The colour on a screen comes from the books themselves:
@@ -27,37 +30,40 @@ class LeafColors extends ThemeExtension<LeafColors> {
     required this.onAccent,
     required this.selection,
     required this.zone,
+    required this.zoneDeep,
     required this.chrome,
     required this.trouble,
   });
 
   static const light = LeafColors(
-    background: Color(0xFFF3EFE6),
-    surface: Color(0xFFFAF7F0),
-    card: Color(0xFFFFFDF9),
-    border: Color(0xFFE2DACB),
-    text: Color(0xFF2B2723),
-    secondary: Color(0xFF6E665B),
+    background: Color(0xFFF6EBE9),
+    surface: Color(0xFFFBF6F5),
+    card: Color(0xFFFFFCFB),
+    border: Color(0xFFE8D7D4),
+    text: Color(0xFF2C2124),
+    secondary: Color(0xFF705D5C),
     accent: Color(0xFFA4133C),
-    onAccent: Color(0xFFFFFDF9),
+    onAccent: Color(0xFFFFFCFB),
     selection: Color(0xFFF4D5DC),
-    zone: Color(0xFFE9E1D0),
-    chrome: Color(0xFFEBE4D4),
+    zone: Color(0xFFEFDCDA),
+    zoneDeep: Color(0xFFE8C4C9),
+    chrome: Color(0xFFF0E0DE),
     trouble: Color(0xFF9A5B00),
   );
 
   static const dark = LeafColors(
-    background: Color(0xFF171511),
-    surface: Color(0xFF1A1814),
-    card: Color(0xFF24211B),
-    border: Color(0xFF37322A),
-    text: Color(0xFFECE5D8),
-    secondary: Color(0xFFA79E90),
+    background: Color(0xFF171112),
+    surface: Color(0xFF1A1415),
+    card: Color(0xFF261E1F),
+    border: Color(0xFF3B2E31),
+    text: Color(0xFFEFE3E1),
+    secondary: Color(0xFFAC9B9A),
     accent: Color(0xFFEC5E7A),
     onAccent: Color(0xFF2B0F17),
     selection: Color(0xFF4D2431),
-    zone: Color(0xFF28241C),
-    chrome: Color(0xFF242019),
+    zone: Color(0xFF2F2225),
+    zoneDeep: Color(0xFF24171B),
+    chrome: Color(0xFF251C1E),
     trouble: Color(0xFFEDB458),
   );
 
@@ -81,8 +87,9 @@ class LeafColors extends ThemeExtension<LeafColors> {
   final Color selection;
 
   /// The ground under the book being read, where its cover has no colour of
-  /// its own to give.
+  /// its own to give: from [zone] at the top left to [zoneDeep].
   final Color zone;
+  final Color zoneDeep;
 
   /// The bars: over a book whose cover has no colour, at the top of the
   /// settings.

@@ -62,18 +62,29 @@ void main() {
 
   test('the ground under a book is its colour made pale on the light page and deep on the dark one', () {
     const wine = 0xFF8A1F2B;
-    const paper = Color(0xFFE9E1D0);
-    final light = HSLColor.fromColor(groundOf(wine, dark: false, otherwise: paper));
-    final dark = HSLColor.fromColor(groundOf(wine, dark: true, otherwise: paper));
-    expect(light.lightness, closeTo(0.865, 0.01));
-    expect(dark.lightness, closeTo(0.2, 0.01));
-    expect(light.hue, closeTo(dark.hue, 3));
-    expect(light.saturation, lessThan(0.45));
-    // And a shade nearer the page for the bar over its pages.
-    expect(HSLColor.fromColor(barOf(wine, dark: false, otherwise: paper)).lightness, greaterThan(light.lightness));
-    // Without a colour, the plain tone.
-    expect(groundOf(0, dark: false, otherwise: paper), paper);
-    expect(groundOf(null, dark: true, otherwise: paper), paper);
+    const paper = [Color(0xFFEFDCDA), Color(0xFFE8C4C9)];
+    List<HSLColor> shades({required bool dark}) => [
+      for (final shade in groundsOf(wine, dark: dark, otherwise: paper)) HSLColor.fromColor(shade),
+    ];
+    final light = shades(dark: false);
+    final dark = shades(dark: true);
+    // Two shades each, the lighter first, for the ground to run from one into the other.
+    expect(light.first.lightness, closeTo(0.905, 0.01));
+    expect(light.last.lightness, closeTo(0.825, 0.01));
+    expect(dark.first.lightness, closeTo(0.235, 0.01));
+    expect(dark.last.lightness, closeTo(0.145, 0.01));
+    // Neighbours on the wheel of colours, and neither of them loud.
+    final apart = (light.first.hue - light.last.hue).abs();
+    expect(apart > 180 ? 360 - apart : apart, closeTo(18, 3));
+    expect(light.last.saturation, lessThan(0.5));
+    // A shade nearer the page for the bar over the book's pages.
+    expect(
+      HSLColor.fromColor(barOf(wine, dark: false, otherwise: paper.first)).lightness,
+      greaterThan(light.last.lightness),
+    );
+    // Without a colour, the plain tones.
+    expect(groundsOf(0, dark: false, otherwise: paper), paper);
+    expect(groundsOf(null, dark: true, otherwise: paper), paper);
   });
 
   test('the library finds the colour of a cover once it is made, and keeps it', () async {

@@ -202,3 +202,16 @@ Three things kept it that small:
 - The room under a cover is the same whether a book has been opened or not, so that nothing is measured twice when a percentage appears.
 
 Not measured on the phone, which still has version 1.1.0. It is four to five times slower, and has three covers in a row, not five: by that reckoning about 1 ms more of drawing in a frame that now takes 9 to 10, about 1 ms more of building when a row comes in, and 0.03 s more of start. That is a reckoning, not a measurement. Before the phone gets this version: `tool/measure_phone.py --library`, and the same with `--flags nocaptions`.
+
+## The ground that runs from one shade into another, 2026-12-05
+
+The card of the book being read got a ground that runs from a lighter shade of the cover's colour into a deeper one. Measured the same way: one build, with a switch (`plainbanner`) that makes the ground one colour again; the shelf moved a few pixels down and up, so that the card stayed on screen throughout; about 660 frames a run, six runs each way, in turn.
+
+| | Running from one shade into another | One colour |
+|---|---|---|
+| Drawing a frame, the middle one | 1.83 ms | 1.83 ms |
+| Drawing a frame, nine in ten | 2.11 ms | 2.18 ms |
+| Drawing a frame, on average | 1.85 ms | 1.84 ms |
+| Building a frame, the middle one | 0.36 ms | 0.36 ms |
+
+No difference that these runs can tell from none. It is one rectangle, filled by the graphics card either way. Not measured on the phone.

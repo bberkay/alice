@@ -65,16 +65,19 @@ Future<int> colourOfCover(File picture) async {
 }
 
 /// The ground a book lies on: its cover's colour, pale on the light page and
-/// deep on the dark one, so that the same ink reads on it as on the page.
-/// [otherwise] for a book whose cover gave no colour.
-Color groundOf(int? colour, {required bool dark, required Color otherwise}) {
+/// deep on the dark one, so that the same ink reads on it as on the page. Two
+/// shades of it, a little apart on the wheel of colours, for the ground to
+/// run from one into the other: the lighter for the top left, where the
+/// light comes from. [otherwise] for a book whose cover gave no colour.
+List<Color> groundsOf(int? colour, {required bool dark, required List<Color> otherwise}) {
   if (colour == null || colour == 0) return otherwise;
   final found = HSLColor.fromColor(Color(colour));
   final muted = math.min(found.saturation, 0.55);
-  return (dark
-          ? found.withSaturation(muted * 0.62).withLightness(0.2)
-          : found.withSaturation(muted * 0.72).withLightness(0.865))
-      .toColor();
+  Color shade(double turn, double saturation, double lightness) =>
+      found.withHue((found.hue + turn) % 360).withSaturation(saturation).withLightness(lightness).toColor();
+  return dark
+      ? [shade(-8, muted * 0.6, 0.235), shade(10, muted * 0.7, 0.145)]
+      : [shade(-8, muted * 0.6, 0.905), shade(10, muted * 0.85, 0.825)];
 }
 
 /// The same for the bar over the book's pages: a shade nearer the page.

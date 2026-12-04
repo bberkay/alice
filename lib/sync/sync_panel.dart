@@ -85,25 +85,31 @@ class _SyncPanelState extends State<SyncPanel> {
     bool trouble = false,
   }) {
     final tint = trouble ? colors.trouble : colors.accent;
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(color: tint.withValues(alpha: 0.14), shape: BoxShape.circle),
-          child: Icon(icon, size: 21, color: tint),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(says, style: interface(15, colors.text, weight: 600, height: 1.3)),
-              if (under != null) Text(under, style: interface(13, colors.secondary, height: 1.4)),
-            ],
+    // A strip set into the card, with a small mark: the card's heading is
+    // the largest thing on the card, and this stands under it.
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: colors.background, borderRadius: controlRadius),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, size: 18, color: tint),
           ),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(says, style: interface(14, colors.text, weight: 600, height: 1.35)),
+                if (under != null) Text(under, style: interface(12.5, colors.secondary, height: 1.4)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

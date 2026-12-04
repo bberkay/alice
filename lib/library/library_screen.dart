@@ -547,6 +547,14 @@ class _Shelf extends StatelessWidget {
         final caption = 12 + 48 * MediaQuery.textScalerOf(context).scale(13) / 13;
         // A switch for measuring what the words under the covers cost.
         final worded = !(Diagnostics.instance?.flags.contains('nocaptions') ?? false);
+        // And one for what it costs that the ground under the book being
+        // read runs from one shade into another.
+        final plain = Diagnostics.instance?.flags.contains('plainbanner') ?? false;
+        final grounds = groundsOf(
+          current == null ? null : library.colourOf(current.hash),
+          dark: Theme.of(context).brightness == Brightness.dark,
+          otherwise: [colors.zone, colors.zoneDeep],
+        );
         return CustomScrollView(
           controller: controller,
           slivers: [
@@ -557,11 +565,12 @@ class _Shelf extends StatelessWidget {
                   margin: EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    // The colour of the book's own cover, made quiet.
-                    color: groundOf(
-                      library.colourOf(current.hash),
-                      dark: Theme.of(context).brightness == Brightness.dark,
-                      otherwise: colors.zone,
+                    // The colour of the book's own cover, made quiet, running
+                    // from a lighter shade of it into a deeper one.
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: plain ? [grounds.first, grounds.first] : grounds,
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(18)),
                   ),
@@ -864,12 +873,12 @@ class _Cover extends StatelessWidget {
         boxShadow: lying
             ? [
                 BoxShadow(
-                  color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
+                  color: dark ? const Color(0x80000000) : const Color(0x2E3A1F24),
                   blurRadius: 14,
                   offset: const Offset(0, 6),
                 ),
                 BoxShadow(
-                  color: dark ? const Color(0x66000000) : const Color(0x243A2F1E),
+                  color: dark ? const Color(0x66000000) : const Color(0x243A1F24),
                   blurRadius: 2,
                   offset: const Offset(0, 1),
                 ),
@@ -912,7 +921,7 @@ class _Named extends StatelessWidget {
   Widget build(BuildContext context) {
     // The same book always wears the same cloth.
     final cloth = _cloths[int.parse(book.hash.substring(0, 6), radix: 16) % _cloths.length];
-    final ink = const Color(0xFFF4EDE0).withValues(alpha: pale ? 0.55 : 1);
+    final ink = const Color(0xFFF6ECE9).withValues(alpha: pale ? 0.55 : 1);
     return ColoredBox(
       color: cloth.withValues(alpha: pale ? 0.45 : 1),
       child: Padding(
