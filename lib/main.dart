@@ -42,7 +42,6 @@ class LeafApp extends StatelessWidget {
     required this.settings,
     required this.translator,
     required this.syncer,
-    this.spot = Spot.rust,
     this.openAtStart,
   });
 
@@ -50,9 +49,6 @@ class LeafApp extends StatelessWidget {
   final Settings settings;
   final Translator translator;
   final Syncer syncer;
-
-  /// Which spot colour the app wears, while there are three.
-  final Spot spot;
   final String? openAtStart;
 
   @override
@@ -68,8 +64,8 @@ class LeafApp extends StatelessWidget {
         // The percentage in the bar says where the reader is; a scrollbar on
         // a list that only knows the blocks near the screen would not.
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
-        theme: leafTheme(Brightness.light, spot),
-        darkTheme: leafTheme(Brightness.dark, spot),
+        theme: leafTheme(Brightness.light),
+        darkTheme: leafTheme(Brightness.dark),
         themeMode: switch (settings.theme) {
           ThemeChoice.system => ThemeMode.system,
           ThemeChoice.light => ThemeMode.light,

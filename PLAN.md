@@ -361,7 +361,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] More colour (2026-12-04): grounds of their own for the book being read, the bars and the sheets; a "Continue" button on the book being read and a "Library" heading over the covers. Drawn in two strengths; the owner chose the quiet one.
 - [x] The settings page redrawn: a bar, and a card each for appearance, syncing and bringing in another device. "Set up another device", which the owner did not understand, is now the card "Another device", which says what the code is for.
 - [x] Version 1.2.0 installed on the desktop
-- [ ] Version 1.2.0 on the phone, which has 1.1.0: measured first, then installed, when the owner says so
+- [x] No green (2026-12-05): the owner did not like it and asked for something more creative. Now the look of a book printed in two colours, with rust as the spot colour, and the colour on a screen coming from the cover of the book being read (section 14). Version 1.3.0, installed on the desktop.
+- [ ] Version 1.3.0 on the phone, which has 1.1.0: measured first, then installed, when the owner says so
 
 ## 11. Risks
 
@@ -388,7 +389,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 | Topic | Decision |
 |---|---|
 | Name | Feather, since 2026-12-04. It was Leaf before, and still is wherever nobody looks: the app's id, its folders, the code |
-| Design | Paper and ink: warm page tones, titles in the reading font, covers that lie on the page like books (section 14) |
+| Design | Paper and ink, as a book printed in two colours: warm page tones, ink, one spot colour (rust), and the colour of the cover of the book being read. No green (section 14) |
 | Users | One person, personal use, designed for that person's comfort |
 | Platforms | Linux desktop and Android only |
 | Formats | EPUB and PDF |
@@ -412,7 +413,11 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 
 ## 14. Design reference
 
-The design is "paper and ink", which the owner chose on 2026-12-04 over a cooler, flatter one, from pictures of both with the owner's own books. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
+The design is "paper and ink": a book printed in two colours. The owner chose it step by step, each time from pictures drawn with the owner's own books:
+
+- 2026-12-04: paper and ink over a cooler, flatter look. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
+- 2026-12-04: more colour, because the first version was too plain. Not harsher contrast: grounds of other colours. The quiet strength of that over a bold one.
+- 2026-12-05: no green, which the owner came to dislike, and "be more creative". So the colour now comes from the books, and the one spot colour is a rust, chosen over an ink blue and a burgundy.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -420,23 +425,26 @@ The design is "paper and ink", which the owner chose on 2026-12-04 over a cooler
 | Reading surface | `#FAF7F0` | `#1A1814` |
 | Card or panel | `#FFFDF9` | `#24211B` |
 | Border | `#E2DACB` | `#37322A` |
-| Text | `#2B2723` | `#ECE5D8` |
+| Ink: text, and what is pressed | `#2B2723` | `#ECE5D8` |
 | Secondary text | `#6E665B` | `#A79E90` |
-| Accent | `#2F5D50` | `#9CCFB4` |
-| Selected text background | `#D7E5DB` | `#2B4339` |
-| Zone: the ground under what matters most on a screen | `#DFE8DC` | `#222D27` |
-| Bars: over a book, at the top of the settings | `#EBE4D4` | `#242019` |
-| Sheet: a translation | `#EAF0E6` | `#222A25` |
+| Spot colour: rust | `#A8492B` | `#E7A482` |
+| Selected text background | `#F2DCCF` | `#4B3226` |
+| Ground under a book whose cover has no colour | `#E9E1D0` | `#28241C` |
+| Bars: at the top of the settings, over such a book | `#EBE4D4` | `#242019` |
+| Something has gone wrong | `#B3261E` | `#F2B8B5` |
 
-- The page is not all one colour. The owner found the first version of this design too plain (2026-12-04) and wanted grounds of other colours, not harsher contrast: so the book being read lies on a sage card, the bars are a deeper paper, a translation comes up on a tinted sheet, and the settings are cards. The owner chose these quiet grounds over a bold version with the green itself across the top of every screen. All of it is flat colour, which costs nothing to draw.
-- Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation. Everything else is in Inter, 14 px base.
+- **Two colours, as in print.** Paper; ink for the words, for buttons and for what is chosen; and the spot colour, used sparingly: the app's name, links in a book, the rule along the top of a translation, small marks, the icon.
+- **The books bring the colour.** The book being read lies on a card the colour of its own cover, made pale on the light page and deep on the dark one, and the bar over its pages takes a shade of the same. The colour is the hue the cover has most of, vivid parts counting for more (`lib/library/cover_colour.dart`). It is worked out once, from a copy of the cover 24 pixels wide, when the cover is made or first seen, and kept in `colours.json`; nothing is worked out while anything moves. A cover in black, white and grey gives none, and the card is a deeper paper.
+- Everything is flat colour, which costs nothing to draw. The one thing that costs is the shadow under the covers: 1.3 ms of the 16.7 a frame has (`measurements/README.md`).
+- Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation, the large light percentage on the book being read. Everything else is in Inter, 14 px base.
 - Reading font: Literata, 18 to 19 px, line height about 1.65.
-- Corner radius: 10 px on controls, 14 px on cards, 3 px on covers.
+- Corner radius: 10 px on controls, 14 px on cards, 18 px on the card of the book being read, 3 px on covers.
 - Covers lie on the page like books: a soft shadow under them and a fold where the spine would be. On the dark page, where a shadow does not show, they have a fine edge.
-- A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, always the same for the same book, with a thin frame, the title and the writer.
+- A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, none of them green, always the same for the same book, with a thin frame, the title and the writer.
 - Touch targets at least 44 px.
-- Library: the book being read at the top, then the covers at a 2:3 ratio, three columns on the phone.
+- Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone.
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
-- Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone.
-- The icon is a feather, the page colour on the accent green; "Feather test" has it on grey.
+- Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
+- Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour.
+- The icon is a feather, the page colour on rust; "Feather test" has it on grey.
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

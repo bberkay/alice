@@ -9,7 +9,6 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/settings.dart';
-import 'package:leaf/app/theme.dart';
 import 'package:leaf/book/model.dart';
 import 'package:leaf/library/library.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,11 +34,10 @@ void main() {
     WidgetTester tester,
     ({Size size, double pixelRatio}) screen, {
     required bool dark,
-    Spot spot = Spot.rust,
     String reading = 'Start with You',
   }) async {
     useScreen(tester, screen);
-    final app = TestApp.create(connected: true, spot: spot);
+    final app = TestApp.create(connected: true);
     addTearDown(app.dispose);
     if (dark) app.settings.theme = ThemeChoice.dark;
     app.translator
@@ -86,60 +84,58 @@ void main() {
     return;
   }
 
-  for (final spot in Spot.values) {
-    for (final dark in [false, true]) {
-      final name = '${spot.name}-${dark ? 'dark' : 'light'}';
+  for (final dark in [false, true]) {
+    final name = dark ? 'dark' : 'light';
 
-      testWidgets('$name on the phone', (tester) async {
-        // Tests draw shadows as hard edges unless told otherwise, and here
-        // the shadows are part of what is being looked at.
-        debugDisableShadows = false;
-        final (app, reading) = await start(tester, phone, dark: dark, spot: spot);
-        await app.shoot(tester, '$shots/$name-phone-library.png');
-
-        await tester.tap(find.byKey(ValueKey(reading.hash)));
-        await app.settle(tester, const Duration(milliseconds: 600));
-        await app.settle(tester);
-        await tester.tapAt(const Offset(180, 400));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 300));
-        await app.shoot(tester, '$shots/$name-phone-bar.png');
-        await tester.tapAt(const Offset(180, 400));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 300));
-
-        // A word marked with the mouse, which brings no menu of the phone's
-        // own with it: the picture is of Feather's part.
-        await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 700));
-        await app.shoot(tester, '$shots/$name-phone-translation.png');
-        await tester.tapAt(const Offset(180, 120));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-
-        await app.back(tester);
-        await tester.tap(find.byTooltip('Settings'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Sync now'));
-        await app.until(tester, () => app.syncer.lastSynced != null && !app.syncer.running);
-        await tester.pump(const Duration(seconds: 2));
-        await app.until(tester, () => !app.syncer.running);
-        await app.shoot(tester, '$shots/$name-phone-settings.png');
-        debugDisableShadows = true;
-      });
-    }
-
-    testWidgets('${spot.name} on the desktop', (tester) async {
+    testWidgets('$name on the phone', (tester) async {
+      // Tests draw shadows as hard edges unless told otherwise, and here
+      // the shadows are part of what is being looked at.
       debugDisableShadows = false;
-      final (app, _) = await start(tester, desktop, dark: false, spot: spot);
-      await app.shoot(tester, '$shots/${spot.name}-light-desktop-library.png');
+      final (app, reading) = await start(tester, phone, dark: dark);
+      await app.shoot(tester, '$shots/$name-phone-library.png');
+
+      await tester.tap(find.byKey(ValueKey(reading.hash)));
+      await app.settle(tester, const Duration(milliseconds: 600));
+      await app.settle(tester);
+      await tester.tapAt(const Offset(180, 400));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/$name-phone-bar.png');
+      await tester.tapAt(const Offset(180, 400));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // A word marked with the mouse, which brings no menu of the phone's
+      // own with it: the picture is of Feather's part.
+      await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await app.shoot(tester, '$shots/$name-phone-translation.png');
+      await tester.tapAt(const Offset(180, 120));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      await app.back(tester);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Sync now'));
+      await app.until(tester, () => app.syncer.lastSynced != null && !app.syncer.running);
+      await tester.pump(const Duration(seconds: 2));
+      await app.until(tester, () => !app.syncer.running);
+      await app.shoot(tester, '$shots/$name-phone-settings.png');
       debugDisableShadows = true;
     });
   }
+
+  testWidgets('on the desktop', (tester) async {
+    debugDisableShadows = false;
+    final (app, _) = await start(tester, desktop, dark: false);
+    await app.shoot(tester, '$shots/light-desktop-library.png');
+    debugDisableShadows = true;
+  });
 
   // The book being read lies on a ground the colour of its own cover.
   for (final (name, reading) in [('a', '1984'), ('b', 'Precolonial'), ('c', 'Bhagavadgita'), ('d', 'Zen Mind')]) {

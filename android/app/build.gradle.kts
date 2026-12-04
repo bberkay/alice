@@ -52,7 +52,7 @@ android {
         if (diagnostics) applicationIdSuffix = ".diag"
         manifestPlaceholders["appLabel"] = if (diagnostics) "Feather test" else "Feather"
         // The two are told apart on the phone by the colour behind the leaf.
-        resValue("color", "ic_launcher_background", if (diagnostics) "#6E665B" else "#2F5D50")
+        resValue("color", "ic_launcher_background", if (diagnostics) "#6E665B" else "#A8492B")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -1,16 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The one colour beside paper and ink, as in a book printed in two colours.
-/// Three are drawn, for the owner to choose between.
-enum Spot { rust, blue, burgundy }
-
 /// The app's colours, light and dark: paper and ink, and one spot colour.
 ///
 /// Warm page tones; ink for the words and for what is pressed; the spot
-/// colour, the [accent], for the few things that should catch the eye: the
-/// app's name, a link, a mark. There is no green: the owner did not like it
-/// (2026-12-04). The colour on a screen comes from the books themselves:
+/// colour, the [accent], a rust, for the few things that should catch the
+/// eye: the app's name, a link, a mark. It is the look of a book printed in
+/// two colours. The owner chose rust over an ink blue and a burgundy
+/// (2026-12-05), after a green that the owner came to dislike.
+///
+/// The colour on a screen comes from the books themselves:
 /// the one being read lies on a ground the colour of its own cover (see
 /// cover_colour.dart).
 class LeafColors extends ThemeExtension<LeafColors> {
@@ -29,49 +28,35 @@ class LeafColors extends ThemeExtension<LeafColors> {
     required this.trouble,
   });
 
-  static LeafColors _light(Color accent, Color selection) => LeafColors(
-    background: const Color(0xFFF3EFE6),
-    surface: const Color(0xFFFAF7F0),
-    card: const Color(0xFFFFFDF9),
-    border: const Color(0xFFE2DACB),
-    text: const Color(0xFF2B2723),
-    secondary: const Color(0xFF6E665B),
-    accent: accent,
-    onAccent: const Color(0xFFFFFDF9),
-    selection: selection,
-    zone: const Color(0xFFE9E1D0),
-    chrome: const Color(0xFFEBE4D4),
-    trouble: const Color(0xFFB3261E),
+  static const light = LeafColors(
+    background: Color(0xFFF3EFE6),
+    surface: Color(0xFFFAF7F0),
+    card: Color(0xFFFFFDF9),
+    border: Color(0xFFE2DACB),
+    text: Color(0xFF2B2723),
+    secondary: Color(0xFF6E665B),
+    accent: Color(0xFFA8492B),
+    onAccent: Color(0xFFFFFDF9),
+    selection: Color(0xFFF2DCCF),
+    zone: Color(0xFFE9E1D0),
+    chrome: Color(0xFFEBE4D4),
+    trouble: Color(0xFFB3261E),
   );
 
-  static LeafColors _dark(Color accent, Color onAccent, Color selection) => LeafColors(
-    background: const Color(0xFF171511),
-    surface: const Color(0xFF1A1814),
-    card: const Color(0xFF24211B),
-    border: const Color(0xFF37322A),
-    text: const Color(0xFFECE5D8),
-    secondary: const Color(0xFFA79E90),
-    accent: accent,
-    onAccent: onAccent,
-    selection: selection,
-    zone: const Color(0xFF28241C),
-    chrome: const Color(0xFF242019),
-    trouble: const Color(0xFFF2B8B5),
+  static const dark = LeafColors(
+    background: Color(0xFF171511),
+    surface: Color(0xFF1A1814),
+    card: Color(0xFF24211B),
+    border: Color(0xFF37322A),
+    text: Color(0xFFECE5D8),
+    secondary: Color(0xFFA79E90),
+    accent: Color(0xFFE7A482),
+    onAccent: Color(0xFF2A1A12),
+    selection: Color(0xFF4B3226),
+    zone: Color(0xFF28241C),
+    chrome: Color(0xFF242019),
+    trouble: Color(0xFFF2B8B5),
   );
-
-  // Made once: the text of a book is laid out afresh when its colours are
-  // other colours, and must not be when they are the same ones again.
-  static final light = {
-    Spot.rust: _light(const Color(0xFFA8492B), const Color(0xFFF2DCCF)),
-    Spot.blue: _light(const Color(0xFF2F3F73), const Color(0xFFD8DEF2)),
-    Spot.burgundy: _light(const Color(0xFF7B2D3B), const Color(0xFFF0D7DC)),
-  };
-
-  static final dark = {
-    Spot.rust: _dark(const Color(0xFFE7A482), const Color(0xFF2A1A12), const Color(0xFF4B3226)),
-    Spot.blue: _dark(const Color(0xFFA9B6F0), const Color(0xFF141B36), const Color(0xFF2B3454)),
-    Spot.burgundy: _dark(const Color(0xFFE6A4B0), const Color(0xFF2E1118), const Color(0xFF4A2A32)),
-  };
 
   /// Behind the library and the settings.
   final Color background;
@@ -310,8 +295,8 @@ TextStyle titleStyle(double size, Color color, {int weight = 600, double? height
   );
 }
 
-ThemeData leafTheme(Brightness brightness, [Spot spot = Spot.rust]) {
-  final colors = (brightness == Brightness.dark ? LeafColors.dark : LeafColors.light)[spot]!;
+ThemeData leafTheme(Brightness brightness) {
+  final colors = brightness == Brightness.dark ? LeafColors.dark : LeafColors.light;
   final scheme = ColorScheme.fromSeed(seedColor: colors.accent, brightness: brightness).copyWith(
     primary: colors.accent,
     surface: colors.card,
