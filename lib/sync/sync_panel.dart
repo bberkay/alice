@@ -103,7 +103,7 @@ class _SyncPanelState extends State<SyncPanel> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Point the other device’s camera at this. Or copy the code and, in Leaf on the other device, '
+          'Point the other device’s camera at this. Or copy the code and, in Feather on the other device, '
           'paste it on this same page.',
           style: interface(13, colors.secondary, height: 1.45),
         ),
@@ -120,7 +120,7 @@ class _SyncPanelState extends State<SyncPanel> {
       Text('This device keeps its books to itself', style: interface(15, colors.text, height: 1.4)),
       const SizedBox(height: 8),
       Text(
-        'To sync it, open Leaf on the device that syncs already, come to this page there and choose '
+        'To sync it, open Feather on the device that syncs already, come to this page there and choose '
         '“Set up another device”. Point this device’s camera at the code it shows, or copy the code and '
         'paste it here.',
         style: interface(13, colors.secondary, height: 1.45),

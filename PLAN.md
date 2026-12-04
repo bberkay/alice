@@ -391,6 +391,8 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
+0. **Design and name (2026-12-04).** The owner likes the app and finds it has next to no design, which is so: it had colours, two faces and spacing. Asked for: a design, a "continue reading" place at the top of the library, and a name that says lightweight. The name is **Feather**, in everything the owner sees; what is hidden (the app's id, its folders, the `leaf` in the code) stays, so that nothing has to be installed afresh. Two looks are drawn on the branch `design`, "paper" and "modern", and pictures of both with the owner's books are in `~/Projects/leaf-design`. Waiting for the owner to choose; then the other look goes, the icon becomes a feather, and the phone is measured again, since covers with shadows are new.
+
 1. **Name.** Checked on 2026-12-04: the name is taken more than once among e-book readers. There is "Leaf: eBook Reader" for iOS, which also opens EPUB and PDF and syncs, "OpenLeaf" on Google Play, and "Leaf & Spine". It only matters if the app is published; then it wants another name, or a second word.
 
 ## 14. Design reference

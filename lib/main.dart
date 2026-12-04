@@ -42,6 +42,7 @@ class LeafApp extends StatelessWidget {
     required this.settings,
     required this.translator,
     required this.syncer,
+    this.look = Look.paper,
     this.openAtStart,
   });
 
@@ -49,6 +50,9 @@ class LeafApp extends StatelessWidget {
   final Settings settings;
   final Translator translator;
   final Syncer syncer;
+
+  /// Which of the designs the app wears.
+  final Look look;
   final String? openAtStart;
 
   @override
@@ -56,7 +60,7 @@ class LeafApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, child) => MaterialApp(
-        title: 'Leaf',
+        title: 'Feather',
         debugShowCheckedModeBanner: false,
         // Light and dark swap at once: fading would set every line anew for
         // each frame of the fade.
@@ -64,8 +68,8 @@ class LeafApp extends StatelessWidget {
         // The percentage in the bar says where the reader is; a scrollbar on
         // a list that only knows the blocks near the screen would not.
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
-        theme: leafTheme(Brightness.light),
-        darkTheme: leafTheme(Brightness.dark),
+        theme: leafTheme(Brightness.light, look),
+        darkTheme: leafTheme(Brightness.dark, look),
         themeMode: switch (settings.theme) {
           ThemeChoice.system => ThemeMode.system,
           ThemeChoice.light => ThemeMode.light,

@@ -130,6 +130,16 @@ class Library extends ChangeNotifier {
     return _books.values.toList()..sort((a, b) => last(b).compareTo(last(a)));
   }
 
+  /// The book that was read last, if any has been read at all.
+  BookMeta? get current {
+    BookMeta? latest;
+    for (final book in _books.values) {
+      final read = _states[book.hash]?.updated;
+      if (read != null && (latest == null || read.isAfter(_states[latest.hash]!.updated))) latest = book;
+    }
+    return latest;
+  }
+
   /// The books that were taken out of the library, here or on the other
   /// device. Only their details are left.
   Iterable<BookMeta> get removed => _removed.values;

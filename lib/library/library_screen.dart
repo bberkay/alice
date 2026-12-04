@@ -331,7 +331,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           style: interface(14, colors.secondary),
                         ),
                       )
-                    : _Covers(books: books, library: _library, syncer: widget.syncer, onOpen: _open, onMenu: _showMenu),
+                    : _Shelf(
+                        books: books,
+                        // The book being read has a place of its own at the top,
+                        // unless the covers are being narrowed down by typing.
+                        current: _typed.isEmpty ? _library.current : null,
+                        library: _library,
+                        syncer: widget.syncer,
+                        onOpen: _open,
+                        onMenu: _showMenu,
+                      ),
               ),
             ],
           );
@@ -400,7 +409,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 20),
           Expanded(
             child: typed.isEmpty
-                ? const SizedBox.shrink()
+                ? Text('Feather', style: titleStyle(Look.of(context), 21, colors.text, italic: true, weight: 500))
                 : Row(
                     children: [
                       Flexible(
@@ -463,9 +472,12 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Covers extends StatelessWidget {
-  const _Covers({
+/// The book being read, larger and by name, and under it the covers of the
+/// others. All of it scrolls as one.
+class _Shelf extends StatelessWidget {
+  const _Shelf({
     required this.books,
+    required this.current,
     required this.library,
     required this.syncer,
     required this.onOpen,
@@ -473,6 +485,7 @@ class _Covers extends StatelessWidget {
   });
 
   final List<BookMeta> books;
+  final BookMeta? current;
   final Library library;
   final Syncer syncer;
   final void Function(BookMeta book) onOpen;
@@ -480,38 +493,148 @@ class _Covers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final current = this.current;
+    final others = [
+      for (final book in books)
+        if (book.hash != current?.hash) book,
+    ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final phone = constraints.maxWidth < 600;
-        final edge = phone ? 16.0 : 24.0;
-        final gap = phone ? 12.0 : 20.0;
+        final edge = phone ? 18.0 : 28.0;
+        final gap = phone ? 14.0 : 24.0;
         // Three across on the phone; on a window, as many as fit at about 160 wide.
         final across = phone ? 3 : ((constraints.maxWidth - 2 * edge + gap) / (160 + gap)).floor().clamp(3, 12);
         final width = (constraints.maxWidth - 2 * edge - (across - 1) * gap) / across;
-        return GridView.builder(
-          padding: EdgeInsets.fromLTRB(edge, 4, edge, edge + 8),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: across,
-            mainAxisSpacing: gap,
-            crossAxisSpacing: gap,
-            childAspectRatio: 2 / 3,
-          ),
-          itemCount: books.length,
-          itemBuilder: (context, index) {
-            final book = books[index];
-            return _Cover(
-              key: ValueKey(book.hash),
-              book: book,
-              picture: library.coverOf(book.hash),
-              here: library.isHere(book),
-              syncer: syncer,
-              width: width,
-              onOpen: () => onOpen(book),
-              onMenu: (at) => onMenu(book, at),
-            );
-          },
+        Widget cover(BookMeta book, double width) => _Cover(
+          key: ValueKey(book.hash),
+          book: book,
+          picture: library.coverOf(book.hash),
+          here: library.isHere(book),
+          syncer: syncer,
+          width: width,
+          onOpen: () => onOpen(book),
+          onMenu: (at) => onMenu(book, at),
+        );
+        final large = phone ? 108.0 : 132.0;
+        return CustomScrollView(
+          slivers: [
+            if (current != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(edge, 10, edge, phone ? 30 : 38),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: _Continue(
+                        book: current,
+                        percent: ((library.stateOf(current.hash)?.progress ?? 0) * 100).floor(),
+                        cover: cover(current, large),
+                        coverWidth: large,
+                        onOpen: () => onOpen(current),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(edge, 6, edge, edge + 12),
+              sliver: SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: across,
+                  mainAxisSpacing: gap + 2,
+                  crossAxisSpacing: gap,
+                  childAspectRatio: 2 / 3,
+                ),
+                itemCount: others.length,
+                itemBuilder: (context, index) => cover(others[index], width),
+              ),
+            ),
+          ],
         );
       },
+    );
+  }
+}
+
+/// The book that is being read: its cover, its name, and how far in it the
+/// reader is, as a number. A tap anywhere on it opens the book.
+class _Continue extends StatelessWidget {
+  const _Continue({
+    required this.book,
+    required this.percent,
+    required this.cover,
+    required this.coverWidth,
+    required this.onOpen,
+  });
+
+  final BookMeta book;
+  final int percent;
+  final Widget cover;
+  final double coverWidth;
+  final VoidCallback onOpen;
+
+  /// A long title without what comes after its colon: "How …", "The …".
+  static String _short(String title) {
+    final colon = title.indexOf(': ');
+    return title.length > 36 && colon > 3 ? title.substring(0, colon) : title;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LeafColors.of(context);
+    final look = Look.of(context);
+    final wide = coverWidth > 120;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onOpen,
+        child: Row(
+          children: [
+            SizedBox(width: coverWidth, height: coverWidth * 1.5, child: cover),
+            SizedBox(width: wide ? 26 : 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    look.serif ? 'Continue reading' : 'CONTINUE READING',
+                    style: look.serif
+                        ? interface(12.5, colors.secondary)
+                        : interface(11, colors.accent, weight: 700).copyWith(letterSpacing: 0.9),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _short(book.title),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleStyle(look, wide ? 24 : 20, colors.text, height: 1.22),
+                  ),
+                  if (book.author != null) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      book.author!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: interface(13.5, colors.secondary, height: 1.3),
+                    ),
+                  ],
+                  SizedBox(height: wide ? 16 : 12),
+                  Text(
+                    '$percent%',
+                    style: look.serif
+                        ? titleStyle(look, 16, colors.secondary, weight: 400, italic: true)
+                        : interface(24, colors.text, weight: 700).copyWith(letterSpacing: -0.5),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -542,6 +665,8 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
+    final look = Look.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final named = _Named(book: book, pale: !here);
     Widget cover = picture.existsSync()
         ? Image.file(
@@ -589,9 +714,33 @@ class _Cover extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: const BorderRadius.all(Radius.circular(6)),
-              border: Border.all(color: colors.border),
+              borderRadius: BorderRadius.all(Radius.circular(look.coverRadius)),
+              // On a dark page a shadow does not show: a fine edge does.
+              border: look.coverShadow && !dark ? null : Border.all(color: colors.border),
+              boxShadow: look.coverShadow && here
+                  ? [
+                      BoxShadow(
+                        color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                      BoxShadow(
+                        color: dark ? const Color(0x66000000) : const Color(0x243A2F1E),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ]
+                  : null,
             ),
+            // The fold where a book's cover meets its spine.
+            foregroundDecoration: look.coverShadow && here
+                ? const BoxDecoration(
+                    gradient: LinearGradient(
+                      stops: [0, 0.022, 0.05, 0.09],
+                      colors: [Color(0x1F000000), Color(0x26FFFFFF), Color(0x12000000), Color(0x00000000)],
+                    ),
+                  )
+                : null,
             child: cover,
           ),
         ),
@@ -600,6 +749,8 @@ class _Cover extends StatelessWidget {
   }
 }
 
+/// The cover drawn for a book that has no picture of its own: its name and
+/// its writer, set as a plain bound book has them or as a card, by the look.
 class _Named extends StatelessWidget {
   const _Named({required this.book, required this.pale});
 
@@ -609,40 +760,78 @@ class _Named extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    final ink = pale ? colors.text.withValues(alpha: 0.4) : colors.text;
-    final faint = pale ? colors.secondary.withValues(alpha: 0.4) : colors.secondary;
-    return Padding(
-      padding: const EdgeInsets.all(10),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
+    final look = Look.of(context);
+    if (look.plates.isEmpty) {
+      final ink = pale ? colors.text.withValues(alpha: 0.4) : colors.text;
+      final faint = pale ? colors.secondary.withValues(alpha: 0.4) : colors.secondary;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(11, 12, 10, 11),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(width: 22, height: 3, color: colors.accent.withValues(alpha: pale ? 0.4 : 1)),
+            const Spacer(),
+            Text(
               book.title,
-              textAlign: TextAlign.center,
               maxLines: 5,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Literata',
-                fontSize: 13,
-                height: 1.3,
-                color: ink,
-                fontWeight: FontWeight.w700,
-                fontVariations: const [FontVariation('wght', 600), FontVariation('opsz', 13)],
+              style: interface(13, ink, weight: 700, height: 1.22).copyWith(letterSpacing: -0.1),
+            ),
+            if (book.author != null) ...[
+              const SizedBox(height: 5),
+              Text(
+                book.author!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: interface(11, faint, height: 1.3),
               ),
+            ],
+          ],
+        ),
+      );
+    }
+    // The same book always wears the same cloth.
+    final cloth = look.plates[int.parse(book.hash.substring(0, 6), radix: 16) % look.plates.length];
+    final ink = const Color(0xFFF4EDE0).withValues(alpha: pale ? 0.55 : 1);
+    return ColoredBox(
+      color: cloth.withValues(alpha: pale ? 0.45 : 1),
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border.all(color: ink.withValues(alpha: 0.35))),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    book.title,
+                    textAlign: TextAlign.center,
+                    maxLines: 5,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleStyle(look, 13, ink, height: 1.28),
+                  ),
+                ),
+                if (book.author != null) ...[
+                  Container(
+                    width: 18,
+                    height: 1,
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    color: ink.withValues(alpha: 0.5),
+                  ),
+                  Text(
+                    book.author!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: interface(10.5, ink.withValues(alpha: 0.85), height: 1.3),
+                  ),
+                ],
+              ],
             ),
           ),
-          if (book.author != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              book.author!,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: interface(11, faint, height: 1.3),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
