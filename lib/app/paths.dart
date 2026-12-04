@@ -11,7 +11,7 @@ void writeWhole(File file, String text) {
     ..renameSync(file.path);
 }
 
-/// Where Leaf keeps its files. The layout of books, meta and state is the same
+/// Where Feather keeps its files. The layout of books, meta and state is the same
 /// as in the cloud bucket, so syncing is a comparison of files.
 class AppPaths {
   AppPaths(this.root, {this._connection});
@@ -42,7 +42,7 @@ class AppPaths {
   /// Small pictures of the books' covers, for the library.
   Directory get covers => Directory('${root.path}/covers');
 
-  /// Books in Leaf's own form, made from the files in [books]. Not synced.
+  /// Books in Feather's own form, made from the files in [books]. Not synced.
   Directory get parsed => Directory('${root.path}/parsed');
 
   /// What has been translated before, for each book. Not synced.

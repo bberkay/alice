@@ -6,14 +6,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The build that measures itself is installed as its own app, "Leaf test",
-// so the Leaf that is read with and its library are never touched by a test.
+// The build that measures itself is installed as its own app, "Feather test",
+// so the Feather that is read with and its library are never touched by a test.
 val diagnostics = System.getenv("LEAF_DIAGNOSTICS") == "1"
 
-// Leaf is signed with a key of its own, so that it can always be updated in
+// Feather is signed with a key of its own, so that it can always be updated in
 // place, from whatever machine. The key is kept outside the repository, with
 // a file beside it that says where it is and what opens it. Where there is
-// none, as on anyone else's machine, the debug key signs instead; and "Leaf
+// none, as on anyone else's machine, the debug key signs instead; and "Feather
 // test" is always signed with that.
 val keyFile = File(
     System.getenv("LEAF_KEY_PROPERTIES") ?: "${System.getProperty("user.home")}/.config/leaf/signing/key.properties",
@@ -50,9 +50,9 @@ android {
     defaultConfig {
         applicationId = "io.github.bberkay.leaf"
         if (diagnostics) applicationIdSuffix = ".diag"
-        manifestPlaceholders["appLabel"] = if (diagnostics) "Leaf test" else "Leaf"
+        manifestPlaceholders["appLabel"] = if (diagnostics) "Feather test" else "Feather"
         // The two are told apart on the phone by the colour behind the leaf.
-        resValue("color", "ic_launcher_background", if (diagnostics) "#515953" else "#0E6B5B")
+        resValue("color", "ic_launcher_background", if (diagnostics) "#6E665B" else "#2F5D50")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

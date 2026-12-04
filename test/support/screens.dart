@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/paths.dart';
 import 'package:leaf/app/settings.dart';
-import 'package:leaf/app/theme.dart';
 import 'package:leaf/library/library.dart';
 import 'package:leaf/main.dart';
 import 'package:leaf/sync/s3_remote.dart';
@@ -44,7 +43,7 @@ void useScreen(WidgetTester tester, ({Size size, double pixelRatio}) screen) {
 /// The app with its own library in a temporary folder, and a storage of its
 /// own in memory to sync with, if it is [connected].
 class TestApp {
-  TestApp._(this.folder, this.paths, this.settings, this.library, this.remote, this.syncer, this.look);
+  TestApp._(this.folder, this.paths, this.settings, this.library, this.remote, this.syncer);
 
   final translator = FakeTranslator();
 
@@ -54,7 +53,6 @@ class TestApp {
     FakeRemote? remote,
     String device = 'desktop',
     bool covers = true,
-    Look look = Look.paper,
   }) {
     final folder = Directory.systemTemp.createTempSync('leaf-screens-');
     final paths = AppPaths(folder)..create();
@@ -66,7 +64,7 @@ class TestApp {
       runner: runHere(storage),
       metered: () async => metered,
     );
-    return TestApp._(folder, paths, Settings(paths.settings), library, storage, syncer, look);
+    return TestApp._(folder, paths, Settings(paths.settings), library, storage, syncer);
   }
 
   static const testConnection = Connection(endpoint: 'storage.example', bucket: 'b', keyId: 'i', key: 'k');
@@ -79,12 +77,11 @@ class TestApp {
   final Library library;
   final FakeRemote remote;
   final Syncer syncer;
-  final Look look;
   final _boundary = GlobalKey();
 
   Widget get widget => RepaintBoundary(
     key: _boundary,
-    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer, look: look),
+    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer),
   );
 
   /// Lets work that happens outside the test's own clock finish: files,

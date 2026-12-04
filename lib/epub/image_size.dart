@@ -5,7 +5,7 @@ typedef ImageInfo = ({String extension, int width, int height});
 
 /// Reads the size of a PNG, JPEG, GIF or WebP image without decoding it.
 ///
-/// Returns null for anything else, including SVG, which Leaf does not draw.
+/// Returns null for anything else, including SVG, which Feather does not draw.
 ImageInfo? readImageInfo(Uint8List bytes) {
   final data = ByteData.sublistView(bytes);
   if (bytes.length >= 24 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) {

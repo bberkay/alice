@@ -329,7 +329,7 @@ class _TopBar extends StatelessWidget {
                               title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: titleStyle(Look.of(context), 14.5, colors.text),
+                              style: titleStyle(14.5, colors.text),
                             ),
                             Text(
                               name == null || name == title ? percent : '$percent · $name',

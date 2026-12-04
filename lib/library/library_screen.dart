@@ -53,6 +53,7 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
+  final _scroll = ScrollController();
   var _adding = 0;
   var _typed = '';
 
@@ -67,9 +68,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
       _library.makeMissingCovers();
     });
     Incoming.listen(_handedOver, onSetup: _setUp);
+    Diagnostics.instance?.libraryPosition = () => _scroll.hasClients ? _scroll.offset : 0;
   }
 
-  /// A book was opened with Leaf from elsewhere. Whatever is on screen makes
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A book was opened with Feather from elsewhere. Whatever is on screen makes
   /// way for it.
   Future<void> _handedOver(String path) async {
     if (!mounted) return;
@@ -338,6 +346,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         current: _typed.isEmpty ? _library.current : null,
                         library: _library,
                         syncer: widget.syncer,
+                        controller: _scroll,
                         onOpen: _open,
                         onMenu: _showMenu,
                       ),
@@ -409,7 +418,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 20),
           Expanded(
             child: typed.isEmpty
-                ? Text('Feather', style: titleStyle(Look.of(context), 21, colors.text, italic: true, weight: 500))
+                ? Text('Feather', style: titleStyle(21, colors.text, italic: true, weight: 500))
                 : Row(
                     children: [
                       Flexible(
@@ -480,6 +489,7 @@ class _Shelf extends StatelessWidget {
     required this.current,
     required this.library,
     required this.syncer,
+    required this.controller,
     required this.onOpen,
     required this.onMenu,
   });
@@ -488,6 +498,7 @@ class _Shelf extends StatelessWidget {
   final BookMeta? current;
   final Library library;
   final Syncer syncer;
+  final ScrollController controller;
   final void Function(BookMeta book) onOpen;
   final void Function(BookMeta book, Offset at) onMenu;
 
@@ -518,6 +529,7 @@ class _Shelf extends StatelessWidget {
         );
         final large = phone ? 108.0 : 132.0;
         return CustomScrollView(
+          controller: controller,
           slivers: [
             if (current != null)
               SliverToBoxAdapter(
@@ -584,7 +596,6 @@ class _Continue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    final look = Look.of(context);
     final wide = coverWidth > 120;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -600,18 +611,13 @@ class _Continue extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    look.serif ? 'Continue reading' : 'CONTINUE READING',
-                    style: look.serif
-                        ? interface(12.5, colors.secondary)
-                        : interface(11, colors.accent, weight: 700).copyWith(letterSpacing: 0.9),
-                  ),
+                  Text('Continue reading', style: interface(12.5, colors.secondary)),
                   const SizedBox(height: 8),
                   Text(
                     _short(book.title),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: titleStyle(look, wide ? 24 : 20, colors.text, height: 1.22),
+                    style: titleStyle(wide ? 24 : 20, colors.text, height: 1.22),
                   ),
                   if (book.author != null) ...[
                     const SizedBox(height: 5),
@@ -623,12 +629,7 @@ class _Continue extends StatelessWidget {
                     ),
                   ],
                   SizedBox(height: wide ? 16 : 12),
-                  Text(
-                    '$percent%',
-                    style: look.serif
-                        ? titleStyle(look, 16, colors.secondary, weight: 400, italic: true)
-                        : interface(24, colors.text, weight: 700).copyWith(letterSpacing: -0.5),
-                  ),
+                  Text('$percent%', style: titleStyle(16, colors.secondary, weight: 400, italic: true)),
                 ],
               ),
             ),
@@ -665,7 +666,6 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    final look = Look.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final named = _Named(book: book, pale: !here);
     Widget cover = picture.existsSync()
@@ -714,10 +714,12 @@ class _Cover extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: colors.card,
-              borderRadius: BorderRadius.all(Radius.circular(look.coverRadius)),
+              // Covers lie on the page as books do: nearly square corners, a
+              // soft shadow under them. A book that is not here yet lies flat.
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
               // On a dark page a shadow does not show: a fine edge does.
-              border: look.coverShadow && !dark ? null : Border.all(color: colors.border),
-              boxShadow: look.coverShadow && here
+              border: dark ? Border.all(color: colors.border) : null,
+              boxShadow: here
                   ? [
                       BoxShadow(
                         color: dark ? const Color(0x80000000) : const Color(0x2E3A2F1E),
@@ -733,7 +735,7 @@ class _Cover extends StatelessWidget {
                   : null,
             ),
             // The fold where a book's cover meets its spine.
-            foregroundDecoration: look.coverShadow && here
+            foregroundDecoration: here
                 ? const BoxDecoration(
                     gradient: LinearGradient(
                       stops: [0, 0.022, 0.05, 0.09],
@@ -750,48 +752,27 @@ class _Cover extends StatelessWidget {
 }
 
 /// The cover drawn for a book that has no picture of its own: its name and
-/// its writer, set as a plain bound book has them or as a card, by the look.
+/// its writer, set as on a plain cloth binding.
 class _Named extends StatelessWidget {
   const _Named({required this.book, required this.pale});
+
+  /// The cloths such books are bound in.
+  static const _cloths = [
+    Color(0xFF2F4F45),
+    Color(0xFF6B2F2B),
+    Color(0xFF2C3B57),
+    Color(0xFF7A5C2A),
+    Color(0xFF4A3350),
+    Color(0xFF3C4A4E),
+  ];
 
   final BookMeta book;
   final bool pale;
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
-    final look = Look.of(context);
-    if (look.plates.isEmpty) {
-      final ink = pale ? colors.text.withValues(alpha: 0.4) : colors.text;
-      final faint = pale ? colors.secondary.withValues(alpha: 0.4) : colors.secondary;
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(11, 12, 10, 11),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(width: 22, height: 3, color: colors.accent.withValues(alpha: pale ? 0.4 : 1)),
-            const Spacer(),
-            Text(
-              book.title,
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-              style: interface(13, ink, weight: 700, height: 1.22).copyWith(letterSpacing: -0.1),
-            ),
-            if (book.author != null) ...[
-              const SizedBox(height: 5),
-              Text(
-                book.author!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: interface(11, faint, height: 1.3),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
     // The same book always wears the same cloth.
-    final cloth = look.plates[int.parse(book.hash.substring(0, 6), radix: 16) % look.plates.length];
+    final cloth = _cloths[int.parse(book.hash.substring(0, 6), radix: 16) % _cloths.length];
     final ink = const Color(0xFFF4EDE0).withValues(alpha: pale ? 0.55 : 1);
     return ColoredBox(
       color: cloth.withValues(alpha: pale ? 0.45 : 1),
@@ -810,7 +791,7 @@ class _Named extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 5,
                     overflow: TextOverflow.ellipsis,
-                    style: titleStyle(look, 13, ink, height: 1.28),
+                    style: titleStyle(13, ink, height: 1.28),
                   ),
                 ),
                 if (book.author != null) ...[

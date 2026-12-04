@@ -1,6 +1,6 @@
-# Leaf: e-book reader plan
+# Feather: e-book reader plan
 
-**Leaf** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
+**Feather** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
 
 Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
@@ -10,7 +10,7 @@ One reader app, used by one person on two devices. Open a book on the phone and 
 
 **Top priority: it feels fast on the phone.** The phone is a slow one (section 9). Install size and memory use do not matter. When two choices conflict, the one that feels faster to the person using it wins.
 
-**Second priority: nothing on screen that is not needed.** Leaf is designed for one person's comfort. It has no options for other people's tastes, and it decides things itself instead of asking.
+**Second priority: nothing on screen that is not needed.** Feather is designed for one person's comfort. It has no options for other people's tastes, and it decides things itself instead of asking.
 
 The owner does not read or maintain the code. Claude builds and maintains all of it, so the code is written for that: tests for everything that can be tested, and screenshot checks of every screen.
 
@@ -58,7 +58,7 @@ The targets were measured on the phone at the end of every milestone, and a miss
 | Translation appears | Under 1 second on a normal connection, instant from the cache | 0.2 and 0.7 seconds for two words; at once from the cache |
 | Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it | With a storage that never answers, on the desktop, starting and opening a book took as long as without syncing; the sync gave up behind the app after 8 seconds |
 
-How Leaf stays fast:
+How Feather stays fast:
 
 - **Drawing.** Everything is drawn on the GPU.
 - **Opening.** A book is parsed once, when it is added. Opening it later only reads the parsed text from disk.
@@ -90,7 +90,7 @@ Free allowances at the time of planning: B2 gives 10 GB of storage with free tra
 
 - **Flutter** instead of Rust and Slint: the earlier stack was chosen to be small, and three of its parts were experimental or still to be written (the Slint Android backend, the hayro PDF renderer, an own text layout engine). Size no longer matters, so those parts only added risk. Flutter brings scrolling, text selection with handles, file pickers and keychain access ready-made.
 - **PDFium** instead of hayro: PDFium is the PDF engine in Chrome. It is fast and handles scanned books, which are half of the test PDFs.
-- **Flutter's text layout** instead of an own layout engine: Leaf only decides what the paragraphs are. Line breaking, shaping and selection come from the framework.
+- **Flutter's text layout** instead of an own layout engine: Feather only decides what the paragraphs are. Line breaking, shaping and selection come from the framework.
 - **JSON files** instead of a database: the library is dozens of books. The local folder mirrors the bucket, so sync is a file comparison.
 - **Google's keyless endpoint** instead of DeepL: DeepL closed its free plan to new accounts, and the replacement is capped at 1,000,000 characters in total. Google's endpoint needs no account and answered in about 0.2 seconds in a test from the desktop. It is the same endpoint Readest's Google translator uses.
 - **Backblaze B2** instead of Cloudflare R2: R2 has to be switched on through a checkout step, and the owner will not give a card. B2 is storage built for apps, with a documented API and a European region.
@@ -133,8 +133,8 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 | `tool/headless.sh` | Runs the real desktop app out of sight, in a KWin without a screen, and plays a script of waits, mouse moves, wheel notches, taps, syncs and pictures. No window appears on the desktop in use. With `LEAF_DATA` and `LEAF_DEVICE` two such runs stand in for the two devices. |
 | `tool/remote_check.dart` | Tries the storage named in a connection file: writes, lists, reads, sends and fetches a file, and removes what it wrote. |
 | `tool/bucket.dart` | Says what the bucket holds under a prefix, folder by folder, deletes it if told to, and carries single files there and back: for clearing away what a trial put there, and for the copy of the signing key. |
-| `tool/install_desktop.sh` | Builds Leaf and installs it on the desktop, or removes it. |
-| `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Leaf test", adds books to it, and times starting, adding, opening and scrolling. The Leaf that is read with is not touched. |
+| `tool/install_desktop.sh` | Builds Feather and installs it on the desktop, or removes it. |
+| `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Feather test", adds books to it, and times starting, adding, opening and scrolling. The Feather that is read with is not touched. |
 
 A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTICS=true`; the normal build has none of that code.
 
@@ -200,7 +200,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 - One private bucket, and one application key limited to that bucket. Created by the owner on 2026-12-03.
 - Lifecycle setting "Keep only the last version of the file". B2 buckets always keep old versions, and the position files are rewritten often.
 - The desktop reads the connection from `~/.config/leaf/b2.json`, a file that only its owner can read. The phone keeps it in the app's own storage, which no other app can read.
-- The phone receives the connection as a setup code: one line that looks like a link (`leaf://setup#…`). Leaf on the desktop shows it as a QR picture and gives it as text. The phone's own camera app reads the picture and opens the link in Leaf; pasted on Leaf's page for syncing, the text does the same. Leaf itself asks for no camera. What the code carries comes after the "#", which Android leaves out of its records of opened links.
+- The phone receives the connection as a setup code: one line that looks like a link (`leaf://setup#…`). Feather on the desktop shows it as a QR picture and gives it as text. The phone's own camera app reads the picture and opens the link in Feather; pasted on Feather's page for syncing, the text does the same. Feather itself asks for no camera. What the code carries comes after the "#", which Android leaves out of its records of opened links.
 
 ## 7. Translation design
 
@@ -216,7 +216,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
 
-1. **Library.** Only the cover grid, most recently read first. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
+1. **Library.** The book being read at the top, with its name and how far in it the reader is, as a number; under it the covers of the others, most recently read first. The app's name stands in the corner. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
 2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
 4. **Settings.** The one page of them, behind the gear. First the theme: System, Light or Dark. The owner asked for this (2026-12-04): the button in a book's bar chooses light or dark, and there was no way to hand the choice back to the device. Then syncing: whether this device syncs, when it last did, "Sync now", and "Set up another device", which shows the setup code as a picture and gives it as text. On a device that does not sync yet there is "Paste the code" instead. The gear wears a dot while syncing fails for a reason that waiting will not mend. The target language is not a setting (decided in M4).
@@ -245,7 +245,7 @@ Twenty of the owner's books in `~/Books`, surveyed on 2026-12-01. They are never
 - Size: 183,000 to 636,000 characters per book. The largest chapter file is 285 KB. The longest single paragraph is 11,166 characters.
 - Content found: paragraphs, headings down to five levels, italic and bold, block quotes, numbered and bulleted lists, small text, superscripts, images (up to 25 in a book, the largest 1 MB), and tables in one book.
 - Links are heavy in the non-fiction: three books have over 1,200 links each, and many of them sit next to superscript note numbers. This is why note links are in scope.
-- Two books carry their own fonts. Leaf ignores them and uses Literata.
+- Two books carry their own fonts. Feather ignores them and uses Literata.
 
 **PDF, 10 books**
 
@@ -268,7 +268,7 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Scroll test: two real EPUBs as rich text in a lazy list and three real PDFs, two of them scans, driven by scripted swipes, with frame times recorded
 - [x] Run the scroll test with Flutter's default renderer and with the Skia renderer
 - [x] Decide: Flutter as it is, with its default renderer (2026-12-02)
-- [x] Desktop: a window on Plasma Wayland survives resizing and moving between the two monitors; Leaf runs as a native Wayland window (2026-12-02). A change of display scale was not tested: both monitors run at 100%.
+- [x] Desktop: a window on Plasma Wayland survives resizing and moving between the two monitors; Feather runs as a native Wayland window (2026-12-02). A change of display scale was not tested: both monitors run at 100%.
 - [x] Translation requests to Google from the phone build
 
 ### M1. Read an EPUB
@@ -334,18 +334,29 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Open at the newest position with "Undo", in EPUB and PDF, also when the place arrives while the book lies open
 - [x] Changes made without a connection are sent by the next sync; books come by themselves on Wi-Fi only
 - [x] Setup code from the desktop to the phone: a QR picture, and the same as a line to paste
-- [x] Phone (2026-12-03): the real Leaf is installed beside "Leaf test" and was set up with the code, sent to it by adb. Its first sync fetched the desktop's four books; they open where the desktop left them. A newer place arriving while a book lies open moves the page and offers "Undo", which works.
+- [x] Phone (2026-12-03): the real Feather is installed beside "Feather test" and was set up with the code, sent to it by adb. Its first sync fetched the desktop's four books; they open where the desktop left them. A newer place arriving while a book lies open moves the page and offers "Undo", which works.
 - [x] Phone: what syncing costs the scroll: nothing that shows clearly in 21 runs, also not while the whole library is being sent (`measurements/README.md`)
 - [ ] Not tried: reading the code with the phone's camera, and pasting it. Neither was needed for this phone.
 
 ### M6. Finish
 
-- [x] Signed release APK (2026-12-04): version 1.0.0, signed with a key of Leaf's own, made on the desktop and kept in `~/.config/leaf/signing`, outside the repository. "Leaf test" keeps the debug key.
+- [x] Signed release APK (2026-12-04): version 1.0.0, signed with a key of Feather's own, made on the desktop and kept in `~/.config/leaf/signing`, outside the repository. "Feather test" keeps the debug key.
 - [x] The signing key backed up besides the desktop: a copy of the key and of what opens it is in the owner's bucket, under `keys/`, as the owner chose. `tool/bucket.dart` fetches it back. Syncing leaves that folder alone.
-- [x] Linux bundle with a desktop entry: `tool/install_desktop.sh` builds Leaf and installs it under `~/.local`, with the command `leaf`, a menu entry and "Open with" for EPUB and PDF. What those files open with by default is left as it was. There is one Leaf at a time: starting it again brings its window forward, and a book opened with it from the file manager goes to the Leaf that is running.
-- [x] App icon: a leaf, the page colour on the accent green. On the phone "Leaf test" has the same leaf on grey. The phone now shows the library's own colour while the app starts, not white.
+- [x] Linux bundle with a desktop entry: `tool/install_desktop.sh` builds Feather and installs it under `~/.local`, with the command `leaf`, a menu entry and "Open with" for EPUB and PDF. What those files open with by default is left as it was. There is one Feather at a time: starting it again brings its window forward, and a book opened with it from the file manager goes to the Feather that is running.
+- [x] App icon: a leaf, the page colour on the accent green. On the phone "Feather test" has the same leaf on grey. The phone now shows the library's own colour while the app starts, not white.
 - [x] Measure every target in section 3 on the phone (2026-12-04): all met, but for the JPEG 2000 scan's five to eight seconds to sharp pages, which the picture of the last screen covers
-- [x] On the phone: Leaf 1.0.0 with its own signature has taken the place of the one signed with the debug key, and has its books back by syncing
+- [x] On the phone: Feather 1.0.0 with its own signature has taken the place of the one signed with the debug key, and has its books back by syncing
+
+### M7. A design, and the name Feather
+
+Asked for by the owner on 2026-12-04, once everything worked: the app had next to no design, and should have a name that says lightweight.
+
+- [x] The name is Feather, in everything the owner sees: on the screens, the phone's app list, the desktop's menu, the window, the command. What is out of sight keeps the first name, so that nothing had to be installed afresh: the app's id, its folders, the `leaf` in the code and in the setup code.
+- [x] Two looks drawn with the owner's books, "paper and ink" and "clean and modern"; the owner chose the first (section 14)
+- [x] "Continue reading": the book read last sits at the top of the library with its cover, name, writer and percentage. The owner had first wanted covers only.
+- [x] The icon is a feather
+- [ ] Phone: how the covers scroll now that they have shadows, measured before the new look is installed there
+- [ ] Installed on both devices
 
 ## 11. Risks
 
@@ -360,7 +371,7 @@ Each milestone ends with something usable and a measurement on the phone against
 | The Google endpoint is unofficial. Readest's code notes that Google refused its Rust network client on Android | Translation could stop working without notice | Test from the phone in M0; cache results; Gemini as fallback |
 | EPUB files vary more than the ten surveyed | A book shows plainly or wrongly | Parser tests run against all the owner's EPUBs; unknown content falls back to plain text |
 | Very long paragraphs are laid out in one piece. The longest in the owner's EPUBs has 7,454 characters. | A hitch when one scrolls into view | Measured in M1 with a made-up book: paragraphs of 3,000 and 6,000 characters each cost at most one frame of 23 ms as they scrolled in. Nothing to do unless a book with far longer ones turns up. |
-| Scanned PDFs rely on recognised text | Selection picks up wrong or broken words | Nothing to fix in Leaf; noted so it is not mistaken for a bug |
+| Scanned PDFs rely on recognised text | Selection picks up wrong or broken words | Nothing to fix in Feather; noted so it is not mistaken for a bug |
 | B2 keeps every old version of a file | Stored size grows quietly | Lifecycle setting in section 6 |
 | Downloads from B2 are free up to three times what is stored, each month. What happens beyond that on an account without a card is not known. | Fetching the whole library to a device a fourth time in one month might be refused | A device fetches each book once. To keep in mind before the phone app is installed afresh several times in a month. |
 | The newest place wins by the two devices' own clocks | A device whose clock is wrong could take the place of the other, or lose its own | Both set their clocks from the network, and "Undo" is the way out. A clock more than 15 minutes off is refused by the storage, and the page for syncing says so. |
@@ -371,7 +382,8 @@ Each milestone ends with something usable and a measurement on the phone against
 
 | Topic | Decision |
 |---|---|
-| Name | Leaf |
+| Name | Feather, since 2026-12-04. It was Leaf before, and still is wherever nobody looks: the app's id, its folders, the code |
+| Design | Paper and ink: warm page tones, titles in the reading font, covers that lie on the page like books (section 14) |
 | Users | One person, personal use, designed for that person's comfort |
 | Platforms | Linux desktop and Android only |
 | Formats | EPUB and PDF |
@@ -391,29 +403,31 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
-0. **Design and name (2026-12-04).** The owner likes the app and finds it has next to no design, which is so: it had colours, two faces and spacing. Asked for: a design, a "continue reading" place at the top of the library, and a name that says lightweight. The name is **Feather**, in everything the owner sees; what is hidden (the app's id, its folders, the `leaf` in the code) stays, so that nothing has to be installed afresh. Two looks are drawn on the branch `design`, "paper" and "modern", and pictures of both with the owner's books are in `~/Projects/leaf-design`. Waiting for the owner to choose; then the other look goes, the icon becomes a feather, and the phone is measured again, since covers with shadows are new.
-
-1. **Name.** Checked on 2026-12-04: the name is taken more than once among e-book readers. There is "Leaf: eBook Reader" for iOS, which also opens EPUB and PDF and syncs, "OpenLeaf" on Google Play, and "Leaf & Spine". It only matters if the app is published; then it wants another name, or a second word.
+1. **Name check.** The app was called Leaf at first, a name that is taken more than once among e-book readers ("Leaf: eBook Reader" for iOS, "OpenLeaf" on Google Play, "Leaf & Spine"). "Feather" has not been checked. It only matters if the app is published.
 
 ## 14. Design reference
 
-The colours, fonts and radii come from the concept screens (`E-book reader concept screens.html`). The layouts in that file are replaced by section 8.
+The design is "paper and ink", which the owner chose on 2026-12-05 over a cooler, flatter one, from pictures of both with the owner's own books. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
 
 | Token | Light | Dark |
 |---|---|---|
-| Background | `#F5F6F4` | `#121513` |
-| Reading surface | `#FBFAF7` | `#121513` |
-| Card or panel | `#FFFFFF` | `#1B1F1D` |
-| Border | `#DDE0DB` | `#2A302C` |
-| Text | `#1A1D1B` | `#E8EBE7` |
-| Secondary text | `#515953` | `#A3ABA5` |
-| Accent | `#0E6B5B` | `#5CC4AE` |
-| Selected text background | `#CFE5DF` | `#1F4A42` |
+| Background | `#F3EFE6` | `#171511` |
+| Reading surface | `#FAF7F0` | `#1A1814` |
+| Card or panel | `#FFFDF9` | `#24211B` |
+| Border | `#E2DACB` | `#37322A` |
+| Text | `#2B2723` | `#ECE5D8` |
+| Secondary text | `#6E665B` | `#A79E90` |
+| Accent | `#2F5D50` | `#9CCFB4` |
+| Selected text background | `#D7E5DB` | `#2B4339` |
 
-- Interface font: Inter, 14 px base.
+- Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation. Everything else is in Inter, 14 px base.
 - Reading font: Literata, 18 to 19 px, line height about 1.65.
-- Corner radius: 10 px on controls, 14 px on cards.
+- Corner radius: 10 px on controls, 14 px on cards, 3 px on covers.
+- Covers lie on the page like books: a soft shadow under them and a fold where the spine would be. On the dark page, where a shadow does not show, they have a fine edge.
+- A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, always the same for the same book, with a thin frame, the title and the writer.
 - Touch targets at least 44 px.
-- Library: cover grid only, covers at a 2:3 ratio, three columns on the phone.
+- Library: the book being read at the top, then the covers at a 2:3 ratio, three columns on the phone.
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone.
+- The icon is a feather, the page colour on the accent green; "Feather test" has it on grey.
+- `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

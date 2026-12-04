@@ -4,9 +4,9 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
-// There is one Leaf at a time. Starting it again brings the window that is
-// there to the front, and a book opened with Leaf from the file manager goes
-// to the Leaf that is running: its path is passed to the Dart side
+// There is one Feather at a time. Starting it again brings the window that is
+// there to the front, and a book opened with Feather from the file manager goes
+// to the Feather that is running: its path is passed to the Dart side
 // (lib/app/incoming.dart), which adds the book to the library and opens it.
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -45,7 +45,7 @@ static void my_application_activate(GApplication* application) {
   // gtk_header_bar_set_show_close_button(header_bar, TRUE);
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
-  gtk_window_set_title(window, "Leaf");
+  gtk_window_set_title(window, "Feather");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -76,7 +76,7 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
-// Implements GApplication::open: books opened with Leaf while it is running.
+// Implements GApplication::open: books opened with Feather while it is running.
 static void my_application_open(GApplication* application,
                                 GFile** files,
                                 gint n_files,
@@ -113,7 +113,7 @@ static gboolean my_application_local_command_line(GApplication* application,
   // What comes after the binary's name: the books to open, if any.
   gchar** given = *arguments + 1;
   if (g_application_get_is_remote(application)) {
-    // Leaf is running already. It is handed the books, or just brought to
+    // Feather is running already. It is handed the books, or just brought to
     // the front, and this process is done.
     guint count = g_strv_length(given);
     if (count == 0) {

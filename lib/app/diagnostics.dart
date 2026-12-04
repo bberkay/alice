@@ -71,6 +71,9 @@ class Diagnostics {
   /// How far the text of the book on screen has scrolled. Set by the reader.
   double Function()? position;
 
+  /// How far the library's covers have scrolled, for when no book is open.
+  double Function()? libraryPosition;
+
   /// Runs a whole sync. Set where the app is put together.
   Future<void> Function()? sync;
 
@@ -132,6 +135,12 @@ class Diagnostics {
       inbox = Directory(named);
     }
     log('FLAGS|${flags.join(',')}');
+    if (flags.contains('library')) {
+      // The covers are what is measured: every frame from now until the app
+      // is left, which is when the frames are written out.
+      record('library');
+      AppLifecycleListener(onHide: dump);
+    }
     final files = [
       for (final file in inbox.listSync().whereType<File>())
         if (file.path.toLowerCase().endsWith('.epub') || file.path.toLowerCase().endsWith('.pdf')) file,
@@ -230,7 +239,7 @@ class Diagnostics {
   }
 
   void _onFrame(Duration _) {
-    final now = position?.call() ?? 0;
+    final now = position?.call() ?? libraryPosition?.call() ?? 0;
     final last = _lastPosition;
     final work = _thisFrame;
     work.moved = last != null && now != last;

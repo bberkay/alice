@@ -7,7 +7,7 @@ book and to open one, and how evenly it scrolls under a finger.
 Which books are measured is said by size: --epub 1,mid --pdf 1,2,mid takes the
 largest EPUB and a middling one, and the two largest PDFs and a middling one.
 
-The diagnostics build is installed as its own app, "Leaf test", so the Leaf
+The diagnostics build is installed as its own app, "Feather test", so the Feather
 that is read with and its library are left alone. The phone has to be unlocked
 and stay awake. The books are copied to that app's own folder on the phone and
 stay in its library afterwards, for trying it by hand.
@@ -233,6 +233,42 @@ def measure_book(phone, path, width, height, first, only=None, flags=""):
     return result
 
 
+def measure_library(phone, width, height):
+    """Flicks and drags the library's covers up and down, in the library as it is, and says how evenly they moved."""
+    switches = f"{os.path.dirname(INBOX)}/flags.txt"
+    phone.shell(f"echo library > {switches}")
+    try:
+        android = phone.start()
+        first = phone.wait_for(r"^FIRST_FRAME\|", 30)
+        if first is None or phone.wait_for(r"^RECORDING\|library", 15) is None:
+            return {"error": "the app did not start: " + phone.trouble()}
+        time.sleep(1.5)
+        x = width // 2
+        low, high = int(height * 0.76), int(height * 0.28)
+        phone.shell(
+            f"for i in 1 2 3; do input swipe {x} {low} {x} {high} 180; sleep 0.8; done; "
+            f"for i in 1 2 3; do input swipe {x} {high} {x} {low} 180; sleep 0.8; done; "
+            f"for i in 1 2 3; do input swipe {x} {low} {x} {high} 1000; done; "
+            f"for i in 1 2 3; do input swipe {x} {high} {x} {low} 1000; done"
+        )
+        time.sleep(1.0)
+        # Leaving the app is what makes it write the frames out.
+        phone.shell("input keyevent KEYCODE_HOME")
+        if phone.wait_for(r"^END\|library\|", 60) is None:
+            return {"error": "nothing was written"}
+        lines = phone.log_lines()
+        base = next(line for line in lines if line.startswith("BASE|library|")).split("|")
+        shift = (int(base[3]) - int(base[2])) / 1000
+        frames = [(v / 1000, b / 1000, r / 1000, t / 1000) for v, b, r, t in chunks(lines, "DATA", "library")]
+        positions = [(t / 1000 + shift, y) for t, y in chunks(lines, "POS", "library")]
+        stats = statistics(positions, frames)
+        stats["start_ms"] = {"android": android, "first_frame": float(first.split("|")[1])}
+        stats["slow_frames"] = [line.split("|", 2)[2] for line in lines if line.startswith("SLOW|library|")]
+        return stats
+    finally:
+        phone.shell(f"rm -f {switches}")
+
+
 def measure_in_place(phone, width, height, tile, pdf, only=None, flags=""):
     """Measures the book whose cover is at [tile] in the library as it is. Nothing is cleared."""
     switches = f"{os.path.dirname(INBOX)}/flags.txt"
@@ -317,6 +353,7 @@ def main():
     parser.add_argument("--books-only", action="store_true", help="skip adding every book and timing the start")
     parser.add_argument("--tile", default="", help="measure the book whose cover is at X,Y on the screen, in the library as it is")
     parser.add_argument("--tile-is-pdf", action="store_true", help="the book at --tile is a PDF")
+    parser.add_argument("--library", action="store_true", help="measure the scrolling of the covers, in the library as it is")
     arguments = parser.parse_args()
 
     phone = Phone(arguments.serial)
@@ -343,6 +380,9 @@ def main():
     print(phone.adb("install", "-r", APK).strip().splitlines()[-1])
 
     width, height = phone.size()
+    if arguments.library:
+        print(json.dumps(measure_library(phone, width, height)))
+        return
     if arguments.tile:
         tile = tuple(int(part) for part in arguments.tile.split(","))
         only = set(filter(None, arguments.patterns.split(",")))

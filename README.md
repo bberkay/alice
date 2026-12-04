@@ -1,17 +1,20 @@
-# Leaf
+# Feather
 
 A personal e-book reader for Linux and Android. It opens EPUB and PDF files,
 keeps the books and the reading place the same on both devices, and
 translates selected text.
 
-`PLAN.md` describes what Leaf is and how it was built. `measurements/` holds
+`PLAN.md` describes what Feather is and how it was built. `measurements/` holds
 what was measured on the phone at the end of each step, and `probe/` the tests
 that were run on the phone and the desktop before building started.
 
+The app was called Leaf at first, and still is wherever nobody looks: in its
+id, in the names of its folders, in the code.
+
 ## Installing
 
-**On the desktop**, `tool/install_desktop.sh` builds Leaf and puts it in
-`~/.local/lib/leaf`, with the command `leaf`, an entry in the menu and its
+**On the desktop**, `tool/install_desktop.sh` builds Feather and puts it in
+`~/.local/lib/feather`, with the command `feather`, an entry in the menu and its
 icon. It offers itself for EPUB and PDF files under "Open with" and leaves
 alone what they open with by default. Run it again to update;
 `tool/install_desktop.sh --remove` takes all of it away. The library and the
@@ -31,7 +34,7 @@ signed with the same key as the app it has, so the key is worth keeping.
 
 ## Syncing
 
-Books and places are kept in a bucket that speaks the S3 protocol; Leaf was
+Books and places are kept in a bucket that speaks the S3 protocol; Feather was
 built against Backblaze B2. Make a private bucket and a key limited to it, and
 write them to `~/.config/leaf/b2.json`, readable by you alone:
 
@@ -62,7 +65,7 @@ tool/headless.sh script.txt               # the real app out of sight, playing a
 python3 -I tool/measure_phone.py --help   # the real app on the phone, timed
 ```
 
-The icon is drawn in `assets/icon/leaf.svg`; `tool/make_icons.sh` makes the
+The icon is drawn in `assets/icon/feather.svg`; `tool/make_icons.sh` makes the
 phone's plain icons from it.
 
 ## Licence

@@ -32,7 +32,7 @@ void writeParsedBook(Directory folder, ParsedBook book) {
 }
 
 /// The index of the parsed book in [folder], or null if there is none that
-/// this version of Leaf can read.
+/// this version of Feather can read.
 BookIndex? readBookIndex(Directory folder) {
   try {
     final json = jsonDecode(File('${folder.path}/index.json').readAsStringSync()) as Map<String, dynamic>;

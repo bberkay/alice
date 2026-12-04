@@ -1,6 +1,6 @@
-// Pictures of the whole app in each of its looks, with the owner's own books
-// in the library: for choosing between looks, and for seeing a change of
-// design whole. They show covers and book text, so they go to a folder
+// Pictures of the whole app with the owner's own books in the library, light
+// and dark, on the phone and on the desktop: for seeing a change of design
+// whole. They show covers and book text, so they go to a folder
 // outside the repository, named by LEAF_SHOTS. Skipped without it.
 //
 //   LEAF_SHOTS=/tmp/design flutter test test/visual/design_test.dart
@@ -9,7 +9,6 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/settings.dart';
-import 'package:leaf/app/theme.dart';
 import 'package:leaf/book/model.dart';
 import 'package:leaf/library/library.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,12 +31,11 @@ void main() {
   /// cover, one of the owner's a third read. Returns that one.
   Future<(TestApp, BookMeta)> start(
     WidgetTester tester,
-    ({Size size, double pixelRatio}) screen,
-    Look look, {
+    ({Size size, double pixelRatio}) screen, {
     required bool dark,
   }) async {
     useScreen(tester, screen);
-    final app = TestApp.create(look: look);
+    final app = TestApp.create();
     addTearDown(app.dispose);
     if (dark) app.settings.theme = ThemeChoice.dark;
     app.translator
@@ -80,67 +78,65 @@ void main() {
   }
 
   if (skip) {
-    test('pictures of the looks', skip: "set LEAF_SHOTS to a folder, with the owner's books in ~/Books", () {});
+    test('pictures of the design', skip: "set LEAF_SHOTS to a folder, with the owner's books in ~/Books", () {});
     return;
   }
 
-  for (final look in [Look.paper, Look.modern]) {
-    for (final dark in [false, true]) {
-      final name = '${look.name}-${dark ? 'dark' : 'light'}';
+  for (final dark in [false, true]) {
+    final name = dark ? 'dark' : 'light';
 
-      testWidgets('$name on the phone', (tester) async {
-        // Tests draw shadows as hard edges unless told otherwise, and here
-        // the shadows are part of what is being looked at.
-        debugDisableShadows = false;
-        final (app, reading) = await start(tester, phone, look, dark: dark);
-        await app.shoot(tester, '$shots/$name-phone-library.png');
+    testWidgets('$name on the phone', (tester) async {
+      // Tests draw shadows as hard edges unless told otherwise, and here
+      // the shadows are part of what is being looked at.
+      debugDisableShadows = false;
+      final (app, reading) = await start(tester, phone, dark: dark);
+      await app.shoot(tester, '$shots/$name-phone-library.png');
 
-        await tester.tap(find.byKey(ValueKey(reading.hash)));
-        await app.settle(tester, const Duration(milliseconds: 600));
-        await app.settle(tester);
-        await app.shoot(tester, '$shots/$name-phone-page.png');
-        await tester.tapAt(const Offset(180, 400));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 300));
-        await app.shoot(tester, '$shots/$name-phone-bar.png');
-        await tester.tapAt(const Offset(180, 400));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(ValueKey(reading.hash)));
+      await app.settle(tester, const Duration(milliseconds: 600));
+      await app.settle(tester);
+      await app.shoot(tester, '$shots/$name-phone-page.png');
+      await tester.tapAt(const Offset(180, 400));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/$name-phone-bar.png');
+      await tester.tapAt(const Offset(180, 400));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 300));
 
-        // A word marked with the mouse, which brings no menu of the phone's
-        // own with it: the picture is of Leaf's part.
-        await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 700));
-        await app.shoot(tester, '$shots/$name-phone-translation.png');
-        await tester.tapAt(const Offset(180, 120));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
+      // A word marked with the mouse, which brings no menu of the phone's
+      // own with it: the picture is of Feather's part.
+      await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await app.shoot(tester, '$shots/$name-phone-translation.png');
+      await tester.tapAt(const Offset(180, 120));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
-        await app.back(tester);
-        await tester.tap(find.byTooltip('Settings'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await app.shoot(tester, '$shots/$name-phone-settings.png');
-        debugDisableShadows = true;
-      });
+      await app.back(tester);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/$name-phone-settings.png');
+      debugDisableShadows = true;
+    });
 
-      testWidgets('$name on the desktop', (tester) async {
-        debugDisableShadows = false;
-        final (app, reading) = await start(tester, desktop, look, dark: dark);
-        await app.shoot(tester, '$shots/$name-desktop-library.png');
+    testWidgets('$name on the desktop', (tester) async {
+      debugDisableShadows = false;
+      final (app, reading) = await start(tester, desktop, dark: dark);
+      await app.shoot(tester, '$shots/$name-desktop-library.png');
 
-        await tester.tap(find.byKey(ValueKey(reading.hash)));
-        await app.settle(tester, const Duration(milliseconds: 600));
-        await app.settle(tester);
-        await tester.tapAt(const Offset(640, 400));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pump(const Duration(milliseconds: 300));
-        await app.shoot(tester, '$shots/$name-desktop-bar.png');
-        debugDisableShadows = true;
-      });
-    }
+      await tester.tap(find.byKey(ValueKey(reading.hash)));
+      await app.settle(tester, const Duration(milliseconds: 600));
+      await app.settle(tester);
+      await tester.tapAt(const Offset(640, 400));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 300));
+      await app.shoot(tester, '$shots/$name-desktop-bar.png');
+      debugDisableShadows = true;
+    });
   }
 }

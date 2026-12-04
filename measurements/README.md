@@ -1,6 +1,6 @@
 # Measurements on the phone
 
-Made with `tool/measure_phone.py`, which installs the measuring build as its own app ("Leaf test"), adds books to it and plays scripted swipes. The files here hold sizes and times, never titles or text.
+Made with `tool/measure_phone.py`, which installs the measuring build as its own app ("Feather test"), adds books to it and plays scripted swipes. The files here hold sizes and times, never titles or text.
 
 The phone: G301, Android 11, 720 by 1560 at 60 Hz, PowerVR GE8320.
 
@@ -10,7 +10,7 @@ The phone: G301, Android 11, 720 by 1560 at 60 Hz, PowerVR GE8320.
 
 | Measure | Result |
 |---|---|
-| Cold start, ten books in the library | 539 to 558 ms as Android counts it; Leaf's first frame 190 to 200 ms after its own start |
+| Cold start, ten books in the library | 539 to 558 ms as Android counts it; Feather's first frame 190 to 200 ms after its own start |
 | Adding a book | 0.30 to 0.94 seconds each; all ten were added |
 | Opening a book, from the tap to the text on screen | 133 and 177 ms the first time after the app starts; 29 to 40 ms after that |
 | Slow drags, the way a page is read | 99.6 and 99.8 of 100 refreshes got a frame while the text moved |
@@ -59,7 +59,7 @@ Twenty books, ten of each kind, shown as a grid of covers. Measured by hand with
 
 | Measure | Result |
 |---|---|
-| Cold start to the grid | 630 to 637 ms as Android counts it; Leaf's first frame 195 to 205 ms after its own start |
+| Cold start to the grid | 630 to 637 ms as Android counts it; Feather's first frame 195 to 205 ms after its own start |
 | The first frame of the grid | 11 to 13 ms of building, 35 to 41 ms of drawing |
 | Slow frames in six swipes up and down the grid | three, of 17, 19 and 38 ms |
 | Making the twenty covers, once, after the update that brought them | about half a minute in the background; during it the start took 0.72 seconds and two frames of a swipe took about 100 ms |
@@ -117,13 +117,13 @@ All of it ran in the isolate that syncing has to itself.
 
 ### On the phone
 
-"Leaf test" was given a folder of its own in the bucket, which was deleted afterwards. Its library is the twenty books, 81 MB.
+"Feather test" was given a folder of its own in the bucket, which was deleted afterwards. Its library is the twenty books, 81 MB.
 
 | Measure | Result |
 |---|---|
 | The phone sending its whole library over Wi-Fi | about 35 s |
 | A sync with nothing to settle | 0.3 to 0.7 s, now and then over 1 s |
-| The real Leaf, new on the phone: the desktop's four books, 20 MB | covers after 3 s, every book within 28 s |
+| The real Feather, new on the phone: the desktop's four books, 20 MB | covers after 3 s, every book within 28 s |
 | Back in the app with a book open and a newer place in the storage | the page had moved 0.5 s later, with the offer to undo |
 | Taking that offer | back where the phone was, and that place sent as the newest |
 
@@ -142,7 +142,7 @@ Taken together the runs with syncing on average 99.2 and those with it off 99.5,
 
 Since these runs the sync at opening is left out when one ran in the 20 seconds before, as it had in every run here: the app coming to the front has synced already.
 
-The runs moved the places of six books in "Leaf test", four of them not meant to be touched: the cover that is tapped is found by its position, and the order of the covers changes as books are read. Two were put back exactly, from the versions the bucket still had, and two by what the same drags had moved the others, to within a third of a page. From now on such runs keep to the first cover, which stays first.
+The runs moved the places of six books in "Feather test", four of them not meant to be touched: the cover that is tapped is found by its position, and the order of the covers changes as books are read. Two were put back exactly, from the versions the bucket still had, and two by what the same drags had moved the others, to within a third of a page. From now on such runs keep to the first cover, which stays first.
 
 ## M6: the finished app, 2026-12-04
 
@@ -163,4 +163,4 @@ The one miss is the known one: the JPEG 2000 scan takes five to eight seconds to
 
 Never waiting on the network could not be played on the phone, whose only link to the desktop is its Wi-Fi. On the desktop, with a storage that never answers, the first frame came after 25 to 35 ms and a book opened in 33 to 41 ms, the same as without syncing (32 to 35 ms and 32 to 36 ms); the sync gave up after 8 seconds, behind the app. With a storage whose name leads nowhere it gave up after 14 ms.
 
-Also played on the desktop, out of sight: Leaf started a second time while it ran left the first as the only one and was gone after 22 ms; started with a book, it handed the book to the one that ran, which added and opened it, and the book's file was left where it was.
+Also played on the desktop, out of sight: Feather started a second time while it ran left the first as the only one and was gone after 22 ms; started with a book, it handed the book to the one that ran, which added and opened it, and the book's file was left where it was.

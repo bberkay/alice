@@ -183,7 +183,7 @@ class _Content extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(result.text, style: titleStyle(Look.of(context), 17, colors.text, weight: 500, height: 1.4)),
+        Text(result.text, style: titleStyle(17, colors.text, weight: 500, height: 1.4)),
         for (final meanings in result.meanings)
           Padding(
             padding: const EdgeInsets.only(top: 8),

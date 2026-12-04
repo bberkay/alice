@@ -1,23 +1,30 @@
 #!/bin/sh
-# Builds Leaf and puts it where the desktop finds it:
+# Builds Feather and puts it where the desktop finds it:
 #
-#   ~/.local/lib/leaf                   the app itself
-#   ~/.local/bin/leaf                   the command
+#   ~/.local/lib/feather                the app itself
+#   ~/.local/bin/feather                the command
 #   ~/.local/share/applications/...     its entry in the menu, and in "Open with" for EPUB and PDF files
 #   ~/.local/share/icons/hicolor/...    its icon
 #
 # Run it again to update. "tool/install_desktop.sh --remove" takes all of it
 # away. Either way the library and the settings stay where they are, in
-# ~/.local/share/io.github.bberkay.leaf and ~/.config/leaf.
+# ~/.local/share/io.github.bberkay.leaf and ~/.config/leaf. Those still carry
+# the app's first name, Leaf, as everything out of sight does.
 set -eu
 
 id="io.github.bberkay.leaf"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
-app="$HOME/.local/lib/leaf"
-launcher="$HOME/.local/bin/leaf"
+app="$HOME/.local/lib/feather"
+launcher="$HOME/.local/bin/feather"
 entry="$data/applications/$id.desktop"
 icons="$data/icons/hicolor"
+
+# What was installed while the app was called Leaf goes, whichever way.
+forget_leaf() {
+  rm -rf "$HOME/.local/lib/leaf"
+  if [ -L "$HOME/.local/bin/leaf" ]; then rm -f "$HOME/.local/bin/leaf"; fi
+}
 
 # Tells the desktop that its menu and its icons have changed.
 refresh() {
@@ -29,13 +36,14 @@ refresh() {
 if [ "${1:-}" = "--remove" ]; then
   rm -rf "$app"
   rm -f "$launcher" "$entry" "$icons/scalable/apps/$id.svg" "$icons/256x256/apps/$id.png"
+  forget_leaf
   refresh
-  echo "Leaf is removed. Its library and its settings were left alone."
+  echo "Feather is removed. Its library and its settings were left alone."
   exit 0
 fi
 
-# What EPUB and PDF files open with now. Leaf offers itself for them, but a
-# new entry in the reader's own folder would also quietly take the place of
+# What EPUB and PDF files open with now. Feather offers itself for them, but
+# a new entry in the reader's own folder would also quietly take the place of
 # the program they open with, where none was ever chosen outright.
 opens_with() { xdg-mime query default "$1" 2> /dev/null || true; }
 epub_before="$(opens_with application/epub+zip)"
@@ -47,27 +55,28 @@ if ! command -v "$flutter" > /dev/null; then flutter=flutter; fi
 
 mkdir -p "$HOME/.local/lib" "$HOME/.local/bin" "$data/applications" "$icons/scalable/apps" "$icons/256x256/apps"
 
-# Beside the old one first and then in its place: a Leaf that is running
+# Beside the old one first and then in its place: a Feather that is running
 # carries on with what it has, and the next start is the new one.
 rm -rf "$app.new" "$app.old"
 cp -a "$here/build/linux/x64/release/bundle" "$app.new"
 if [ -e "$app" ]; then mv "$app" "$app.old"; fi
 mv "$app.new" "$app"
 rm -rf "$app.old"
-ln -sfn "$app/leaf" "$launcher"
+ln -sfn "$app/feather" "$launcher"
+forget_leaf
 
-cp "$here/assets/icon/leaf.svg" "$icons/scalable/apps/$id.svg"
+cp "$here/assets/icon/feather.svg" "$icons/scalable/apps/$id.svg"
 if command -v rsvg-convert > /dev/null; then
-  rsvg-convert -w 256 -h 256 "$here/assets/icon/leaf.svg" -o "$icons/256x256/apps/$id.png"
+  rsvg-convert -w 256 -h 256 "$here/assets/icon/feather.svg" -o "$icons/256x256/apps/$id.png"
 fi
 
 cat > "$entry" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Leaf
+Name=Feather
 GenericName=E-book Reader
 Comment=Read EPUB and PDF books
-Exec="$app/leaf" %f
+Exec="$app/feather" %f
 Icon=$id
 Terminal=false
 Categories=Office;Viewer;
@@ -87,4 +96,4 @@ keep() {
 keep application/epub+zip "$epub_before"
 keep application/pdf "$pdf_before"
 
-echo "Leaf is installed: in the menu, and as the command \"leaf\"."
+echo "Feather is installed: in the menu, and as the command \"feather\"."

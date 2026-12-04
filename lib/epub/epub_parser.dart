@@ -1,4 +1,4 @@
-/// Reads an EPUB file into Leaf's own form: chapters of blocks, a table of
+/// Reads an EPUB file into Feather's own form: chapters of blocks, a table of
 /// contents and the images.
 library;
 
@@ -183,7 +183,7 @@ class _EpubParser {
   }
 
   /// Books with copy protection have their text scrambled. Scrambled fonts
-  /// alone are harmless, since Leaf does not use a book's fonts.
+  /// alone are harmless, since Feather does not use a book's fonts.
   void _refuseIfProtected() {
     final encryption = _textOrNull('META-INF/encryption.xml');
     if (encryption == null) return;

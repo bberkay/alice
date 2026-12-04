@@ -351,7 +351,7 @@ class Library extends ChangeNotifier {
   }
 
   /// Opens an EPUB for reading, parsing it again first if its parsed form is
-  /// missing or was made by an older version of Leaf. A PDF needs no opening:
+  /// missing or was made by an older version of Feather. A PDF needs no opening:
   /// it is read straight from its file.
   Future<OpenBook> open(BookMeta meta) async {
     final folder = paths.parsedFolder(meta.hash);
@@ -382,7 +382,7 @@ class Library extends ChangeNotifier {
   }
 }
 
-/// Takes an EPUB apart into Leaf's own form, in a background isolate, unless
+/// Takes an EPUB apart into Feather's own form, in a background isolate, unless
 /// that has been done. Returns a message for the reader if it cannot be.
 Future<String?> _parse(AppPaths paths, BookMeta meta) {
   final folder = paths.parsedFolder(meta.hash);
@@ -437,7 +437,7 @@ bool isPdf(List<int> start) {
 }
 
 /// Runs in a background isolate. Returns the new book's details as JSON, or
-/// a message for the reader if the file is not a book Leaf can open.
+/// a message for the reader if the file is not a book Feather can open.
 ///
 /// A book whose details are here already keeps them: they may have come from
 /// the other device ahead of the file. A book that was removed is added

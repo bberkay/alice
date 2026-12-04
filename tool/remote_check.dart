@@ -24,7 +24,7 @@ Future<void> main(List<String> arguments) async {
   final tag = Random().nextInt(1 << 30).toRadixString(36);
   final small = 'check/$tag.txt';
   final large = 'check/$tag.bin';
-  final words = utf8.encode('Leaf was here at ${DateTime.now().toUtc().toIso8601String()}. Çok güzel.');
+  final words = utf8.encode('Feather was here at ${DateTime.now().toUtc().toIso8601String()}. Çok güzel.');
   final watch = Stopwatch()..start();
   String took() {
     final time = watch.elapsedMilliseconds;
