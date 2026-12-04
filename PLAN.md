@@ -47,16 +47,16 @@ The owner does not read or maintain the code. Claude builds and maintains all of
 
 ## 3. Responsiveness targets
 
-The targets are measured on the phone at the end of every milestone, and a miss is treated as a bug. The last column is what the phone did at the end of M1, with EPUBs (`measurements/README.md`).
+The targets were measured on the phone at the end of every milestone, and a miss was treated as a bug. The last column is what the finished app did on 2026-12-04, in a library of twenty books with syncing on (`measurements/README.md`, `measurements/m6.json`).
 
-| Measure | Target on the phone | Measured in M1 |
+| Measure | Target on the phone | Measured at the end (M6) |
 |---|---|---|
-| Cold start to library | About 1 second | 0.63 to 0.64 seconds to the grid of twenty covers (M3) |
-| Open a book at the saved place | Under 0.5 seconds | EPUB: 0.13 to 0.18 seconds the first time after the app starts, 0.03 to 0.04 after that. PDF (M2): the last screen is shown within 0.1; sharp pages after 0.2 to 0.6 for text, 0.7 to 1.1 for the largest scan, 3 to 7 for the one JPEG 2000 scan |
-| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 99.6 to 100 of 100, longest wait 33 ms. PDF (M2): 98.6 to 100, longest wait 33 ms |
-| Response to a tap | Under 0.1 seconds | Not measured on its own yet |
-| Translation appears | Under 1 second on a normal connection, instant from the cache | M4 |
-| Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it | M5 |
+| Cold start to library | About 1 second | 0.65 to 0.67 seconds to the grid of twenty covers |
+| Open a book at the saved place | Under 0.5 seconds | EPUB: 0.16 to 0.17 seconds the first time after the app starts, 0.03 to 0.04 after that. PDF: the last screen is shown within 0.05; sharp pages after 0.4 to 0.7 for an ordinary PDF, 4.7 to 8.0 for the one JPEG 2000 scan, which is the known exception (section 11) |
+| Scrolling, EPUB and PDF | No visible stutter: at least 95 of 100 frames on time in a scripted scroll, none over 50 ms | EPUB: 98.7 to 100 of 100, longest wait 33 ms. PDF: 98.6 to 100, longest wait 49 ms |
+| Response to a tap | Under 0.1 seconds | 0.06 to 0.07 seconds from the finger leaving the page to the bar starting to move |
+| Translation appears | Under 1 second on a normal connection, instant from the cache | 0.2 and 0.7 seconds for two words; at once from the cache |
+| Waiting on the network | Never: the app opens from what is on the device, and sync runs behind it | With a storage that never answers, on the desktop, starting and opening a book took as long as without syncing; the sync gave up behind the app after 8 seconds |
 
 How Leaf stays fast:
 
@@ -132,7 +132,8 @@ Installed on 2026-12-02 under the home directory, without sudo. Together with th
 | `LEAF_SHOTS=<folder> flutter test test/visual` | Pictures of every one of the owner's EPUBs in the reader, phone-sized and desktop-sized, for looking at. They show book text, so the folder is outside the repository. |
 | `tool/headless.sh` | Runs the real desktop app out of sight, in a KWin without a screen, and plays a script of waits, mouse moves, wheel notches, taps, syncs and pictures. No window appears on the desktop in use. With `LEAF_DATA` and `LEAF_DEVICE` two such runs stand in for the two devices. |
 | `tool/remote_check.dart` | Tries the storage named in a connection file: writes, lists, reads, sends and fetches a file, and removes what it wrote. |
-| `tool/bucket.dart` | Says what the bucket holds under a prefix, folder by folder, and deletes it if told to: for clearing away what a trial put there. |
+| `tool/bucket.dart` | Says what the bucket holds under a prefix, folder by folder, deletes it if told to, and carries single files there and back: for clearing away what a trial put there, and for the copy of the signing key. |
+| `tool/install_desktop.sh` | Builds Leaf and installs it on the desktop, or removes it. |
 | `tool/measure_phone.py` | Installs the measuring build on the phone as its own app, "Leaf test", adds books to it, and times starting, adding, opening and scrolling. The Leaf that is read with is not touched. |
 
 A build measures itself only when it is made with `--dart-define=LEAF_DIAGNOSTICS=true`; the normal build has none of that code.
@@ -340,10 +341,11 @@ Each milestone ends with something usable and a measurement on the phone against
 ### M6. Finish
 
 - [x] Signed release APK (2026-12-04): version 1.0.0, signed with a key of Leaf's own, made on the desktop and kept in `~/.config/leaf/signing`, outside the repository. "Leaf test" keeps the debug key.
-- [ ] The signing key backed up somewhere besides the desktop
+- [x] The signing key backed up besides the desktop: a copy of the key and of what opens it is in the owner's bucket, under `keys/`, as the owner chose. `tool/bucket.dart` fetches it back. Syncing leaves that folder alone.
 - [x] Linux bundle with a desktop entry: `tool/install_desktop.sh` builds Leaf and installs it under `~/.local`, with the command `leaf`, a menu entry and "Open with" for EPUB and PDF. What those files open with by default is left as it was. There is one Leaf at a time: starting it again brings its window forward, and a book opened with it from the file manager goes to the Leaf that is running.
 - [x] App icon: a leaf, the page colour on the accent green. On the phone "Leaf test" has the same leaf on grey. The phone now shows the library's own colour while the app starts, not white.
-- [ ] Measure every target in section 3 on the phone
+- [x] Measure every target in section 3 on the phone (2026-12-04): all met, but for the JPEG 2000 scan's five to eight seconds to sharp pages, which the picture of the last screen covers
+- [x] On the phone: Leaf 1.0.0 with its own signature has taken the place of the one signed with the debug key, and has its books back by syncing
 
 ## 11. Risks
 

@@ -143,3 +143,24 @@ Taken together the runs with syncing on average 99.2 and those with it off 99.5,
 Since these runs the sync at opening is left out when one ran in the 20 seconds before, as it had in every run here: the app coming to the front has synced already.
 
 The runs moved the places of six books in "Leaf test", four of them not meant to be touched: the cover that is tapped is found by its position, and the order of the covers changes as books are read. Two were put back exactly, from the versions the bucket still had, and two by what the same drags had moved the others, to within a third of a page. From now on such runs keep to the first cover, which stays first.
+
+## M6: the finished app, 2026-12-04
+
+Every target of the plan's section 3, on the phone, with the app as it is installed: version 1.0.0, in the library of twenty books, with syncing on. Each book was brought to the first cover and played there, and the places were put back afterwards through a sync, as the day before. The numbers are in `m6.json`.
+
+| Measure | Target | Result |
+|---|---|---|
+| Cold start to the grid of twenty covers, four times | about 1 s | 0.65, 0.66, 0.66, 0.67 s as Android counts it; the app's own first frame after 0.21 s |
+| Opening an EPUB at its place | under 0.5 s | 0.16 and 0.17 s the first time after the app starts; 0.03 to 0.04 s after that |
+| Opening a PDF at its place | under 0.5 s | the last screen within 0.02 to 0.05 s; sharp pages after 0.4 to 0.7 s, and after 4.7 to 8.0 s in the JPEG 2000 scan |
+| Scrolling an EPUB, two books, four ways each | 95 of 100 on time, no wait over 50 ms | 98.7 to 100; longest wait 18 to 33 ms |
+| Scrolling a PDF, two books, four ways each | the same | 98.6 to 100; longest wait 17 to 49 ms |
+| A PDF opened and left alone | the same place afterwards | kept, both books |
+| A tap on the page, six times | under 0.1 s | 57 to 68 ms until the bar starts to move |
+| Translating a word by a long press | under 1 s; at once from the cache | 0.23 s and 0.72 s; 0 ms for a word asked for before |
+
+The one miss is the known one: the JPEG 2000 scan takes five to eight seconds to turn sharp, during which the picture of its last screen is shown. The wait of 49 ms was one frame in one run of the 6.9 MB PDF, just inside the target.
+
+Never waiting on the network could not be played on the phone, whose only link to the desktop is its Wi-Fi. On the desktop, with a storage that never answers, the first frame came after 25 to 35 ms and a book opened in 33 to 41 ms, the same as without syncing (32 to 35 ms and 32 to 36 ms); the sync gave up after 8 seconds, behind the app. With a storage whose name leads nowhere it gave up after 14 ms.
+
+Also played on the desktop, out of sight: Leaf started a second time while it ran left the first as the only one and was gone after 22 ms; started with a book, it handed the book to the one that ran, which added and opened it, and the book's file was left where it was.

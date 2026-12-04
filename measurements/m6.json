@@ -1,0 +1,947 @@
+{
+ "device": "G301",
+ "date": "2026-12-04",
+ "note": "Measured in the library of twenty books as it stood, with syncing on, each book brought to the first cover and then played. The places were put back afterwards.",
+ "starts": [
+  {
+   "android_ms": 647,
+   "first_frame_ms": 214.1
+  },
+  {
+   "android_ms": 656,
+   "first_frame_ms": 213
+  },
+  {
+   "android_ms": 657,
+   "first_frame_ms": 213.2
+  },
+  {
+   "android_ms": 670,
+   "first_frame_ms": 207.5
+  }
+ ],
+ "tap_ms": [
+  57.4,
+  62.4,
+  68.1,
+  63,
+  66.1,
+  67
+ ],
+ "translation_ms": {
+  "first_word": 227,
+  "second_word": 722,
+  "first_word_again": 0
+ },
+ "books": [
+  {
+   "book": "an EPUB of 562 KB",
+   "format": "epub",
+   "flags": "",
+   "patterns": {
+    "read": {
+     "moving_frames": 508,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.8,
+     "longest_wait_ms": 32.7,
+     "travelled_px": 4665,
+     "frames": 518,
+     "slow_build": 1,
+     "slow_raster": 2,
+     "build_ms": {
+      "p50": 0.6,
+      "p90": 0.8,
+      "p99": 5.9,
+      "max": 93.7
+     },
+     "raster_ms": {
+      "p50": 6.2,
+      "p90": 7,
+      "p99": 10.1,
+      "max": 50.8
+     },
+     "slowest": [
+      [
+       93.7,
+       50.8
+      ],
+      [
+       0.8,
+       19
+      ],
+      [
+       0.6,
+       14.4
+      ]
+     ],
+     "open_ms": {
+      "total": 160.6,
+      "build": 93.7,
+      "raster": 50.8
+     },
+     "slow_frames": [
+      "93.7|50.8|still|7|2935|635|list built anew",
+      "0.8|19.0|moving|0|0|0|"
+     ]
+    },
+    "fling": {
+     "moving_frames": 451,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 24.7,
+     "travelled_px": 16759,
+     "frames": 485,
+     "slow_build": 1,
+     "slow_raster": 3,
+     "build_ms": {
+      "p50": 1.2,
+      "p90": 1.8,
+      "p99": 10.1,
+      "max": 19.7
+     },
+     "raster_ms": {
+      "p50": 8,
+      "p90": 9.8,
+      "p99": 16.1,
+      "max": 26.1
+     },
+     "slowest": [
+      [
+       1.2,
+       26.1
+      ],
+      [
+       19.7,
+       5.2
+      ],
+      [
+       8.6,
+       12.8
+      ]
+     ],
+     "open_ms": {
+      "total": 33.1,
+      "build": 19.7,
+      "raster": 5.2
+     },
+     "slow_frames": [
+      "19.7|5.2|still|6|2969|615|list built anew",
+      "2.1|18.4|moving|0|0|0|",
+      "1.2|26.1|moving|0|0|0|",
+      "1.1|16.7|moving|0|0|0|",
+      "1.3|16.3|moving|0|0|0|",
+      "1.1|16.0|moving|0|0|0|",
+      "1.1|16.1|moving|0|0|0|",
+      "1.0|16.3|moving|0|0|0|"
+     ]
+    },
+    "fling_back": {
+     "moving_frames": 226,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.6,
+     "longest_wait_ms": 31,
+     "travelled_px": 7986,
+     "frames": 245,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.3,
+      "p90": 1.6,
+      "p99": 8.7,
+      "max": 21.8
+     },
+     "raster_ms": {
+      "p50": 8.2,
+      "p90": 8.7,
+      "p99": 9.9,
+      "max": 14.3
+     },
+     "slowest": [
+      [
+       21.8,
+       7.8
+      ],
+      [
+       9.2,
+       7.9
+      ],
+      [
+       8.6,
+       8.2
+      ]
+     ],
+     "open_ms": {
+      "total": 43.6,
+      "build": 21.8,
+      "raster": 7.8
+     },
+     "slow_frames": [
+      "21.8|7.8|still|5|2706|993|list built anew"
+     ]
+    },
+    "sideways": {
+     "moving_frames": 76,
+     "missed_refreshes": 1,
+     "smooth_percent": 98.7,
+     "longest_wait_ms": 31.1,
+     "travelled_px": 1323,
+     "frames": 90,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.1,
+      "p90": 1.7,
+      "p99": 10.4,
+      "max": 20.9
+     },
+     "raster_ms": {
+      "p50": 7.6,
+      "p90": 8.3,
+      "p99": 8.7,
+      "max": 11.3
+     },
+     "slowest": [
+      [
+       20.9,
+       7.8
+      ],
+      [
+       10.4,
+       7.7
+      ],
+      [
+       9,
+       7.8
+      ]
+     ],
+     "open_ms": {
+      "total": 35.8,
+      "build": 20.9,
+      "raster": 7.8
+     },
+     "slow_frames": [
+      "20.9|7.8|still|5|2651|887|list built anew"
+     ]
+    }
+   }
+  },
+  {
+   "book": "an EPUB of 193 KB",
+   "format": "epub",
+   "flags": "",
+   "patterns": {
+    "read": {
+     "moving_frames": 506,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.8,
+     "longest_wait_ms": 32.7,
+     "travelled_px": 4394,
+     "frames": 518,
+     "slow_build": 1,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 0.6,
+      "p90": 0.8,
+      "p99": 6.3,
+      "max": 86.6
+     },
+     "raster_ms": {
+      "p50": 6,
+      "p90": 6.7,
+      "p99": 9.3,
+      "max": 70.4
+     },
+     "slowest": [
+      [
+       86.6,
+       70.4
+      ],
+      [
+       10.5,
+       6.2
+      ],
+      [
+       4.4,
+       9.4
+      ]
+     ],
+     "open_ms": {
+      "total": 174.2,
+      "build": 86.6,
+      "raster": 70.4
+     },
+     "slow_frames": [
+      "86.6|70.4|still|10|1928|576|list built anew"
+     ]
+    },
+    "fling": {
+     "moving_frames": 452,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 17.7,
+     "travelled_px": 16811,
+     "frames": 489,
+     "slow_build": 1,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 1.1,
+      "p90": 1.6,
+      "p99": 9.6,
+      "max": 21.1
+     },
+     "raster_ms": {
+      "p50": 7.2,
+      "p90": 8.7,
+      "p99": 11,
+      "max": 21.6
+     },
+     "slowest": [
+      [
+       21.1,
+       4.9
+      ],
+      [
+       1,
+       21.6
+      ],
+      [
+       12.5,
+       7.8
+      ]
+     ],
+     "open_ms": {
+      "total": 28.4,
+      "build": 21.1,
+      "raster": 4.9
+     },
+     "slow_frames": [
+      "21.1|4.9|still|5|3707|2185|list built anew",
+      "1.0|21.6|moving|0|0|0|"
+     ]
+    },
+    "fling_back": {
+     "moving_frames": 228,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 17.6,
+     "travelled_px": 7617,
+     "frames": 247,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.4,
+      "p90": 2,
+      "p99": 9.1,
+      "max": 17.8
+     },
+     "raster_ms": {
+      "p50": 8,
+      "p90": 8.4,
+      "p99": 9.5,
+      "max": 10.4
+     },
+     "slowest": [
+      [
+       17.8,
+       6.1
+      ],
+      [
+       11.5,
+       7.8
+      ],
+      [
+       8.4,
+       7.8
+      ]
+     ],
+     "open_ms": {
+      "total": 33.6,
+      "build": 17.8,
+      "raster": 6.1
+     },
+     "slow_frames": [
+      "17.8|6.1|still|6|3252|970|list built anew"
+     ]
+    },
+    "sideways": {
+     "moving_frames": 79,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 17.8,
+     "travelled_px": 1052,
+     "frames": 91,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 1.1,
+      "p90": 1.7,
+      "p99": 10.2,
+      "max": 20.5
+     },
+     "raster_ms": {
+      "p50": 8.1,
+      "p90": 8.4,
+      "p99": 9.6,
+      "max": 10
+     },
+     "slowest": [
+      [
+       20.5,
+       7.5
+      ],
+      [
+       10.2,
+       7.7
+      ],
+      [
+       9,
+       8.2
+      ]
+     ],
+     "open_ms": {
+      "total": 31.8,
+      "build": 20.5,
+      "raster": 7.5
+     },
+     "slow_frames": [
+      "20.5|7.5|still|4|3227|1362|list built anew"
+     ]
+    }
+   }
+  },
+  {
+   "book": "the JPEG 2000 scan, 16.7 MB",
+   "format": "pdf",
+   "flags": "",
+   "patterns": {
+    "read": {
+     "moving_frames": 548,
+     "missed_refreshes": 2,
+     "smooth_percent": 99.6,
+     "longest_wait_ms": 32.7,
+     "travelled_px": 18773,
+     "frames": 600,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 2.5,
+      "p90": 3.1,
+      "p99": 7.6,
+      "max": 32.6
+     },
+     "raster_ms": {
+      "p50": 3.6,
+      "p90": 4.3,
+      "p99": 5.6,
+      "max": 16.5
+     },
+     "slowest": [
+      [
+       32.6,
+       3.2
+      ],
+      [
+       3.1,
+       16.5
+      ],
+      [
+       15.1,
+       3.9
+      ]
+     ],
+     "open_ms": {
+      "total": 54.1,
+      "build": 32.6,
+      "raster": 3.2,
+      "ready": 111.3,
+      "drawn": 4671.7,
+      "picture": 237.8
+     },
+     "slow_frames": [
+      "32.6|3.2|still|0|0|0|",
+      "3.1|16.5|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 7269,
+      "longest": 29
+     }
+    },
+    "fling": {
+     "moving_frames": 387,
+     "missed_refreshes": 2,
+     "smooth_percent": 99.5,
+     "longest_wait_ms": 33.9,
+     "travelled_px": 33560,
+     "frames": 458,
+     "slow_build": 1,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 3.4,
+      "p90": 4.7,
+      "p99": 7.8,
+      "max": 20.5
+     },
+     "raster_ms": {
+      "p50": 4.4,
+      "p90": 5.7,
+      "p99": 8.1,
+      "max": 22.2
+     },
+     "slowest": [
+      [
+       3.1,
+       22.2
+      ],
+      [
+       20.5,
+       4.4
+      ],
+      [
+       12.4,
+       6
+      ]
+     ],
+     "open_ms": {
+      "total": 28.1,
+      "build": 8.8,
+      "raster": 3.6,
+      "ready": 59.1,
+      "drawn": 5222.6,
+      "picture": 20.4
+     },
+     "slow_frames": [
+      "20.5|4.4|moving|0|0|0|",
+      "3.1|22.2|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 11587,
+      "longest": 4507
+     }
+    },
+    "fling_back": {
+     "moving_frames": 150,
+     "missed_refreshes": 2,
+     "smooth_percent": 98.7,
+     "longest_wait_ms": 31,
+     "travelled_px": 33493,
+     "frames": 202,
+     "slow_build": 0,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 3.2,
+      "p90": 6,
+      "p99": 10.3,
+      "max": 15.7
+     },
+     "raster_ms": {
+      "p50": 4.6,
+      "p90": 6.4,
+      "p99": 10.2,
+      "max": 17.2
+     },
+     "slowest": [
+      [
+       4.3,
+       17.2
+      ],
+      [
+       10.7,
+       10.6
+      ],
+      [
+       15.7,
+       3.6
+      ]
+     ],
+     "open_ms": {
+      "total": 36.4,
+      "build": 10.7,
+      "raster": 10.6,
+      "ready": 53.7,
+      "drawn": 7642.1,
+      "picture": 20.7
+     },
+     "slow_frames": [
+      "4.3|17.2|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 5995,
+      "longest": 2699
+     }
+    },
+    "sideways": {
+     "moving_frames": 69,
+     "missed_refreshes": 1,
+     "smooth_percent": 98.6,
+     "longest_wait_ms": 32.4,
+     "travelled_px": 28289,
+     "frames": 101,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 2.9,
+      "p90": 6.4,
+      "p99": 14.1,
+      "max": 16.8
+     },
+     "raster_ms": {
+      "p50": 4.4,
+      "p90": 5.9,
+      "p99": 13.4,
+      "max": 16.1
+     },
+     "slowest": [
+      [
+       6.3,
+       16.1
+      ],
+      [
+       16.8,
+       3.9
+      ],
+      [
+       10.6,
+       9.9
+      ]
+     ],
+     "open_ms": {
+      "total": 30.4,
+      "build": 10.6,
+      "raster": 9.9,
+      "ready": 57.6,
+      "drawn": 8018.3,
+      "picture": 14.8
+     },
+     "slow_frames": [
+      "16.8|3.9|moving|0|0|0|",
+      "6.3|16.1|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 708,
+      "longest": 33
+     }
+    },
+    "untouched": {
+     "moving_frames": 6,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 0,
+     "travelled_px": 28289,
+     "frames": 38,
+     "slow_build": 0,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 3.6,
+      "p90": 6.8,
+      "p99": 10.4,
+      "max": 10.4
+     },
+     "raster_ms": {
+      "p50": 4.8,
+      "p90": 8.1,
+      "p99": 13.6,
+      "max": 13.6
+     },
+     "slowest": [
+      [
+       10.4,
+       4.8
+      ],
+      [
+       0.8,
+       13.6
+      ],
+      [
+       2.1,
+       12.2
+      ]
+     ],
+     "open_ms": {
+      "total": 28.9,
+      "build": 10.4,
+      "raster": 4.8,
+      "ready": 54.1,
+      "drawn": 5308.8,
+      "picture": 19.1
+     },
+     "slow_frames": [],
+     "not_sharp_ms": {
+      "total": 0,
+      "longest": 0
+     },
+     "place_kept": true,
+     "place": {
+      "opened": "24 3520",
+      "left": "24 3520"
+     }
+    }
+   }
+  },
+  {
+   "book": "a PDF of 6.9 MB",
+   "format": "pdf",
+   "flags": "",
+   "patterns": {
+    "read": {
+     "moving_frames": 543,
+     "missed_refreshes": 4,
+     "smooth_percent": 99.3,
+     "longest_wait_ms": 49.2,
+     "travelled_px": 27523,
+     "frames": 609,
+     "slow_build": 1,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 2.5,
+      "p90": 3.3,
+      "p99": 5.5,
+      "max": 32.9
+     },
+     "raster_ms": {
+      "p50": 3.8,
+      "p90": 4.4,
+      "p99": 5.7,
+      "max": 17
+     },
+     "slowest": [
+      [
+       32.9,
+       3.3
+      ],
+      [
+       4.4,
+       17
+      ],
+      [
+       8.6,
+       4.7
+      ]
+     ],
+     "open_ms": {
+      "total": 39.7,
+      "build": 32.9,
+      "raster": 3.3,
+      "ready": 80.7,
+      "drawn": 714.3,
+      "picture": 188.5
+     },
+     "slow_frames": [
+      "32.9|3.3|still|0|0|0|",
+      "4.4|17.0|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 7239,
+      "longest": 28
+     }
+    },
+    "fling": {
+     "moving_frames": 451,
+     "missed_refreshes": 1,
+     "smooth_percent": 99.8,
+     "longest_wait_ms": 31,
+     "travelled_px": 43788,
+     "frames": 514,
+     "slow_build": 0,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 3.5,
+      "p90": 4.3,
+      "p99": 7.9,
+      "max": 9.8
+     },
+     "raster_ms": {
+      "p50": 4.2,
+      "p90": 5.2,
+      "p99": 7.3,
+      "max": 38.4
+     },
+     "slowest": [
+      [
+       5.8,
+       38.4
+      ],
+      [
+       8.5,
+       5.6
+      ],
+      [
+       9.8,
+       4.2
+      ]
+     ],
+     "open_ms": {
+      "total": 26.1,
+      "build": 7.9,
+      "raster": 3.7,
+      "ready": 53.3,
+      "drawn": 401.9,
+      "picture": 18.9
+     },
+     "slow_frames": [
+      "5.8|38.4|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 2227,
+      "longest": 29
+     }
+    },
+    "fling_back": {
+     "moving_frames": 227,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 17.6,
+     "travelled_px": 43788,
+     "frames": 276,
+     "slow_build": 0,
+     "slow_raster": 1,
+     "build_ms": {
+      "p50": 3.6,
+      "p90": 4.3,
+      "p99": 8.5,
+      "max": 11.1
+     },
+     "raster_ms": {
+      "p50": 4.8,
+      "p90": 5.5,
+      "p99": 8.2,
+      "max": 23.9
+     },
+     "slowest": [
+      [
+       3.2,
+       23.9
+      ],
+      [
+       10.3,
+       9.5
+      ],
+      [
+       11.1,
+       4.8
+      ]
+     ],
+     "open_ms": {
+      "total": 35.9,
+      "build": 10.3,
+      "raster": 9.5,
+      "ready": 53.5,
+      "drawn": 679.5,
+      "picture": 21.7
+     },
+     "slow_frames": [
+      "3.2|23.9|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 1133,
+      "longest": 23
+     }
+    },
+    "sideways": {
+     "moving_frames": 80,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 19.4,
+     "travelled_px": 36718,
+     "frames": 125,
+     "slow_build": 1,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 3.1,
+      "p90": 4.2,
+      "p99": 10.5,
+      "max": 17.5
+     },
+     "raster_ms": {
+      "p50": 4.7,
+      "p90": 5.9,
+      "p99": 9.5,
+      "max": 13.5
+     },
+     "slowest": [
+      [
+       17.5,
+       5.6
+      ],
+      [
+       10.2,
+       9.5
+      ],
+      [
+       10.5,
+       7.3
+      ]
+     ],
+     "open_ms": {
+      "total": 34,
+      "build": 10.2,
+      "raster": 9.5,
+      "ready": 56,
+      "drawn": 693.2,
+      "picture": 20
+     },
+     "slow_frames": [
+      "17.5|5.6|moving|0|0|0|"
+     ],
+     "not_sharp_ms": {
+      "total": 758,
+      "longest": 18
+     }
+    },
+    "untouched": {
+     "moving_frames": 2,
+     "missed_refreshes": 0,
+     "smooth_percent": 100,
+     "longest_wait_ms": 0,
+     "travelled_px": 36718,
+     "frames": 36,
+     "slow_build": 0,
+     "slow_raster": 0,
+     "build_ms": {
+      "p50": 3.3,
+      "p90": 6.2,
+      "p99": 9,
+      "max": 9
+     },
+     "raster_ms": {
+      "p50": 5,
+      "p90": 7.4,
+      "p99": 15.7,
+      "max": 15.7
+     },
+     "slowest": [
+      [
+       3.7,
+       15.7
+      ],
+      [
+       8.9,
+       7.5
+      ],
+      [
+       9,
+       5.1
+      ]
+     ],
+     "open_ms": {
+      "total": 21.7,
+      "build": 8.9,
+      "raster": 7.5,
+      "ready": 44.2,
+      "drawn": 679.4,
+      "picture": 10.5
+     },
+     "slow_frames": [],
+     "not_sharp_ms": {
+      "total": 0,
+      "longest": 0
+     },
+     "place_kept": true,
+     "place": {
+      "opened": "31 2548",
+      "left": "31 2548"
+     }
+    }
+   }
+  }
+ ]
+}
