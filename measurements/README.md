@@ -215,3 +215,5 @@ The card of the book being read got a ground that runs from a lighter shade of t
 | Building a frame, the middle one | 0.36 ms | 0.36 ms |
 
 No difference that these runs can tell from none. It is one rectangle, filled by the graphics card either way. Not measured on the phone.
+
+The owner did not like how it looked, and it was taken out again the same day; the switch went with it.

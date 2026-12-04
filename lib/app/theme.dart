@@ -30,7 +30,6 @@ class LeafColors extends ThemeExtension<LeafColors> {
     required this.onAccent,
     required this.selection,
     required this.zone,
-    required this.zoneDeep,
     required this.chrome,
     required this.trouble,
   });
@@ -46,7 +45,6 @@ class LeafColors extends ThemeExtension<LeafColors> {
     onAccent: Color(0xFFFFFCFB),
     selection: Color(0xFFF4D5DC),
     zone: Color(0xFFEFDCDA),
-    zoneDeep: Color(0xFFE8C4C9),
     chrome: Color(0xFFF0E0DE),
     trouble: Color(0xFF9A5B00),
   );
@@ -62,7 +60,6 @@ class LeafColors extends ThemeExtension<LeafColors> {
     onAccent: Color(0xFF2B0F17),
     selection: Color(0xFF4D2431),
     zone: Color(0xFF2F2225),
-    zoneDeep: Color(0xFF24171B),
     chrome: Color(0xFF251C1E),
     trouble: Color(0xFFEDB458),
   );
@@ -87,9 +84,8 @@ class LeafColors extends ThemeExtension<LeafColors> {
   final Color selection;
 
   /// The ground under the book being read, where its cover has no colour of
-  /// its own to give: from [zone] at the top left to [zoneDeep].
+  /// its own to give.
   final Color zone;
-  final Color zoneDeep;
 
   /// The bars: over a book whose cover has no colour, at the top of the
   /// settings.

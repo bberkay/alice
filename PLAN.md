@@ -365,7 +365,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Names and numbers (2026-12-05): under each cover the book's name and how far it has been read; on the book being read, when it was last read, and its percentage with the book's other details, not large in the corner, where the owner did not like it. What the words cost was measured on the desktop (`measurements/README.md`).
 - [x] Ruby in place of rust (2026-12-05): the owner liked the warmth, but paper with rust was "too Claude like". What has gone wrong is said in amber now, the spot colour being a red. Version 1.4.0, installed on the desktop.
 - [x] One palette (2026-12-05): the paper leans towards the ruby; the ground under the book being read runs from one shade into another; the report of the syncing is a strip under its card's heading. Version 1.5.0, installed on the desktop.
-- [ ] Version 1.5.0 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
+- [x] Three things put right after the owner had seen them (2026-12-05): the ground under the book being read is one colour again; the names under the covers keep to one line; the report of the syncing is one line where there is room. Version 1.5.1, installed on the desktop.
+- [ ] Version 1.5.1 on the phone, which has 1.1.0: measured first, with the words under the covers and without (the switch `nocaptions`), then installed, when the owner says so
 
 ## 11. Risks
 
@@ -434,25 +435,24 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 | Secondary text | `#705D5C` | `#AC9B9A` |
 | Spot colour: ruby | `#A4133C` | `#EC5E7A` |
 | Selected text background | `#F4D5DC` | `#4D2431` |
-| Ground under a book whose cover has no colour, from the top left | `#EFDCDA` | `#2F2225` |
-| The same, to the bottom right | `#E8C4C9` | `#24171B` |
+| Ground under a book whose cover has no colour | `#EFDCDA` | `#2F2225` |
 | Bars: at the top of the settings, over such a book | `#F0E0DE` | `#251C1E` |
 | Something has gone wrong: amber, the spot colour being a red | `#9A5B00` | `#EDB458` |
 
 - **Two colours, as in print.** Paper; ink for the words, for buttons and for what is chosen; and the spot colour, used sparingly: the app's name, links in a book, the rule along the top of a translation, small marks, the icon.
 - **The books bring the colour.** The book being read lies on a card the colour of its own cover, made pale on the light page and deep on the dark one, and the bar over its pages takes a shade of the same. The colour is the hue the cover has most of, vivid parts counting for more (`lib/library/cover_colour.dart`). It is worked out once, from a copy of the cover 24 pixels wide, when the cover is made or first seen, and kept in `colours.json`; nothing is worked out while anything moves. A cover in black, white and grey gives none, and the card is a deeper paper.
-- The ground under the book being read runs from a lighter shade of its colour at the top left into a deeper one, a little further round the wheel of colours, at the bottom right. The owner asked for it, if it cost little: it costs nothing that can be measured (`measurements/README.md`).
-- Everything else is flat colour, which costs nothing to draw. The one thing that costs is the shadow under the covers: 1.3 ms of the 16.7 a frame has (`measurements/README.md`).
+- Everything is flat colour, which costs nothing to draw. For a day the ground under the book being read ran from a lighter shade of its colour into a deeper one: the owner asked for that, and did not like what came of it (2026-12-05), though it cost nothing that could be measured (`measurements/README.md`). No gradients.
+- The one thing that costs is the shadow under the covers: 1.3 ms of the 16.7 a frame has (`measurements/README.md`).
 - Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation. Everything else is in Inter, 14 px base. That includes the names under the covers: Literata is too wide for a column that narrow, and Inter in its regular weight is on the screen already, so it costs the start nothing more.
 - Reading font: Literata, 18 to 19 px, line height about 1.65.
 - Corner radius: 10 px on controls, 14 px on cards, 18 px on the card of the book being read, 3 px on covers.
 - Covers lie on the page like books: a soft shadow under them and a fold where the spine would be. On the dark page, where a shadow does not show, they have a fine edge.
 - A book without a cover of its own gets one drawn: a cloth binding in one of six muted colours, none of them green, always the same for the same book, with a thin frame, the title and the writer.
 - Touch targets at least 44 px.
-- Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone, each with its name on two lines at most and its percentage under it. A long name is cut at its colon.
+- Library: the book being read at the top, then a heading with a rule, then the covers at a 2:3 ratio, three columns on the phone, each with its name on one line and its percentage under it, so that the covers stand in even rows (the owner's wish, 2026-12-05; it was two lines at first). A long name is cut at its colon, and then where the line ends.
 - The book being read says, under its name and its writer, how far in it the reader is and when it was last read: "34% · 2 hours ago", "yesterday", "3 weeks ago", "12 March".
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
-- Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour. The heading is the largest thing on its card. What a card reports, such as that everything is in sync, stands under it in a strip set into the card, with a small mark; it first had a round mark larger than the heading's, which the owner found out of place.
+- Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour. The heading is the largest thing on its card. What a card reports, such as that everything is in sync, stands under it in a strip set into the card, with a small mark; it first had a round mark larger than the heading's, which the owner found out of place. Where the card is wide enough the report is one line with a dot in it, "Everything is in sync · Last synced just now"; on the phone, where it is not, the two stand one under the other.
 - The icon is a feather, the page colour on ruby; "Feather test" has it on grey.
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

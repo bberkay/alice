@@ -542,19 +542,11 @@ class _Shelf extends StatelessWidget {
           width: width,
         );
         final large = phone ? 108.0 : 132.0;
-        // Under each cover, room for two lines of its name and one that says
+        // Under each cover, room for a line with its name and one that says
         // how far it has been read, whatever size the phone sets letters in.
-        final caption = 12 + 48 * MediaQuery.textScalerOf(context).scale(13) / 13;
+        final caption = 12 + 32 * MediaQuery.textScalerOf(context).scale(13) / 13;
         // A switch for measuring what the words under the covers cost.
         final worded = !(Diagnostics.instance?.flags.contains('nocaptions') ?? false);
-        // And one for what it costs that the ground under the book being
-        // read runs from one shade into another.
-        final plain = Diagnostics.instance?.flags.contains('plainbanner') ?? false;
-        final grounds = groundsOf(
-          current == null ? null : library.colourOf(current.hash),
-          dark: Theme.of(context).brightness == Brightness.dark,
-          otherwise: [colors.zone, colors.zoneDeep],
-        );
         return CustomScrollView(
           controller: controller,
           slivers: [
@@ -565,12 +557,11 @@ class _Shelf extends StatelessWidget {
                   margin: EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    // The colour of the book's own cover, made quiet, running
-                    // from a lighter shade of it into a deeper one.
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: plain ? [grounds.first, grounds.first] : grounds,
+                    // The colour of the book's own cover, made quiet.
+                    color: groundOf(
+                      library.colourOf(current.hash),
+                      dark: Theme.of(context).brightness == Brightness.dark,
+                      otherwise: colors.zone,
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(18)),
                   ),
@@ -787,7 +778,8 @@ class _Shelved extends StatelessWidget {
               const SizedBox(height: 9),
               Text(
                 title,
-                maxLines: 2,
+                // One line, so that the covers stand in even rows.
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: interface(12.5, pale ? colors.secondary : colors.text, height: 1.3),
               ),

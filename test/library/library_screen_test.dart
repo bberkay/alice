@@ -119,6 +119,8 @@ void main() {
     await start(tester, covers: true, read: {'Walden': 0.349, 'A Room': 0.5});
     final name = find.text('Walden');
     expect(name, findsOneWidget);
+    // On one line, however long it is, so that the covers stand in even rows.
+    expect(tester.widget<Text>(name).maxLines, 1);
     expect(tester.getTopLeft(name).dy, greaterThan(tester.getBottomLeft(cover('Walden')).dy));
     expect(tester.getTopLeft(name).dx, closeTo(tester.getTopLeft(cover('Walden')).dx, 0.5));
     expect(tester.getTopLeft(find.text('34%')).dy, greaterThan(tester.getBottomLeft(name).dy));

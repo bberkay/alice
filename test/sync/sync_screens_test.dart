@@ -205,8 +205,12 @@ void main() {
       return copied;
     }
 
-    Future<TestApp> open(WidgetTester tester, {required bool connected}) async {
-      useScreen(tester, phone);
+    Future<TestApp> open(
+      WidgetTester tester, {
+      required bool connected,
+      ({Size size, double pixelRatio}) screen = phone,
+    }) async {
+      useScreen(tester, screen);
       final app = TestApp.create(connected: connected);
       addTearDown(app.dispose);
       await tester.pumpWidget(app.widget);
@@ -268,23 +272,31 @@ void main() {
       await app.until(tester, () => app.syncer.lastSynced != null);
       expect(app.syncer.connected, isTrue);
       expect(find.text('Sync now'), findsOneWidget);
-      expect(find.text('Last synced just now'), findsOneWidget);
+      expect(find.textContaining('Last synced just now'), findsOneWidget);
+    });
+
+    testWidgets('says that all is in sync and when it last synced on one line, where there is room', (tester) async {
+      final app = await open(tester, connected: true, screen: desktop);
+      await tester.tap(find.text('Sync now'));
+      await app.until(tester, () => app.syncer.lastSynced != null);
+      expect(find.text('Everything is in sync  ·  Last synced just now'), findsOneWidget);
     });
 
     testWidgets('on a device that syncs says when it last did, and syncs when asked', (tester) async {
       final app = await open(tester, connected: true);
-      expect(find.text('Not synced yet'), findsOneWidget);
+      expect(find.textContaining('Not synced yet'), findsOneWidget);
 
       await tester.tap(find.text('Sync now'));
       await app.until(tester, () => app.syncer.lastSynced != null);
       expect(app.remote.lists, 1);
-      expect(find.text('Last synced just now'), findsOneWidget);
+      // One under the other, the phone's card being too narrow for both on a line.
       expect(find.text('Everything is in sync'), findsOneWidget);
+      expect(find.text('Last synced just now'), findsOneWidget);
 
       app.remote.refusal = const RemoteFailure('The storage does not accept this key (403)');
       await tester.tap(find.text('Sync now'));
       await app.until(tester, () => app.syncer.failure != null);
-      expect(find.text('The storage does not accept this key (403)'), findsOneWidget);
+      expect(find.textContaining('The storage does not accept this key (403)'), findsOneWidget);
       // The gear in the library says so too.
       await app.back(tester);
       expect(

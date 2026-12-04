@@ -85,6 +85,8 @@ class _SyncPanelState extends State<SyncPanel> {
     bool trouble = false,
   }) {
     final tint = trouble ? colors.trouble : colors.accent;
+    final strong = interface(13.5, colors.text, weight: 600, height: 1.35);
+    final quiet = interface(13.5, colors.secondary, height: 1.35);
     // A strip set into the card, with a small mark: the card's heading is
     // the largest thing on the card, and this stands under it.
     return Container(
@@ -94,19 +96,39 @@ class _SyncPanelState extends State<SyncPanel> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 18, color: tint),
-          ),
+          Icon(icon, size: 18, color: tint),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(says, style: interface(14, colors.text, weight: 600, height: 1.35)),
-                if (under != null) Text(under, style: interface(12.5, colors.secondary, height: 1.4)),
-              ],
-            ),
+            child: under == null
+                ? Text(says, style: strong)
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      // On one line with a dot between them, where there is
+                      // room for that; one under the other where there is not.
+                      final line = TextSpan(
+                        children: [
+                          TextSpan(text: says, style: strong),
+                          TextSpan(text: '  ·  $under', style: quiet),
+                        ],
+                      );
+                      final measure = TextPainter(
+                        text: line,
+                        textDirection: TextDirection.ltr,
+                        textScaler: MediaQuery.textScalerOf(context),
+                        maxLines: 1,
+                      )..layout();
+                      final fits = measure.width <= constraints.maxWidth;
+                      measure.dispose();
+                      if (fits) return Text.rich(line, maxLines: 1);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(says, style: strong),
+                          Text(under, style: quiet),
+                        ],
+                      );
+                    },
+                  ),
           ),
         ],
       ),

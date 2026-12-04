@@ -139,6 +139,14 @@ void main() {
     debugDisableShadows = false;
     final (app, _) = await start(tester, desktop, dark: false);
     await app.shoot(tester, '$shots/light-desktop-library.png');
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Sync now'));
+    await app.until(tester, () => app.syncer.lastSynced != null && !app.syncer.running);
+    await tester.pump(const Duration(seconds: 2));
+    await app.until(tester, () => !app.syncer.running);
+    await app.shoot(tester, '$shots/light-desktop-settings.png');
     debugDisableShadows = true;
   });
 
