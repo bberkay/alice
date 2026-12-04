@@ -217,7 +217,7 @@ void main() {
 
     testWidgets('makes the app light or dark, or hands that back to the device', (tester) async {
       final app = await open(tester, connected: false);
-      Brightness shown() => Theme.of(tester.element(find.text('Theme'))).brightness;
+      Brightness shown() => Theme.of(tester.element(find.text('Appearance'))).brightness;
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await tester.pump();
@@ -279,7 +279,7 @@ void main() {
       await app.until(tester, () => app.syncer.lastSynced != null);
       expect(app.remote.lists, 1);
       expect(find.text('Last synced just now'), findsOneWidget);
-      expect(find.text('Your books and places are the same on both devices'), findsOneWidget);
+      expect(find.text('Everything is in sync'), findsOneWidget);
 
       app.remote.refusal = const RemoteFailure('The storage does not accept this key (403)');
       await tester.tap(find.text('Sync now'));
@@ -298,7 +298,9 @@ void main() {
       final copied = clipboard(tester, '');
       expect(find.text('Copy the code'), findsNothing);
 
-      await tester.tap(find.text('Set up another device'));
+      await tester.ensureVisible(find.text('Show the code'));
+      await tester.pump();
+      await tester.tap(find.text('Show the code'));
       await tester.pump();
       // The code is a tall picture: what is under it is a scroll away.
       await tester.ensureVisible(find.text('Copy the code'));

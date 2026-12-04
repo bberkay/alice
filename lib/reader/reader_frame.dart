@@ -176,6 +176,8 @@ class ReaderFrameState extends State<ReaderFrame> {
     final settings = widget.settings;
     return SystemBars(
       color: colors.surface,
+      // While the bar is down, the top of the screen is the bar's colour.
+      darkTop: _barVisible && colors.spread ? true : null,
       child: Scaffold(
         backgroundColor: colors.surface,
         body: Stack(
@@ -300,11 +302,14 @@ class _TopBar extends StatelessWidget {
             onUsed();
           };
     return Material(
-      color: colors.card,
+      color: colors.chrome,
       child: Container(
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: colors.border)),
-        ),
+        // A bar in the page's own tones needs an edge; a green one does not.
+        decoration: colors.spread
+            ? null
+            : BoxDecoration(
+                border: Border(bottom: BorderSide(color: colors.border)),
+              ),
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -329,13 +334,13 @@ class _TopBar extends StatelessWidget {
                               title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: titleStyle(14.5, colors.text),
+                              style: titleStyle(14.5, colors.onChrome),
                             ),
                             Text(
                               name == null || name == title ? percent : '$percent · $name',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: interface(12, colors.secondary),
+                              style: interface(12, colors.onChromeMuted),
                             ),
                           ],
                         );
@@ -377,8 +382,8 @@ class _BarButton extends StatelessWidget {
       icon: Icon(icon, size: 22),
       tooltip: tooltip,
       onPressed: onPressed,
-      color: colors.text,
-      disabledColor: colors.border,
+      color: colors.onChrome,
+      disabledColor: colors.onChromeMuted.withValues(alpha: 0.45),
       padding: EdgeInsets.zero,
       // Wide enough for a thumb, narrow enough to leave the title some room.
       constraints: const BoxConstraints.tightFor(width: 42, height: 44),

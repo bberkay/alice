@@ -94,7 +94,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
       return Align(
         alignment: Alignment.bottomCenter,
         child: Material(
-          color: colors.card,
+          color: colors.sheet,
           elevation: 8,
           shadowColor: const Color(0x55000000),
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
@@ -116,7 +116,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
     return CustomSingleChildLayout(
       delegate: _UnderPointer(at),
       child: Material(
-        color: colors.card,
+        color: colors.sheet,
         elevation: 6,
         shadowColor: const Color(0x44000000),
         shape: RoundedRectangleBorder(
@@ -186,16 +186,23 @@ class _Content extends StatelessWidget {
         Text(result.text, style: titleStyle(17, colors.text, weight: 500, height: 1.4)),
         for (final meanings in result.meanings)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  if (meanings.kind.isNotEmpty)
-                    TextSpan(text: '${meanings.kind}  ', style: interface(12, colors.secondary, height: 1.45)),
-                  TextSpan(text: meanings.words.join(', ')),
-                ],
-              ),
-              style: interface(13.5, colors.text, height: 1.45),
+            padding: const EdgeInsets.only(top: 9),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // What kind of word it is, on a mark of its own.
+                if (meanings.kind.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(right: 9, top: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: colors.accent.withValues(alpha: 0.14),
+                      borderRadius: const BorderRadius.all(Radius.circular(6)),
+                    ),
+                    child: Text(meanings.kind, style: interface(11.5, colors.accent, weight: 600, height: 1.35)),
+                  ),
+                Expanded(child: Text(meanings.words.join(', '), style: interface(13.5, colors.text, height: 1.45))),
+              ],
             ),
           ),
         if (copied)

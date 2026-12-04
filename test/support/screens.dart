@@ -43,7 +43,7 @@ void useScreen(WidgetTester tester, ({Size size, double pixelRatio}) screen) {
 /// The app with its own library in a temporary folder, and a storage of its
 /// own in memory to sync with, if it is [connected].
 class TestApp {
-  TestApp._(this.folder, this.paths, this.settings, this.library, this.remote, this.syncer);
+  TestApp._(this.folder, this.paths, this.settings, this.library, this.remote, this.syncer, this.bold);
 
   final translator = FakeTranslator();
 
@@ -53,6 +53,7 @@ class TestApp {
     FakeRemote? remote,
     String device = 'desktop',
     bool covers = true,
+    bool bold = false,
   }) {
     final folder = Directory.systemTemp.createTempSync('leaf-screens-');
     final paths = AppPaths(folder)..create();
@@ -64,7 +65,7 @@ class TestApp {
       runner: runHere(storage),
       metered: () async => metered,
     );
-    return TestApp._(folder, paths, Settings(paths.settings), library, storage, syncer);
+    return TestApp._(folder, paths, Settings(paths.settings), library, storage, syncer, bold);
   }
 
   static const testConnection = Connection(endpoint: 'storage.example', bucket: 'b', keyId: 'i', key: 'k');
@@ -77,11 +78,12 @@ class TestApp {
   final Library library;
   final FakeRemote remote;
   final Syncer syncer;
+  final bool bold;
   final _boundary = GlobalKey();
 
   Widget get widget => RepaintBoundary(
     key: _boundary,
-    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer),
+    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer, bold: bold),
   );
 
   /// Lets work that happens outside the test's own clock finish: files,

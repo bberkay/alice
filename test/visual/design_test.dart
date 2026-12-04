@@ -33,9 +33,10 @@ void main() {
     WidgetTester tester,
     ({Size size, double pixelRatio}) screen, {
     required bool dark,
+    required bool bold,
   }) async {
     useScreen(tester, screen);
-    final app = TestApp.create();
+    final app = TestApp.create(bold: bold, connected: true);
     addTearDown(app.dispose);
     if (dark) app.settings.theme = ThemeChoice.dark;
     app.translator
@@ -82,14 +83,14 @@ void main() {
     return;
   }
 
-  for (final dark in [false, true]) {
-    final name = dark ? 'dark' : 'light';
+  for (final (bold, dark) in [(false, false), (true, false), (false, true), (true, true)]) {
+    final name = '${bold ? 'bold' : 'quiet'}-${dark ? 'dark' : 'light'}';
 
     testWidgets('$name on the phone', (tester) async {
       // Tests draw shadows as hard edges unless told otherwise, and here
       // the shadows are part of what is being looked at.
       debugDisableShadows = false;
-      final (app, reading) = await start(tester, phone, dark: dark);
+      final (app, reading) = await start(tester, phone, dark: dark, bold: bold);
       await app.shoot(tester, '$shots/$name-phone-library.png');
 
       await tester.tap(find.byKey(ValueKey(reading.hash)));
@@ -120,13 +121,17 @@ void main() {
       await tester.tap(find.byTooltip('Settings'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Sync now'));
+      await app.until(tester, () => app.syncer.lastSynced != null && !app.syncer.running);
+      await tester.pump(const Duration(seconds: 2));
+      await app.until(tester, () => !app.syncer.running);
       await app.shoot(tester, '$shots/$name-phone-settings.png');
       debugDisableShadows = true;
     });
 
     testWidgets('$name on the desktop', (tester) async {
       debugDisableShadows = false;
-      final (app, reading) = await start(tester, desktop, dark: dark);
+      final (app, reading) = await start(tester, desktop, dark: dark, bold: bold);
       await app.shoot(tester, '$shots/$name-desktop-library.png');
 
       await tester.tap(find.byKey(ValueKey(reading.hash)));

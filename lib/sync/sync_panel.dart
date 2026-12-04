@@ -5,9 +5,9 @@ import 'package:qr/qr.dart';
 import '../app/theme.dart';
 import 'syncer.dart';
 
-/// What the settings page says about syncing: whether this device is kept
-/// in step with the other one, when it last was, and the way to bring another
-/// device in.
+/// What the settings page says about syncing, as cards: whether this device
+/// is kept in step with the other one and when it last was; and the way to
+/// bring another device in.
 ///
 /// A device is brought in with a setup code, which the device that syncs
 /// already shows as a picture for a camera and gives as text to copy.
@@ -76,61 +76,135 @@ class _SyncPanelState extends State<SyncPanel> {
     );
   }
 
+  /// Something has gone wrong and waiting will not mend it.
+  static const _trouble = Color(0xFFB4532A);
+
+  Widget _state(
+    LeafColors colors, {
+    required IconData icon,
+    required String says,
+    String? under,
+    bool trouble = false,
+  }) {
+    final tint = trouble ? _trouble : colors.accent;
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: tint.withValues(alpha: 0.14), shape: BoxShape.circle),
+          child: Icon(icon, size: 21, color: tint),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(says, style: interface(15, colors.text, weight: 600, height: 1.3)),
+              if (under != null) Text(under, style: interface(13, colors.secondary, height: 1.4)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _connected(LeafColors colors) {
     final last = _syncer.lastSynced;
     final failure = _syncer.failure;
     final code = _code;
+    final when = last == null ? 'Not synced yet' : 'Last synced ${ago(last)}';
     return [
-      Text(
-        _syncer.running ? 'Syncing…' : (failure ?? 'Your books and places are the same on both devices'),
-        style: interface(15, colors.text, height: 1.4),
+      LeafCard(
+        heading: 'Syncing',
+        children: [
+          if (_syncer.running)
+            _state(colors, icon: Icons.sync, says: 'Syncing…', under: when)
+          else if (failure == null)
+            _state(colors, icon: Icons.cloud_done_outlined, says: 'Everything is in sync', under: when)
+          else
+            _state(
+              colors,
+              icon: _syncer.needsAttention ? Icons.error_outline : Icons.cloud_off_outlined,
+              says: failure,
+              under: when,
+              trouble: _syncer.needsAttention,
+            ),
+          const SizedBox(height: 14),
+          Text(
+            'Your books, and where you are in each, are kept the same on your phone and your computer.',
+            style: interface(13, colors.secondary, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          LeafButton(label: 'Sync now', icon: Icons.sync, onPressed: _syncer.running ? null : _syncer.sync),
+        ],
       ),
-      const SizedBox(height: 4),
-      Text(
-        last == null ? 'Not synced yet' : 'Last synced ${ago(last)}',
-        style: interface(13, colors.secondary, height: 1.4),
+      const SizedBox(height: 14),
+      LeafCard(
+        heading: 'Another device',
+        children: [
+          Text(
+            'A new phone or computer gets your books by a code. Show the code here, then point that device’s '
+            'camera at it, or copy it and paste it in Feather’s settings there.',
+            style: interface(13, colors.secondary, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          if (code == null)
+            LeafButton(label: 'Show the code', icon: Icons.qr_code_2, quiet: true, onPressed: _toggleCode)
+          else ...[
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+              padding: const EdgeInsets.all(14),
+              child: CustomPaint(size: const Size.square(216), painter: _CodePainter(code)),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'The code opens your storage. Show it to nobody else.',
+              style: interface(13, colors.secondary, height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                LeafButton(label: _copied ? 'Copied' : 'Copy the code', quiet: true, onPressed: _copy),
+                LeafButton(label: 'Hide the code', quiet: true, onPressed: _toggleCode),
+              ],
+            ),
+          ],
+        ],
       ),
-      const SizedBox(height: 16),
-      LeafChoice(label: 'Sync now', onPressed: _syncer.running ? null : _syncer.sync),
-      const SizedBox(height: 28),
-      LeafChoice(label: code == null ? 'Set up another device' : 'Hide the code', onPressed: _toggleCode),
-      if (code != null) ...[
-        const SizedBox(height: 16),
-        Container(
-          color: const Color(0xFFFFFFFF),
-          padding: const EdgeInsets.all(14),
-          child: CustomPaint(size: const Size.square(216), painter: _CodePainter(code)),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'Point the other device’s camera at this. Or copy the code and, in Feather on the other device, '
-          'paste it on this same page.',
-          style: interface(13, colors.secondary, height: 1.45),
-        ),
-        const SizedBox(height: 6),
-        Text('The code opens your storage. Show it to nobody.', style: interface(13, colors.secondary, height: 1.45)),
-        const SizedBox(height: 14),
-        LeafChoice(label: _copied ? 'Copied' : 'Copy the code', onPressed: _copy),
-      ],
     ];
   }
 
   List<Widget> _alone(LeafColors colors) {
     return [
-      Text('This device keeps its books to itself', style: interface(15, colors.text, height: 1.4)),
-      const SizedBox(height: 8),
-      Text(
-        'To sync it, open Feather on the device that syncs already, come to this page there and choose '
-        '“Set up another device”. Point this device’s camera at the code it shows, or copy the code and '
-        'paste it here.',
-        style: interface(13, colors.secondary, height: 1.45),
+      LeafCard(
+        heading: 'Syncing',
+        children: [
+          _state(colors, icon: Icons.cloud_off_outlined, says: 'This device keeps its books to itself'),
+          const SizedBox(height: 14),
+          Text(
+            'To have the same books here as on your other device, open Feather there, go to its settings and '
+            'show the code under “Another device”. Point this device’s camera at the code, or copy it and '
+            'paste it here.',
+            style: interface(13, colors.secondary, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          LeafButton(
+            label: _trying ? 'Trying the storage…' : 'Paste the code',
+            icon: Icons.content_paste,
+            onPressed: _trying ? null : _paste,
+          ),
+          if (_problem != null) ...[
+            const SizedBox(height: 12),
+            Text(_problem!, style: interface(13, _trouble, weight: 500, height: 1.4)),
+          ],
+        ],
       ),
-      const SizedBox(height: 16),
-      LeafChoice(label: _trying ? 'Trying the storage…' : 'Paste the code', onPressed: _trying ? null : _paste),
-      if (_problem != null) ...[
-        const SizedBox(height: 12),
-        Text(_problem!, style: interface(13, colors.text, height: 1.4)),
-      ],
     ];
   }
 }

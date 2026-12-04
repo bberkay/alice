@@ -48,7 +48,9 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Sync now'));
       await app.until(tester, () => app.syncer.lastSynced != null);
-      await tester.tap(find.text('Set up another device'));
+      await tester.ensureVisible(find.text('Show the code'));
+      await tester.pump();
+      await tester.tap(find.text('Show the code'));
       await tester.pump();
       await app.shoot(tester, '$shots/sync-code$tone.png');
     });

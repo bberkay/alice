@@ -368,7 +368,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
     return SystemBars(
       color: colors.background,
-      child: Scaffold(body: SafeArea(child: screen)),
+      // Where the zone spreads across the top it is dark in either light.
+      darkTop: colors.spread ? true : null,
+      // The top of the screen is the header's, to colour as it likes.
+      child: Scaffold(body: SafeArea(top: false, child: screen)),
     );
   }
 }
@@ -415,14 +418,20 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    return SizedBox(
-      height: 52,
+    final ink = colors.spread ? colors.onZone : colors.text;
+    return Container(
+      color: colors.spread ? colors.zone : null,
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+      height: 52 + MediaQuery.paddingOf(context).top,
       child: Row(
         children: [
           const SizedBox(width: 20),
           Expanded(
             child: typed.isEmpty
-                ? Text('Feather', style: titleStyle(21, colors.text, italic: true, weight: 500))
+                ? Text(
+                    'Feather',
+                    style: titleStyle(22, colors.spread ? colors.onZone : colors.accent, italic: true, weight: 500),
+                  )
                 : Row(
                     children: [
                       Flexible(
@@ -430,25 +439,25 @@ class _Header extends StatelessWidget {
                           typed,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: interface(15, colors.text, weight: 500),
+                          style: interface(15, ink, weight: 500),
                         ),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close, size: 18),
                         tooltip: 'Show all books',
-                        color: colors.secondary,
+                        color: colors.spread ? colors.onZoneMuted : colors.secondary,
                         onPressed: onClear,
                       ),
                     ],
                   ),
           ),
           if (adding)
-            const Padding(
-              padding: EdgeInsets.all(14),
-              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: ink)),
             )
           else
-            IconButton(icon: const Icon(Icons.add), tooltip: 'Add a book', color: colors.text, onPressed: onAdd),
+            IconButton(icon: const Icon(Icons.add), tooltip: 'Add a book', color: ink, onPressed: onAdd),
           // The gear wears a dot while syncing is failing for a reason that
           // waiting will not mend.
           ListenableBuilder(
@@ -465,7 +474,10 @@ class _Header extends StatelessWidget {
                       child: Container(
                         width: 8,
                         height: 8,
-                        decoration: BoxDecoration(color: colors.accent, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: colors.spread ? colors.onZone : colors.accent,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
                   ),
@@ -474,7 +486,7 @@ class _Header extends StatelessWidget {
             child: IconButton(
               icon: const Icon(Icons.settings_outlined),
               tooltip: 'Settings',
-              color: colors.text,
+              color: ink,
               onPressed: onSettings,
             ),
           ),
@@ -513,6 +525,7 @@ class _Shelf extends StatelessWidget {
       for (final book in books)
         if (book.hash != current?.hash) book,
     ];
+    final colors = LeafColors.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final phone = constraints.maxWidth < 600;
@@ -535,10 +548,18 @@ class _Shelf extends StatelessWidget {
         return CustomScrollView(
           controller: controller,
           slivers: [
-            if (current != null)
+            if (current != null) ...[
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(edge, 10, edge, phone ? 30 : 38),
+                child: Container(
+                  // Across the top, joined to the header; or a card on the page.
+                  margin: colors.spread ? null : EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
+                  padding: colors.spread ? EdgeInsets.fromLTRB(edge, 8, edge, 26) : const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.zone,
+                    borderRadius: colors.spread
+                        ? const BorderRadius.vertical(bottom: Radius.circular(26))
+                        : const BorderRadius.all(Radius.circular(18)),
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
@@ -554,6 +575,20 @@ class _Shelf extends StatelessWidget {
                   ),
                 ),
               ),
+              if (others.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(edge, phone ? 24 : 30, edge, 8),
+                    child: Row(
+                      children: [
+                        Text('Library', style: titleStyle(17, colors.text)),
+                        const SizedBox(width: 8),
+                        Text('${others.length}', style: interface(13, colors.secondary)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
             SliverPadding(
               padding: EdgeInsets.fromLTRB(edge, 6, edge, edge + 12),
               sliver: SliverGrid.builder(
@@ -615,13 +650,13 @@ class _Continue extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('Continue reading', style: interface(12.5, colors.secondary)),
-                  const SizedBox(height: 8),
+                  Text('Continue reading', style: interface(12.5, colors.onZoneMuted)),
+                  const SizedBox(height: 7),
                   Text(
                     _short(book.title),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: titleStyle(wide ? 24 : 20, colors.text, height: 1.22),
+                    style: titleStyle(wide ? 24 : 20, colors.onZone, height: 1.22),
                   ),
                   if (book.author != null) ...[
                     const SizedBox(height: 5),
@@ -629,11 +664,27 @@ class _Continue extends StatelessWidget {
                       book.author!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: interface(13.5, colors.secondary, height: 1.3),
+                      style: interface(13.5, colors.onZoneMuted, height: 1.3),
                     ),
                   ],
-                  SizedBox(height: wide ? 16 : 12),
-                  Text('$percent%', style: titleStyle(16, colors.secondary, weight: 400, italic: true)),
+                  SizedBox(height: wide ? 18 : 14),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: colors.spread ? colors.onZone : colors.accent,
+                          borderRadius: const BorderRadius.all(Radius.circular(20)),
+                        ),
+                        child: Text(
+                          'Continue',
+                          style: interface(13, colors.spread ? colors.zone : colors.onAccent, weight: 600),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text('$percent%', style: titleStyle(15, colors.onZoneMuted, weight: 400, italic: true)),
+                    ],
+                  ),
                 ],
               ),
             ),

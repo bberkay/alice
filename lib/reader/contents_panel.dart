@@ -109,7 +109,9 @@ class _ContentsListState extends State<_ContentsList> {
         final isCurrent = identical(entry, widget.current);
         return InkWell(
           onTap: () => Navigator.of(context).pop(entry),
-          child: ConstrainedBox(
+          // The chapter being read stands on a ground of its own.
+          child: Container(
+            color: isCurrent ? colors.selection.withValues(alpha: 0.6) : null,
             constraints: const BoxConstraints(minHeight: _rowHeight),
             child: Padding(
               padding: EdgeInsets.fromLTRB(20 + entry.depth.clamp(0, 4) * 16, 10, 20, 10),

@@ -94,5 +94,7 @@ Uint8List buildEpub({
   if (ncx != null) add('OEBPS/toc.ncx', utf8.encode(ncx));
   if (nav != null) add('OEBPS/nav.xhtml', utf8.encode(nav));
   if (css != null) add('OEBPS/style.css', utf8.encode(css));
-  return ZipEncoder().encodeBytes(archive);
+  // With one time written in it whenever it is made: the same book made
+  // twice is then the same bytes, and so the same book to the library.
+  return ZipEncoder().encodeBytes(archive, modified: DateTime(2026));
 }
