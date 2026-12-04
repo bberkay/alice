@@ -176,8 +176,6 @@ class ReaderFrameState extends State<ReaderFrame> {
     final settings = widget.settings;
     return SystemBars(
       color: colors.surface,
-      // While the bar is down, the top of the screen is the bar's colour.
-      darkTop: _barVisible && colors.spread ? true : null,
       child: Scaffold(
         backgroundColor: colors.surface,
         body: Stack(
@@ -304,12 +302,9 @@ class _TopBar extends StatelessWidget {
     return Material(
       color: colors.chrome,
       child: Container(
-        // A bar in the page's own tones needs an edge; a green one does not.
-        decoration: colors.spread
-            ? null
-            : BoxDecoration(
-                border: Border(bottom: BorderSide(color: colors.border)),
-              ),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.border)),
+        ),
         child: SafeArea(
           bottom: false,
           child: SizedBox(

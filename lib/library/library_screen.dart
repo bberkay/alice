@@ -368,8 +368,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
     return SystemBars(
       color: colors.background,
-      // Where the zone spreads across the top it is dark in either light.
-      darkTop: colors.spread ? true : null,
       // The top of the screen is the header's, to colour as it likes.
       child: Scaffold(body: SafeArea(top: false, child: screen)),
     );
@@ -418,9 +416,8 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = LeafColors.of(context);
-    final ink = colors.spread ? colors.onZone : colors.text;
+    final ink = colors.text;
     return Container(
-      color: colors.spread ? colors.zone : null,
       padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       height: 52 + MediaQuery.paddingOf(context).top,
       child: Row(
@@ -428,10 +425,7 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 20),
           Expanded(
             child: typed.isEmpty
-                ? Text(
-                    'Feather',
-                    style: titleStyle(22, colors.spread ? colors.onZone : colors.accent, italic: true, weight: 500),
-                  )
+                ? Text('Feather', style: titleStyle(22, colors.accent, italic: true, weight: 500))
                 : Row(
                     children: [
                       Flexible(
@@ -445,7 +439,7 @@ class _Header extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.close, size: 18),
                         tooltip: 'Show all books',
-                        color: colors.spread ? colors.onZoneMuted : colors.secondary,
+                        color: colors.secondary,
                         onPressed: onClear,
                       ),
                     ],
@@ -474,10 +468,7 @@ class _Header extends StatelessWidget {
                       child: Container(
                         width: 8,
                         height: 8,
-                        decoration: BoxDecoration(
-                          color: colors.spread ? colors.onZone : colors.accent,
-                          shape: BoxShape.circle,
-                        ),
+                        decoration: BoxDecoration(color: colors.accent, shape: BoxShape.circle),
                       ),
                     ),
                   ),
@@ -551,14 +542,12 @@ class _Shelf extends StatelessWidget {
             if (current != null) ...[
               SliverToBoxAdapter(
                 child: Container(
-                  // Across the top, joined to the header; or a card on the page.
-                  margin: colors.spread ? null : EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
-                  padding: colors.spread ? EdgeInsets.fromLTRB(edge, 8, edge, 26) : const EdgeInsets.all(16),
+                  // A card on the page, on a ground of its own.
+                  margin: EdgeInsets.fromLTRB(edge - 4, 2, edge - 4, 0),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: colors.zone,
-                    borderRadius: colors.spread
-                        ? const BorderRadius.vertical(bottom: Radius.circular(26))
-                        : const BorderRadius.all(Radius.circular(18)),
+                    borderRadius: const BorderRadius.all(Radius.circular(18)),
                   ),
                   child: Align(
                     alignment: Alignment.centerLeft,
@@ -673,13 +662,10 @@ class _Continue extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
-                          color: colors.spread ? colors.onZone : colors.accent,
+                          color: colors.accent,
                           borderRadius: const BorderRadius.all(Radius.circular(20)),
                         ),
-                        child: Text(
-                          'Continue',
-                          style: interface(13, colors.spread ? colors.zone : colors.onAccent, weight: 600),
-                        ),
+                        child: Text('Continue', style: interface(13, colors.onAccent, weight: 600)),
                       ),
                       const SizedBox(width: 12),
                       Text('$percent%', style: titleStyle(15, colors.onZoneMuted, weight: 400, italic: true)),

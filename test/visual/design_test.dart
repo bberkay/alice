@@ -33,10 +33,9 @@ void main() {
     WidgetTester tester,
     ({Size size, double pixelRatio}) screen, {
     required bool dark,
-    required bool bold,
   }) async {
     useScreen(tester, screen);
-    final app = TestApp.create(bold: bold, connected: true);
+    final app = TestApp.create(connected: true);
     addTearDown(app.dispose);
     if (dark) app.settings.theme = ThemeChoice.dark;
     app.translator
@@ -83,14 +82,14 @@ void main() {
     return;
   }
 
-  for (final (bold, dark) in [(false, false), (true, false), (false, true), (true, true)]) {
-    final name = '${bold ? 'bold' : 'quiet'}-${dark ? 'dark' : 'light'}';
+  for (final dark in [false, true]) {
+    final name = dark ? 'dark' : 'light';
 
     testWidgets('$name on the phone', (tester) async {
       // Tests draw shadows as hard edges unless told otherwise, and here
       // the shadows are part of what is being looked at.
       debugDisableShadows = false;
-      final (app, reading) = await start(tester, phone, dark: dark, bold: bold);
+      final (app, reading) = await start(tester, phone, dark: dark);
       await app.shoot(tester, '$shots/$name-phone-library.png');
 
       await tester.tap(find.byKey(ValueKey(reading.hash)));
@@ -131,7 +130,7 @@ void main() {
 
     testWidgets('$name on the desktop', (tester) async {
       debugDisableShadows = false;
-      final (app, reading) = await start(tester, desktop, dark: dark, bold: bold);
+      final (app, reading) = await start(tester, desktop, dark: dark);
       await app.shoot(tester, '$shots/$name-desktop-library.png');
 
       await tester.tap(find.byKey(ValueKey(reading.hash)));

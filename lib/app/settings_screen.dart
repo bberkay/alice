@@ -21,7 +21,6 @@ class SettingsScreen extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return SystemBars(
       color: colors.background,
-      darkTop: colors.spread ? true : null,
       child: Scaffold(
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -220,7 +220,7 @@ The concept screens show the colours and typography, which still apply (section 
 1. **Library.** The book being read at the top, with its name and how far in it the reader is, as a number; under it the covers of the others, most recently read first. The app's name stands in the corner. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
 2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
 3. **Translation.** Appears under the selection on the desktop and as a bottom sheet on the phone. It shows the translated text only. Clicking it copies it. A note opened from a note link uses the same card.
-4. **Settings.** The one page of them, behind the gear. First the theme: System, Light or Dark. The owner asked for this (2026-12-04): the button in a book's bar chooses light or dark, and there was no way to hand the choice back to the device. Then syncing: whether this device syncs, when it last did, "Sync now", and "Set up another device", which shows the setup code as a picture and gives it as text. On a device that does not sync yet there is "Paste the code" instead. The gear wears a dot while syncing fails for a reason that waiting will not mend. The target language is not a setting (decided in M4).
+4. **Settings.** The one page of them, behind the gear, as cards: Appearance, Syncing, Another device, and the version under them. First the theme: System, Light or Dark. The owner asked for this (2026-12-04): the button in a book's bar chooses light or dark, and there was no way to hand the choice back to the device. Then syncing: whether this device syncs, when it last did, "Sync now", and "Set up another device", which shows the setup code as a picture and gives it as text. On a device that does not sync yet there is "Paste the code" instead. The gear wears a dot while syncing fails for a reason that waiting will not mend. The target language is not a setting (decided in M4).
 
 Automatic instead of optional:
 
@@ -358,6 +358,10 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The icon is a feather
 - [x] Phone (2026-12-04): how the covers scroll now that they have shadows, measured before the new look was installed there. The shadows and the folds cost 1.3 ms of the 16.7 a frame has; no frame more is missed for them (`measurements/README.md`)
 - [x] Installed on both devices as version 1.1.0, over what was there
+- [x] More colour (2026-12-04): grounds of their own for the book being read, the bars and the sheets; a "Continue" button on the book being read and a "Library" heading over the covers. Drawn in two strengths; the owner chose the quiet one.
+- [x] The settings page redrawn: a bar, and a card each for appearance, syncing and bringing in another device. "Set up another device", which the owner did not understand, is now the card "Another device", which says what the code is for.
+- [x] Version 1.2.0 installed on the desktop
+- [ ] Version 1.2.0 on the phone, which has 1.1.0: measured first, then installed, when the owner says so
 
 ## 11. Risks
 
@@ -420,7 +424,11 @@ The design is "paper and ink", which the owner chose on 2026-12-04 over a cooler
 | Secondary text | `#6E665B` | `#A79E90` |
 | Accent | `#2F5D50` | `#9CCFB4` |
 | Selected text background | `#D7E5DB` | `#2B4339` |
+| Zone: the ground under what matters most on a screen | `#DFE8DC` | `#222D27` |
+| Bars: over a book, at the top of the settings | `#EBE4D4` | `#242019` |
+| Sheet: a translation | `#EAF0E6` | `#222A25` |
 
+- The page is not all one colour. The owner found the first version of this design too plain (2026-12-04) and wanted grounds of other colours, not harsher contrast: so the book being read lies on a sage card, the bars are a deeper paper, a translation comes up on a tinted sheet, and the settings are cards. The owner chose these quiet grounds over a bold version with the green itself across the top of every screen. All of it is flat colour, which costs nothing to draw.
 - Titles are set in the reading font, Literata: the app's name in italics, a book's name, the translation. Everything else is in Inter, 14 px base.
 - Reading font: Literata, 18 to 19 px, line height about 1.65.
 - Corner radius: 10 px on controls, 14 px on cards, 3 px on covers.
