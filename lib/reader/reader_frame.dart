@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/diagnostics.dart';
 import '../app/settings.dart';
 import '../app/theme.dart';
 import '../translate/translating.dart';
@@ -146,10 +147,12 @@ class ReaderFrameState extends State<ReaderFrame> {
     final height = MediaQuery.sizeOf(context).height;
     final inMiddle = event.position.dy > height * 0.2 && event.position.dy < height * 0.8;
     if (!quick || !still || !inMiddle) return;
+    Diagnostics.instance?.tapped();
     // Links and the selection hear about the tap after this does.
     Timer(const Duration(milliseconds: 40), () {
       if (!mounted) return;
       if (_hasSelection || _wasJust(_tapTaken) || _wasJust(_selectionCleared)) return;
+      Diagnostics.instance?.tapActed();
       _barVisible ? hideBar() : _showBar();
     });
   }

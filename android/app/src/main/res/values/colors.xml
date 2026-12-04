@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the app while it starts: the colour of the library, so that nothing flashes. -->
+    <color name="launch_background">#F5F6F4</color>
+</resources>

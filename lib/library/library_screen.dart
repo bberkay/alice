@@ -66,11 +66,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
       if (path != null) _add([() => _library.addFile(path)]);
       _library.makeMissingCovers();
     });
-    Incoming.listen((path) async {
-      await _add([() => _library.addFile(path)]);
-      // What another app handed over was copied for Leaf alone.
-      File(path).delete().ignore();
-    }, onSetup: _setUp);
+    Incoming.listen(_handedOver, onSetup: _setUp);
+  }
+
+  /// A book was opened with Leaf from elsewhere. Whatever is on screen makes
+  /// way for it.
+  Future<void> _handedOver(String path) async {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    await _add([() => _library.addFile(path)]);
   }
 
   /// Connects this device with the setup code that a camera app has read off

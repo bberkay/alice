@@ -4,9 +4,14 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// There is one Leaf at a time. Starting it again brings the window that is
+// there to the front, and a book opened with Leaf from the file manager goes
+// to the Leaf that is running: its path is passed to the Dart side
+// (lib/app/incoming.dart), which adds the book to the library and opens it.
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
+  FlMethodChannel* incoming;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -19,6 +24,13 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+
+  // Started again while it is running: the window there is comes forward.
+  GList* windows = gtk_application_get_windows(GTK_APPLICATION(application));
+  if (windows != nullptr) {
+    gtk_window_present(GTK_WINDOW(windows->data));
+    return;
+  }
 
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
@@ -56,7 +68,33 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->incoming = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "leaf/incoming", FL_METHOD_CODEC(codec));
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
+}
+
+// Implements GApplication::open: books opened with Leaf while it is running.
+static void my_application_open(GApplication* application,
+                                GFile** files,
+                                gint n_files,
+                                const gchar* hint) {
+  MyApplication* self = MY_APPLICATION(application);
+  g_application_activate(application);
+  if (self->incoming == nullptr) {
+    return;
+  }
+  for (gint i = 0; i < n_files; i++) {
+    g_autofree gchar* path = g_file_get_path(files[i]);
+    if (path == nullptr) {
+      continue;
+    }
+    g_autoptr(FlValue) value = fl_value_new_string(path);
+    fl_method_channel_invoke_method(self->incoming, "incoming", value, nullptr,
+                                    nullptr, nullptr);
+  }
 }
 
 // Implements GApplication::local_command_line.
@@ -64,8 +102,6 @@ static gboolean my_application_local_command_line(GApplication* application,
                                                   gchar*** arguments,
                                                   int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
-  // Strip out the first argument as it is the binary name.
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
 
   g_autoptr(GError) error = nullptr;
   if (!g_application_register(application, nullptr, &error)) {
@@ -74,7 +110,26 @@ static gboolean my_application_local_command_line(GApplication* application,
     return TRUE;
   }
 
-  g_application_activate(application);
+  // What comes after the binary's name: the books to open, if any.
+  gchar** given = *arguments + 1;
+  if (g_application_get_is_remote(application)) {
+    // Leaf is running already. It is handed the books, or just brought to
+    // the front, and this process is done.
+    guint count = g_strv_length(given);
+    if (count == 0) {
+      g_application_activate(application);
+    } else {
+      g_autoptr(GPtrArray) files =
+          g_ptr_array_new_with_free_func(g_object_unref);
+      for (guint i = 0; i < count; i++) {
+        g_ptr_array_add(files, g_file_new_for_commandline_arg(given[i]));
+      }
+      g_application_open(application, (GFile**)files->pdata, count, "");
+    }
+  } else {
+    self->dart_entrypoint_arguments = g_strdupv(given);
+    g_application_activate(application);
+  }
   *exit_status = 0;
 
   return TRUE;
@@ -102,11 +157,13 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->incoming);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
 static void my_application_class_init(MyApplicationClass* klass) {
   G_APPLICATION_CLASS(klass)->activate = my_application_activate;
+  G_APPLICATION_CLASS(klass)->open = my_application_open;
   G_APPLICATION_CLASS(klass)->local_command_line =
       my_application_local_command_line;
   G_APPLICATION_CLASS(klass)->startup = my_application_startup;
@@ -125,5 +182,5 @@ MyApplication* my_application_new() {
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     G_APPLICATION_HANDLES_OPEN, nullptr));
 }

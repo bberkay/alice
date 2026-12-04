@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -7,6 +9,17 @@ plugins {
 // The build that measures itself is installed as its own app, "Leaf test",
 // so the Leaf that is read with and its library are never touched by a test.
 val diagnostics = System.getenv("LEAF_DIAGNOSTICS") == "1"
+
+// Leaf is signed with a key of its own, so that it can always be updated in
+// place, from whatever machine. The key is kept outside the repository, with
+// a file beside it that says where it is and what opens it. Where there is
+// none, as on anyone else's machine, the debug key signs instead; and "Leaf
+// test" is always signed with that.
+val keyFile = File(
+    System.getenv("LEAF_KEY_PROPERTIES") ?: "${System.getProperty("user.home")}/.config/leaf/signing/key.properties",
+)
+val ownKey = keyFile.exists() && !diagnostics
+val keyProperties = Properties().apply { if (ownKey) keyFile.inputStream().use { load(it) } }
 
 android {
     namespace = "io.github.bberkay.leaf"
@@ -18,10 +31,28 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // For the colour behind the icon, which is set below.
+    buildFeatures {
+        resValues = true
+    }
+
+    signingConfigs {
+        if (ownKey) {
+            create("leaf") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     defaultConfig {
         applicationId = "io.github.bberkay.leaf"
         if (diagnostics) applicationIdSuffix = ".diag"
         manifestPlaceholders["appLabel"] = if (diagnostics) "Leaf test" else "Leaf"
+        // The two are told apart on the phone by the colour behind the leaf.
+        resValue("color", "ic_launcher_background", if (diagnostics) "#515953" else "#0E6B5B")
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -36,9 +67,7 @@ android {
 
     buildTypes {
         release {
-            // Leaf is installed by hand on its owner's phone, not sent to a
-            // store, so the debug keys do.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (ownKey) "leaf" else "debug")
         }
     }
 }

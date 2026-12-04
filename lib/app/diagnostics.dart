@@ -86,6 +86,20 @@ class Diagnostics {
     _readerBuilt = null;
   }
 
+  // A tap on the page, which brings the bar or sends it away: from the
+  // finger leaving the screen to the frame in which the bar starts to move.
+
+  int? _tapStart;
+  int? _tapActed;
+
+  /// Called when a finger has left the page after a tap.
+  void tapped() => _tapStart = Timeline.now;
+
+  /// Called when the app does what the tap asked for.
+  void tapActed() {
+    if (_tapStart != null) _tapActed = Timeline.now;
+  }
+
   /// Notes when something happened, counted from the tap that opened the book.
   void mark(String what) => log('MARK|$what|${_since(_openStart)}');
 
@@ -187,6 +201,17 @@ class Diagnostics {
         log('OPEN|$total|$build|$raster|$_opening');
         _opening = null;
         _readerBuilt = null;
+        break;
+      }
+    }
+    final acted = _tapActed;
+    if (acted != null) {
+      for (final timing in timings) {
+        if (timing.timestampInMicroseconds(ui.FramePhase.buildFinish) < acted) continue;
+        final shown = timing.timestampInMicroseconds(ui.FramePhase.rasterFinish);
+        log('TAP|${((shown - _tapStart!) / 1000).toStringAsFixed(1)}');
+        _tapStart = null;
+        _tapActed = null;
         break;
       }
     }

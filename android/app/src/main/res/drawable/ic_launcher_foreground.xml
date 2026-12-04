@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The leaf of Leaf's icon, within the middle of the 108 grid that no launcher cuts into.
+     Its midrib is a hole in it, so the same drawing serves as the one-colour icon too. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FBFAF7"
+        android:fillType="evenOdd"
+        android:pathData="M37 71 C24.89 47.04 54.6 29.35 76.5 31.5 C78.65 53.4 60.96 83.11 37 71 Z M37.99 71.99 L62.48 47.5 A1.4 1.4 0 0 0 60.5 45.52 L36.01 70.01 A1.4 1.4 0 0 0 37.99 71.99 Z" />
+    <path
+        android:fillColor="#FBFAF7"
+        android:pathData="M33.17 76.81 L38.78 71.2 A1.4 1.4 0 0 0 36.8 69.22 L31.19 74.83 A1.4 1.4 0 0 0 33.17 76.81 Z" />
+</vector>

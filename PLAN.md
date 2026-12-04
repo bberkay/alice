@@ -339,9 +339,10 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ### M6. Finish
 
-- [ ] Signed release APK, with the signing key backed up
-- [ ] Linux bundle with a desktop entry
-- [ ] App icon
+- [x] Signed release APK (2026-12-04): version 1.0.0, signed with a key of Leaf's own, made on the desktop and kept in `~/.config/leaf/signing`, outside the repository. "Leaf test" keeps the debug key.
+- [ ] The signing key backed up somewhere besides the desktop
+- [x] Linux bundle with a desktop entry: `tool/install_desktop.sh` builds Leaf and installs it under `~/.local`, with the command `leaf`, a menu entry and "Open with" for EPUB and PDF. What those files open with by default is left as it was. There is one Leaf at a time: starting it again brings its window forward, and a book opened with it from the file manager goes to the Leaf that is running.
+- [x] App icon: a leaf, the page colour on the accent green. On the phone "Leaf test" has the same leaf on grey. The phone now shows the library's own colour while the app starts, not white.
 - [ ] Measure every target in section 3 on the phone
 
 ## 11. Risks
@@ -388,8 +389,7 @@ Each milestone ends with something usable and a measurement on the phone against
 
 ## 13. Still open
 
-1. **App icon.** Not designed.
-2. **Name check.** "Leaf" has not been checked against existing apps. It only matters if the app is published.
+1. **Name.** Checked on 2026-12-04: the name is taken more than once among e-book readers. There is "Leaf: eBook Reader" for iOS, which also opens EPUB and PDF and syncs, "OpenLeaf" on Google Play, and "Leaf & Spine". It only matters if the app is published; then it wants another name, or a second word.
 
 ## 14. Design reference
 
