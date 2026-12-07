@@ -28,13 +28,13 @@ void main() {
   setUpAll(loadAppFonts);
 
   /// Starts the app with the owner's EPUBs and a few books that have no
-  /// cover, the one whose file is named with [reading] a third read and a
-  /// few of the others read some way before it. Returns that one.
+  /// cover, the one at [reading] in the order of their files a third read and
+  /// a few of the others read some way before it. Returns that one.
   Future<(TestApp, BookMeta)> start(
     WidgetTester tester,
     ({Size size, double pixelRatio}) screen, {
     required bool dark,
-    String reading = 'Start with You',
+    int reading = 4,
   }) async {
     useScreen(tester, screen);
     final app = TestApp.create(connected: true);
@@ -60,7 +60,7 @@ void main() {
         if (index == 3) await made('Saatleri Ayarlama Enstitüsü', 'Ahmet Hamdi Tanpınar');
         if (index == 6) await made('Walden', 'Henry David Thoreau');
         final meta = await app.library.add(await file.readAsBytes(), name: file.path);
-        file.path.contains(reading) ? read = meta : others.add(meta);
+        index == reading ? read = meta : others.add(meta);
         // So that each was added a moment after the one before.
         await Future<void>.delayed(const Duration(milliseconds: 5));
       }
@@ -151,7 +151,7 @@ void main() {
   });
 
   // The book being read lies on a ground the colour of its own cover.
-  for (final (name, reading) in [('a', '1984'), ('b', 'Precolonial'), ('c', 'Bhagavadgita'), ('d', 'Zen Mind')]) {
+  for (final (name, reading) in [('a', 0), ('b', 5), ('c', 1), ('d', 9)]) {
     for (final dark in [false, true]) {
       testWidgets('the ground under book $name${dark ? ', dark' : ''}', (tester) async {
         debugDisableShadows = false;

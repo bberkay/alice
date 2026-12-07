@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// eye: the app's name, a link, a mark. It is the look of a book printed in
 /// two colours. Before the ruby there was a green, which the owner came to
 /// dislike, and then a rust, which on warm paper looked too much like
-/// Claude's own app (2026-12-05).
+/// another well-known app (2026-12-05).
 ///
 /// The paper leans towards the ruby: a blush, where it was a cream. Cream
 /// and ruby side by side looked like two palettes, the owner found.

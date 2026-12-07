@@ -89,9 +89,9 @@ void main() {
   });
 
   test('names a book after its file when it has to', () {
-    expect(namesFrom('George Orwell - 1984.epub'), (title: '1984', author: 'George Orwell'));
+    expect(namesFrom('Jane Austen - Emma.epub'), (title: 'Emma', author: 'Jane Austen'));
     expect(namesFrom('/a/b/plain_name.pdf'), (title: 'plain name', author: null));
-    expect(namesFrom('1984 - a novel.pdf'), (title: '1984 - a novel', author: null));
+    expect(namesFrom('1813 - a novel.pdf'), (title: '1813 - a novel', author: null));
     expect(namesFrom('A - B - C.pdf'), (title: 'B - C', author: 'A'));
     expect(namesFrom('.pdf').title, isNotEmpty);
     expect(namesFrom('A Long Title (Some Writer) (Z-Library).pdf'), (title: 'A Long Title', author: 'Some Writer'));

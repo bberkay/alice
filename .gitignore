@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# The scroll probe that came before the app: only its build output and its
+# copies of real books are left on disk, and they stay out.
+/probe/

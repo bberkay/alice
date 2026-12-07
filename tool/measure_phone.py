@@ -2,7 +2,7 @@
 """Measures the real app on the phone: how long it takes to start, to add a
 book and to open one, and how evenly it scrolls under a finger.
 
-    python3 -I tool/measure_phone.py --serial 192.168.1.12:36473 --books ~/Books --label m2
+    python3 -I tool/measure_phone.py --serial <phone address>:<port> --books ~/Books --label m2
 
 Which books are measured is said by size: --epub 1,mid --pdf 1,2,mid takes the
 largest EPUB and a middling one, and the two largest PDFs and a middling one.
@@ -19,6 +19,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -27,13 +28,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE = "io.github.bberkay.leaf.diag"
 INBOX = f"/sdcard/Android/data/{PACKAGE}/files/inbox"
 APK = os.path.join(ROOT, "build/app/outputs/flutter-apk/app-release.apk")
-FLUTTER = os.path.expanduser("~/.local/share/flutter/bin/flutter")
+FLUTTER = os.environ.get("FLUTTER") or shutil.which("flutter") or os.path.expanduser("~/.local/share/flutter/bin/flutter")
 FRAME_MS = 1000 / 60
 
 
 class Phone:
     def __init__(self, serial):
-        adb = os.environ.get("ADB") or os.path.expanduser("~/.local/share/android-sdk/platform-tools/adb")
+        adb = os.environ.get("ADB") or shutil.which("adb") or os.path.expanduser("~/.local/share/android-sdk/platform-tools/adb")
         self.base = [adb, "-s", serial]
 
     def adb(self, *args, timeout=300):

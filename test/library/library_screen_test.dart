@@ -59,7 +59,7 @@ void main() {
     books = {};
     await tester.runAsync(() async {
       for (final (title, writer) in [
-        ('Dünya Tarihi', 'İlber Ortaylı'),
+        ('Gün Işığı', 'Sait Faik Abasıyanık'),
         ('A Room', 'Virginia Woolf'),
         ('Walden', null),
       ]) {
@@ -96,7 +96,7 @@ void main() {
     expect(find.text('Walden'), findsNWidgets(2));
     expect(find.text('Virginia Woolf'), findsOneWidget);
     expect(tester.getTopLeft(cover('Walden')).dx, lessThan(tester.getTopLeft(cover('A Room')).dx));
-    expect(tester.getTopLeft(cover('A Room')).dx, lessThan(tester.getTopLeft(cover('Dünya Tarihi')).dx));
+    expect(tester.getTopLeft(cover('A Room')).dx, lessThan(tester.getTopLeft(cover('Gün Işığı')).dx));
     // Covers are half again as tall as they are wide.
     final size = tester.getSize(cover('Walden'));
     expect(size.height / size.width, closeTo(1.5, 0.01));
@@ -126,7 +126,7 @@ void main() {
     expect(tester.getTopLeft(name).dx, closeTo(tester.getTopLeft(cover('Walden')).dx, 0.5));
     expect(tester.getTopLeft(find.text('34%')).dy, greaterThan(tester.getBottomLeft(name).dy));
     // A book that has not been opened says nothing of how far.
-    expect(find.text('Dünya Tarihi'), findsOneWidget);
+    expect(find.text('Gün Işığı'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
   });
 
@@ -212,13 +212,13 @@ void main() {
 
   testWidgets('typing narrows the covers down, whatever the marks on the letters', (tester) async {
     await start(tester);
-    for (final key in [LogicalKeyboardKey.keyD, LogicalKeyboardKey.keyU, LogicalKeyboardKey.keyN]) {
+    for (final key in [LogicalKeyboardKey.keyG, LogicalKeyboardKey.keyU, LogicalKeyboardKey.keyN]) {
       await tester.sendKeyEvent(key, character: key.keyLabel.toLowerCase());
     }
     await tester.pump();
-    expect(cover('Dünya Tarihi'), findsOneWidget);
+    expect(cover('Gün Işığı'), findsOneWidget);
     expect(cover('Walden'), findsNothing);
-    expect(find.text('dun'), findsOneWidget);
+    expect(find.text('gun'), findsOneWidget);
 
     // One letter back, and by the writer's name too.
     await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
@@ -229,12 +229,12 @@ void main() {
     }
     await tester.pump();
     expect(cover('A Room'), findsOneWidget);
-    expect(cover('Dünya Tarihi'), findsNothing);
+    expect(cover('Gün Işığı'), findsNothing);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(cover('Walden'), findsOneWidget);
-    expect(cover('Dünya Tarihi'), findsOneWidget);
+    expect(cover('Gün Işığı'), findsOneWidget);
   });
 
   testWidgets('Enter opens the first book that is left', (tester) async {
@@ -295,7 +295,7 @@ void main() {
   });
 
   test('typed letters are compared without capitals or marks', () {
-    expect(fold('Dünya TARİHİ'), 'dunya tarihi');
+    expect(fold('Gün IŞIĞI'), 'gun isigi');
     expect(fold('Işık Çağı'), 'isik cagi');
     expect(fold('Señor Müller'), 'senor muller');
     expect(fold('plain 1984'), 'plain 1984');

@@ -4,7 +4,7 @@
 
 The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The icon was a feather for a while and is a leaf again (2026-12-07).
 
-Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
+Last updated: 2026-12-01. This version replaced an earlier plan built on Rust and Slint.
 
 ## 1. Goal
 
@@ -14,7 +14,7 @@ One reader app, used by one person on two devices. Open a book on the phone and 
 
 **Second priority: nothing on screen that is not needed.** Feather is designed for one person's comfort. It has no options for other people's tastes, and it decides things itself instead of asking.
 
-The owner does not read or maintain the code. Claude builds and maintains all of it, so the code is written for that: tests for everything that can be tested, and screenshot checks of every screen.
+The code is written to be checked by machine: tests for everything that can be tested, and screenshot checks of every screen.
 
 ## 2. Scope
 
@@ -106,7 +106,7 @@ Free allowances at the time of planning: B2 gives 10 GB of storage with free tra
 | B2 signup does not work | Koofr free plan over WebDAV | Its free-plan WebDAV access is unconfirmed |
 | pdfrx's selection does not fit the translation panel | PDFium's text API directly, with an own selection layer | More work |
 
-No renderer fallback is planned. The scroll test on the phone passed with Flutter's default renderer (`probe/scroll/results/RESULTS.md`). The probe stays in the repository so the test can be repeated after a Flutter upgrade.
+No renderer fallback is planned. The scroll test on the phone passed with Flutter's default renderer (`measurements/m0-scroll-probe.md`). The probe app is not in this repository; its record is.
 
 ### Build tools on the desktop
 
@@ -217,7 +217,7 @@ Local only: `settings.json` (theme, text size, target language), `translations/<
 
 ## 8. Screens
 
-The concept screens show the colours and typography, which still apply (section 14). Their layouts are replaced by the emptier ones below.
+The colours and typography are in section 14.
 
 1. **Library.** The book being read at the top, with its name, how far in it the reader is, as a number, and when it was last read; under it the covers of the others, most recently read first, each with its name and its percentage under it (2026-12-05; the owner had first wanted covers only). The app's name stands in the corner. A book that the other device has and this one has not yet is shown paler; opening it fetches it. No progress line under the covers: the owner does not want progress bars (2026-12-03). A "+" adds a book, and on the desktop a file can also be dropped on the window. A gear opens settings. On the desktop, typing filters the grid; there is no search box. Right-click or long-press a cover to remove it.
 2. **Reader.** Only the text. There was a thin progress line along the bottom edge; the owner tried it on both devices and did not want it (2026-12-03), so progress is the percentage in the bar and nothing else. Tapping the middle of the screen, or moving the mouse to the top edge, shows a slim bar for a few seconds: back, title with the percentage and chapter under it, contents, text size, light or dark. Under the mouse the bar stays for as long as the mouse does. A book appears at once when it is opened, without a fade: on the phone the first frame of a book is the costly one, and a fade only showed the text a frame later. A PDF page fills the width of the screen and does not slide sideways unless it is zoomed in. A flick carries a PDF as far as it carries an EPUB.
@@ -267,7 +267,7 @@ Each milestone ends with something usable and a measurement on the phone against
 - [x] Survey the twenty test books
 - [x] Install Flutter into `~/.local/share/flutter` and the Android SDK and NDK into `~/.local/share/android-sdk` (2026-12-02; an empty test app built for Linux and for 64-bit Android)
 - [x] Phone connected for debugging; model, Android 11 and 64-bit confirmed (2026-12-02)
-- [x] Build the scroll test app and its runner (`probe/scroll`)
+- [x] Build the scroll test app and its runner (its record: `measurements/m0-scroll-probe.md`)
 - [x] Scroll test: two real EPUBs as rich text in a lazy list and three real PDFs, two of them scans, driven by scripted swipes, with frame times recorded
 - [x] Run the scroll test with Flutter's default renderer and with the Skia renderer
 - [x] Decide: Flutter as it is, with its default renderer (2026-12-02)
@@ -365,7 +365,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Version 1.2.0 installed on the desktop
 - [x] No green (2026-12-05): the owner did not like it and asked for something more creative. Now the look of a book printed in two colours, with rust as the spot colour, and the colour on a screen coming from the cover of the book being read (section 14). Version 1.3.0, installed on the desktop.
 - [x] Names and numbers (2026-12-05): under each cover the book's name and how far it has been read; on the book being read, when it was last read, and its percentage with the book's other details, not large in the corner, where the owner did not like it. What the words cost was measured on the desktop (`measurements/README.md`).
-- [x] Ruby in place of rust (2026-12-05): the owner liked the warmth, but paper with rust was "too Claude like". What has gone wrong is said in amber now, the spot colour being a red. Version 1.4.0, installed on the desktop.
+- [x] Ruby in place of rust (2026-12-05): the owner liked the warmth, but paper with rust looked too much like another well-known app. What has gone wrong is said in amber now, the spot colour being a red. Version 1.4.0, installed on the desktop.
 - [x] One palette (2026-12-05): the paper leans towards the ruby; the ground under the book being read runs from one shade into another; the report of the syncing is a strip under its card's heading. Version 1.5.0, installed on the desktop.
 - [x] Three things put right after the owner had seen them (2026-12-05): the ground under the book being read is one colour again; the names under the covers keep to one line; the report of the syncing is one line where there is room. Version 1.5.1, installed on the desktop.
 - [x] The ground under the book being read made quieter (2026-12-05): nearer the page and with less of the cover's colour in it. The owner found it too bright. Version 1.5.2, installed on the desktop.
@@ -385,7 +385,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 | Risk | Impact | Mitigation |
 |---|---|---|
 | A Flutter upgrade could slow drawing on the phone's GPU. A report against Flutter 3.47 (flutter/flutter #193009) measured every scroll frame late on the same GPU. On this phone with Flutter 3.50.1 the scroll test passed: 95 to 100 of 100 refreshes got a frame while content moved. | Scrolling could start to stutter after an upgrade | Run the probe again before adopting a new Flutter version |
-| Scans stored as JPEG 2000 are slow to draw: the Popol Vuh scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`probe/scroll/results/RESULTS.md`). |
+| Scans stored as JPEG 2000 are slow to draw: the JPEG 2000 scan takes about 0.85 seconds per page on the phone, against 0.02 for a text PDF and 0.25 for the other scan. Only one of the ten test PDFs is like this. | Such a book takes about 2 seconds to show its first screen, and blank pages appear when it is flicked through faster than it can be drawn | Draw pages at the screen's sharpness, which cut the first screen from 5.8 to 2.2 seconds in the probe and keeps pages ready at reading speed. M2: show a saved picture of the last screen while the book opens; try drawing further ahead. Rough-first drawing and converting the file were tried and rejected (`measurements/m0-scroll-probe.md`). |
 | pdfrx takes every page of a PDF to be the size of the first until it has measured them, in batches, after showing the book. Where pages differ from the first, each batch shifts the pages on screen and they are drawn again. | Measured in M2: harmless for fast PDFs (sharp in 0.2 to 1.1 seconds), but the JPEG 2000 scan opened in the middle takes 5 to 7 seconds to turn sharp | The picture of the last screen covers the wait unless the reader scrolls at once. A real cure would be to give pdfrx the page sizes up front, which it has no way to take; to be raised with its author or patched if the owner minds. |
 | In M2 the JPEG 2000 scan showed waits of up to 98 ms for a frame in slow drags, and text selection was suspected | Occasional stutter in that one book | Measured in M4, three runs each way: no difference between selection on and off, and no wait over 31 ms. The long waits belonged to the first opening of a book just added. Closed. |
 | Flutter 3.50 changed how it draws on Wayland, and there are open reports: wrong size after a display scale change on Plasma 6.8 (#196476), freezes on resize on some compositors (#196529, #196663). On this desktop the window check passed: 264 resizes and 8 moves between the monitors. Display scale was not tested, because both monitors run at 100%. | A wrongly sized window if a monitor is ever set to another scale | Run `probe/scroll/tool/desktop_check.py` again after a scale change or a Flutter upgrade; XWayland passed too and is the fallback |
@@ -419,7 +419,6 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 | Setup code | Both ways: a QR picture that the phone's own camera app reads, and the same code as text to paste |
 | Translation | Google's keyless endpoint, selected text only, into Turkish by default |
 | Themes | Light and dark, following the system |
-| Code | Built and maintained by Claude; the owner does not read it |
 | Publishing | Possibly a public GitHub repository, never a paid product; local git only until the owner says otherwise |
 | Removed | Highlights, notes, whole-book translation, offline translation, page mode, provider choosers, "Look up word", in-book search, local backup |
 
@@ -431,10 +430,10 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 
 The design is "paper and ink": a book printed in two colours. The owner chose it step by step, each time from pictures drawn with the owner's own books:
 
-- 2026-12-04: paper and ink over a cooler, flatter look. Before that the app had the colours of the concept screens (`E-book reader concept screens.html`) and nothing else that could be called design.
+- 2026-12-04: paper and ink over a cooler, flatter look. Before that the app had the colours of the first concept screens and nothing else that could be called design.
 - 2026-12-04: more colour, because the first version was too plain. Not harsher contrast: grounds of other colours. The quiet strength of that over a bold one.
 - 2026-12-05: no green, which the owner came to dislike, and "be more creative". So the colour now comes from the books, and there is one spot colour: a rust, chosen over an ink blue and a burgundy.
-- 2026-12-05: ruby in place of the rust. Warm is good, the owner said, but warm paper with rust is the look of Claude's own app.
+- 2026-12-05: ruby in place of the rust. Warm is good, the owner said, but warm paper with rust looked too much like another well-known app.
 - 2026-12-05: the paper towards the ruby. Cream beside ruby "seems odd", two palettes on one screen, so the warm tones are now a blush, and the dark ones have wine in them.
 
 | Token | Light | Dark |

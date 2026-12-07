@@ -21,7 +21,7 @@ List<Span> spansOf(Block block) => (block as TextBlock).spans;
 void main() {
   final book = parseEpub(
     buildEpub(
-      title: 'Kısa Dünya',
+      title: 'Çalıkuşu',
       author: 'İlk Yazar',
       ncx: _ncx,
       css: '.i { font-style: italic }',
@@ -43,7 +43,7 @@ void main() {
   );
 
   test('reads the title, the author and the chapters in order', () {
-    expect(book.index.title, 'Kısa Dünya');
+    expect(book.index.title, 'Çalıkuşu');
     expect(book.index.author, 'İlk Yazar');
     expect(book.index.language, 'en');
     expect(book.chapters, hasLength(3));
