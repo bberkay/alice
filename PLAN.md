@@ -369,6 +369,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The ground under the book being read made quieter (2026-12-05): nearer the page and with less of the cover's colour in it. The owner found it too bright. Version 1.5.2, installed on the desktop.
 - [x] The name and the buttons at the top of the library moved in (2026-12-05), to stand inside the round corners of the card under them. Version 1.5.3, installed on the desktop.
 - [x] Version 1.5.3 on the phone (2026-12-05), over 1.1.0, after measuring there what the words under the covers cost: 1.3 ms of drawing a frame and 0.03 s of start, and no frame missed for them (`measurements/README.md`). "Feather test" has 1.5.3 too.
+- [x] "Feather test" taken off the phone (2026-12-07), at the owner's wish, with its twenty books and their places; the owner was told that they would go. The phone has the one Feather now. A measurement on the phone installs the measuring build again and has to give it its books again (`tool/measure_phone.py` without `--library` or `--tile`, which measure a library that is already there), and takes it off afterwards.
 
 ## 11. Risks
 
