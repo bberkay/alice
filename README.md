@@ -10,8 +10,8 @@ that were run on the phone and the desktop before building started.
 
 The app was called Leaf at first, then Feather, and is called Alice since
 2026-12-07. It is still called Leaf wherever nobody looks: in its id, in the
-names of its folders, in the code. The icon is a feather, a leftover from its
-second name, to be redrawn.
+names of its folders, in the code. The icon is a feather, kept from its second
+name.
 
 ## Installing
 

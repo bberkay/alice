@@ -2,7 +2,7 @@
 
 **Alice** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
 
-The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The owner kept the icon, a feather, after all (2026-12-07).
+The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The owner kept a feather for the icon after all, redrawn as a quill feather (2026-12-07).
 
 Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
@@ -375,7 +375,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Renamed to Alice (2026-12-07), at the owner's wish: the name on the screens, the app's name on the phone, the desktop's menu and window, the command `alice`. Nothing else was touched: not the icon, not the look, not the hidden ids. Version 1.5.4, installed on the desktop, which no longer has the `feather` command. The phone still has Feather 1.5.3 until the owner says.
 - [x] The icon kept, with its feather a little smaller (2026-12-07): 1.1 times on the desktop's tile where it was 1.2, 0.92 on the phone's grid; and the same feather, in the spot colour, before the name at the top of the library (`lib/app/feather_mark.dart`, drawn from the same shapes as the icon, which a test holds together). Version 1.5.5, installed on the desktop.
 - [x] The feather before the name redrawn (2026-12-07): the icon's feather, small and in one colour, "does not look like a feather", the owner said. Now a slim quill feather with splits between its barbs, drawn for that place; 4 px from the name where it was 8, and 3 px lower. The icon keeps its own feather, which the owner likes, until the owner says otherwise. Version 1.5.6, installed on the desktop.
-- [ ] Version 1.5.6 on the phone, which has Feather 1.5.3: to be installed when the owner says
+- [x] One feather for both (2026-12-07): the owner chose, of the three quill feathers drawn, the one with two splits on each side, and wanted it on the icon too. It is now the feather before the name, the desktop's icon and the phone's, from the same two shapes. Version 1.5.7, installed on the desktop.
+- [ ] Version 1.5.7 on the phone, which has Feather 1.5.3: to be installed when the owner says
 
 ## 11. Risks
 
@@ -464,5 +465,5 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
 - Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour. The heading is the largest thing on its card. What a card reports, such as that everything is in sync, stands under it in a strip set into the card, with a small mark; it first had a round mark larger than the heading's, which the owner found out of place. Where the card is wide enough the report is one line with a dot in it, "Everything is in sync · Last synced just now"; on the phone, where it is not, the two stand one under the other.
-- The icon is a feather, the page colour on ruby, drawn 1.1 times the size it has on the 108 grid, on the desktop's tile (and 0.92 times on the phone's, where the launcher crops the edges); "Feather test" had it on grey. A feather stands in the spot colour before the name at the top of the library, 24 px, 4 px from the name and 3 px below the middle of the bar: not the icon's feather, which is too broad to read as one at that size, but a slimmer one with wide splits (`lib/app/feather_mark.dart`).
+- The icon is a quill feather, the page colour on ruby: a vane on a curved shaft with two splits between its barbs on each side, and the bare quill below. The first feather was broad and read as a leaf when small; the owner chose this one from three. It is drawn on a grid of 100 and set on the icon's 108 grid, 60 high on the desktop's tile and 48 on the phone's, where the launcher crops the edges. The same feather stands in the spot colour before the name at the top of the library, 24 px, 4 px from the name and 3 px below the middle of the bar (`lib/app/feather_mark.dart`; a test holds the three drawings together).
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.
