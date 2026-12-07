@@ -376,7 +376,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The icon kept, with its feather a little smaller (2026-12-07): 1.1 times on the desktop's tile where it was 1.2, 0.92 on the phone's grid; and the same feather, in the spot colour, before the name at the top of the library (`lib/app/feather_mark.dart`, drawn from the same shapes as the icon, which a test holds together). Version 1.5.5, installed on the desktop.
 - [x] The feather before the name redrawn (2026-12-07): the icon's feather, small and in one colour, "does not look like a feather", the owner said. Now a slim quill feather with splits between its barbs, drawn for that place; 4 px from the name where it was 8, and 3 px lower. The icon keeps its own feather, which the owner likes, until the owner says otherwise. Version 1.5.6, installed on the desktop.
 - [x] One feather for both (2026-12-07): the owner chose, of the three quill feathers drawn, the one with two splits on each side, and wanted it on the icon too. It is now the feather before the name, the desktop's icon and the phone's, from the same two shapes. Version 1.5.7, installed on the desktop.
-- [ ] Version 1.5.7 on the phone, which has Feather 1.5.3: to be installed when the owner says
+- [x] Version 1.5.7 on the phone (2026-12-07), over Feather 1.5.3: the app is Alice there too, with the new feather on its icon and before its name. Started once, without errors. Not measured again: the measuring build is no longer on the phone, and on the desktop the feather cost nothing (`measurements/README.md`).
 
 ## 11. Risks
 
