@@ -61,7 +61,7 @@ There is no analytics and no account.
 ## Installing
 
 Alice is not in any app store. Each version is on the [Releases](../../releases)
-page as an AppImage for Linux and an APK for Android. To build it yourself,
+page as an AppImage, a .deb and an .rpm for Linux, and an APK for Android. To build it yourself,
 you need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (Dart 3.14).
 
 **Linux, the AppImage.** Download `Alice-<version>-x86_64.AppImage`, make it
@@ -76,6 +76,19 @@ It is one file with everything in it except GTK, which every Linux desktop
 has. It is built on Ubuntu 24.04 and runs on that or anything newer. It does
 not add itself to the menu or to "Open with"; an AppImage manager such as
 Gear Lever does that, or install from source as below.
+
+**Debian and Ubuntu.** Download `alice_<version>-1_amd64.deb`, then:
+
+```sh
+sudo apt install ./alice_*_amd64.deb
+```
+
+**Fedora and openSUSE.** Download `alice-<version>-1.x86_64.rpm`, then
+`sudo dnf install ./alice-*.x86_64.rpm`, or `sudo zypper install` on openSUSE.
+
+The packages put Alice in the menu and under "Open with" for EPUB and PDF
+files, and the command `alice` on the path. Like the AppImage, they are built
+on Ubuntu 24.04, and are meant for it, Debian 13, Fedora 40 or anything newer.
 
 **Linux, from source.** Flutter's [Linux requirements](https://docs.flutter.dev/platform-integration/linux/setup)
 (clang, CMake, Ninja, pkg-config and the GTK 3 headers), then:
@@ -106,8 +119,8 @@ app it has, so keep the key safe.
 
 ## Releases
 
-Pushing a version tag builds the AppImage and a signed APK on GitHub and
-attaches both to a new release
+Pushing a version tag builds the AppImage, the .deb, the .rpm and a signed APK
+on GitHub and attaches them to a new release
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
 1. Raise the version in `pubspec.yaml` and in `lib/app/version.dart`; a test
@@ -121,10 +134,12 @@ repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, as
 base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
 `ANDROID_KEY_PASSWORD`. Without them it stops, since an APK signed with any
 other key cannot update the app on a phone. Started by hand from the Actions
-tab, it builds both without releasing them.
+tab, it builds them without releasing them.
 
-`tool/make_appimage.sh` makes the same AppImage from a local Linux build, with
-[appimagetool](https://github.com/AppImage/appimagetool).
+`tool/make_appimage.sh` and `tool/make_packages.sh` make the same AppImage,
+.deb and .rpm from a local Linux build, with
+[appimagetool](https://github.com/AppImage/appimagetool) and
+[nfpm](https://nfpm.goreleaser.com).
 
 ## Setting up sync
 

@@ -36,20 +36,7 @@ exec "$here/usr/lib/alice/alice" "$@"
 EOF
 chmod +x "$dir/AppRun"
 
-cat > "$dir/usr/share/applications/$id.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Alice
-GenericName=E-book Reader
-Comment=Read EPUB and PDF books
-Exec=alice %f
-Icon=$id
-Terminal=false
-Categories=Office;Viewer;
-MimeType=application/epub+zip;application/pdf;
-StartupNotify=true
-StartupWMClass=$id
-EOF
+cp "$here/linux/packaging/$id.desktop" "$dir/usr/share/applications/$id.desktop"
 
 cp "$here/assets/icon/icon.svg" "$dir/usr/share/icons/hicolor/scalable/apps/$id.svg"
 rsvg-convert -w 256 -h 256 "$here/assets/icon/icon.svg" -o "$dir/usr/share/icons/hicolor/256x256/apps/$id.png"

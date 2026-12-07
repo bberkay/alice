@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Alice
+GenericName=E-book Reader
+Comment=Read EPUB and PDF books
+Exec=alice %f
+Icon=io.github.bberkay.alice
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/epub+zip;application/pdf;
+StartupNotify=true
+StartupWMClass=io.github.bberkay.alice

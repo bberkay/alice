@@ -1,0 +1,51 @@
+# The .deb and the .rpm of Alice, made from the Linux build by nfpm
+# (https://nfpm.goreleaser.com). tool/make_packages.sh runs it, from the root
+# of the repository, with VERSION set.
+name: alice
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: text
+priority: optional
+maintainer: Berkay Kaya <62906693+bberkay@users.noreply.github.com>
+vendor: Berkay Kaya
+homepage: https://github.com/bberkay/alice
+license: MIT
+description: |-
+  A quiet e-book reader.
+  Alice reads EPUB and PDF in one continuous scroll, keeps your books and your
+  place in each the same on your phone and your computer through a storage
+  bucket of your own, and translates selected text.
+
+contents:
+  - src: build/linux/x64/release/bundle/
+    dst: /usr/lib/alice/
+    type: tree
+  - src: /usr/lib/alice/alice
+    dst: /usr/bin/alice
+    type: symlink
+  - src: linux/packaging/io.github.bberkay.alice.desktop
+    dst: /usr/share/applications/io.github.bberkay.alice.desktop
+  - src: assets/icon/icon.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/io.github.bberkay.alice.svg
+  - src: build/packaging/icon-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/io.github.bberkay.alice.png
+
+# What the app needs from the system besides what every system has. GTK 3
+# brings the rest of what it is drawn with. Debian and Ubuntu name packages;
+# Fedora and openSUSE are asked for the libraries themselves, which both name
+# alike.
+overrides:
+  deb:
+    depends:
+      - libgtk-3-0t64 | libgtk-3-0
+      - libwayland-egl1
+      - libstdc++6
+      - zlib1g
+  rpm:
+    depends:
+      - libgtk-3.so.0()(64bit)
+      - libwayland-egl.so.1()(64bit)
+      - libstdc++.so.6()(64bit)
+      - libz.so.1()(64bit)
