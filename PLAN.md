@@ -378,7 +378,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] One feather for both (2026-12-07): the owner chose, of the three quill feathers drawn, the one with two splits on each side, and wanted it on the icon too. It is now the feather before the name, the desktop's icon and the phone's, from the same two shapes. Version 1.5.7, installed on the desktop.
 - [x] Version 1.5.7 on the phone (2026-12-07), over Feather 1.5.3: the app is Alice there too, with the new feather on its icon and before its name. Started once, without errors. Not measured again: the measuring build is no longer on the phone, and on the desktop the feather cost nothing (`measurements/README.md`).
 - [x] A leaf for the icon (2026-12-07): the owner did not like the feather after all. A leaf on a short stem, with its midrib and three veins to each side, the first of three drawn; on the icon and before the name, from the same two shapes (`lib/app/app_mark.dart`, `assets/icon/icon.svg`). Version 1.5.8, installed on the desktop first, as the owner asked.
-- [ ] Version 1.5.8 on the phone, which has 1.5.7 with the feather: when the owner says
+- [x] Version 1.5.8 on the phone (2026-12-07), over 1.5.7: the leaf on its icon and before its name. Started once, without errors.
 
 ## 11. Risks
 
