@@ -137,7 +137,7 @@ other key cannot update the app on a phone. Started by hand from the Actions
 tab, it builds them without releasing them.
 
 `tool/make_appimage.sh` and `tool/make_packages.sh` make the same AppImage,
-.deb and .rpm from a local Linux build, with
+.deb and .rpm from a local Linux build, with patchelf,
 [appimagetool](https://github.com/AppImage/appimagetool) and
 [nfpm](https://nfpm.goreleaser.com).
 

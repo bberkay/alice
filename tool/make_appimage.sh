@@ -21,6 +21,8 @@ if [ ! -x "$bundle/alice" ]; then
   exit 1
 fi
 
+"$here/tool/tidy_linux_bundle.sh"
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 dir="$work/Alice.AppDir"

@@ -19,6 +19,8 @@ if [ ! -x build/linux/x64/release/bundle/alice ]; then
   exit 1
 fi
 
+tool/tidy_linux_bundle.sh
+
 mkdir -p build/packaging
 rm -f build/packaging/*.deb build/packaging/*.rpm
 rsvg-convert -w 256 -h 256 assets/icon/icon.svg -o build/packaging/icon-256.png
