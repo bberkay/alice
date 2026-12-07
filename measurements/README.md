@@ -252,3 +252,7 @@ The library's header got a feather before the name, drawn by a painter from the 
 | Building a frame, the middle one | 0.24 ms | 0.25 ms |
 
 No difference. The header does not move while the covers scroll, so it is not drawn again. Not measured on the phone.
+
+## Alice everywhere, 2026-12-07
+
+The app took the name Alice in everything, the hidden parts too: the app id is `io.github.bberkay.alice`, the library is in `~/.local/share/alice` and the settings in `~/.config/alice`. The phone treats a new app id as a new app, so the new Alice was installed beside the old one, connected to a new bucket with a setup code, and the old one uninstalled. The reading places were brought over first: the old app on the phone was opened once to send its latest, and the desktop had them all.
