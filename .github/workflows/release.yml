@@ -1,0 +1,128 @@
+# Builds the Android app and publishes it as a GitHub release.
+#
+# Push a tag named after the version in pubspec.yaml, such as v1.5.8, and the
+# APK is built, signed with the app's own key and attached to a new release of
+# that name. Run it by hand from the Actions tab to build the APK without
+# releasing it: it is then kept with the run, for a week.
+#
+# The key comes from four repository secrets (Settings, Secrets and variables,
+# Actions). Without them the workflow stops: an APK signed with any other key
+# cannot update the app on a phone.
+#
+#   ANDROID_KEYSTORE_BASE64   the keystore file, as base64
+#   ANDROID_KEYSTORE_PASSWORD storePassword in key.properties
+#   ANDROID_KEY_ALIAS         keyAlias
+#   ANDROID_KEY_PASSWORD      keyPassword
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the version
+        id: version
+        run: |
+          version="$(sed -n 's/^version: *\([0-9][0-9.]*\)+.*/\1/p' pubspec.yaml)"
+          if [ -z "$version" ]; then echo "::error::No version in pubspec.yaml"; exit 1; fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version in pubspec.yaml, $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the signing key is there
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secrets:$missing"; exit 1; fi
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Check the code
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Put the signing key in place
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/alice.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/alice.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > "$RUNNER_TEMP/key.properties"
+          echo "LEAF_KEY_PROPERTIES=$RUNNER_TEMP/key.properties" >> "$GITHUB_ENV"
+
+      - name: Build the APK
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          mv build/app/outputs/flutter-apk/app-release.apk "alice-${{ steps.version.outputs.version }}.apk"
+          sha256sum "alice-${{ steps.version.outputs.version }}.apk" > "alice-${{ steps.version.outputs.version }}.apk.sha256"
+
+      - name: Show the signing certificate
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" verify --print-certs "alice-${{ steps.version.outputs.version }}.apk" | grep -i "SHA-256"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/alice.jks" "$RUNNER_TEMP/key.properties"
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "alice-${{ steps.version.outputs.version }}.apk" \
+            "alice-${{ steps.version.outputs.version }}.apk.sha256" \
+            --title "Alice ${{ steps.version.outputs.version }}" \
+            --generate-notes
+
+      - name: Keep the APK with the run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alice-${{ steps.version.outputs.version }}
+          path: alice-${{ steps.version.outputs.version }}.apk*
+          retention-days: 7

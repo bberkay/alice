@@ -379,6 +379,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Version 1.5.7 on the phone (2026-12-07), over Feather 1.5.3: the app is Alice there too, with the new feather on its icon and before its name. Started once, without errors. Not measured again: the measuring build is no longer on the phone, and on the desktop the feather cost nothing (`measurements/README.md`).
 - [x] A leaf for the icon (2026-12-07): the owner did not like the feather after all. A leaf on a short stem, with its midrib and three veins to each side, the first of three drawn; on the icon and before the name, from the same two shapes (`lib/app/app_mark.dart`, `assets/icon/icon.svg`). Version 1.5.8, installed on the desktop first, as the owner asked.
 - [x] Version 1.5.8 on the phone (2026-12-07), over 1.5.7: the leaf on its icon and before its name. Started once, without errors.
+- [x] Ready to publish (2026-12-07): a README for strangers, with pictures drawn from books in the public domain; the MIT licence; the probe app and the concept page left out. No secret is in the files or in the history. A workflow builds the APK on GitHub, signed with the app's own key from the repository's secrets, and attaches it to a release when a version tag is pushed (`.github/workflows/release.yml`). Not run yet: the repository is not on GitHub.
 
 ## 11. Risks
 

@@ -60,7 +60,8 @@ There is no analytics and no account.
 
 ## Installing
 
-Alice is not in any app store. Build it from source with
+Alice is not in any app store. The Android app is on the
+[Releases](../../releases) page; everything else is built from source with
 [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (Dart 3.14).
 
 **Linux.** Flutter's [Linux requirements](https://docs.flutter.dev/platform-integration/linux/setup)
@@ -76,7 +77,8 @@ offers itself for EPUB and PDF files without changing what they open with by
 default. Run it again to update; `tool/install_desktop.sh --remove` takes it
 all away again. Your library is kept elsewhere and is not touched by either.
 
-**Android.** With the Android SDK installed:
+**Android.** Download the APK from [Releases](../../releases) and open it on
+the phone, or build it yourself with the Android SDK installed:
 
 ```sh
 flutter build apk --release --target-platform android-arm64
@@ -88,6 +90,24 @@ The APK is signed with the key described in
 `LEAF_KEY_PROPERTIES` (`storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`), if there is one, and with Android's debug key if not. A phone only accepts an update signed with the same key as the
 app it has, so keep the key safe.
+
+## Releases
+
+Pushing a version tag builds a signed APK on GitHub and attaches it to a new
+release ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+
+1. Raise the version in `pubspec.yaml` and in `lib/app/version.dart`; a test
+   checks that the two agree.
+2. Commit, then tag the commit with that version and push both:
+   `git tag v1.5.9 && git push origin main v1.5.9`.
+
+The workflow runs the analyzer and the tests first, and stops if the tag and
+the version differ. It signs with the app's own key, which it reads from four
+repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, as
+base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD`. Without them it stops, since an APK signed with any
+other key cannot update the app on a phone. Started by hand from the Actions
+tab, it builds the APK without releasing it.
 
 ## Setting up sync
 
