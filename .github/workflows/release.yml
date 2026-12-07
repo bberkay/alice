@@ -1,9 +1,10 @@
-# Builds the Android app and publishes it as a GitHub release.
+# Builds Alice for Android and for Linux and publishes both as a GitHub release.
 #
-# Push a tag named after the version in pubspec.yaml, such as v1.5.8, and the
-# APK is built, signed with the app's own key and attached to a new release of
-# that name. Run it by hand from the Actions tab to build the APK without
-# releasing it: it is then kept with the run, for a week.
+# Push a tag named after the version in pubspec.yaml, such as v1.6.1, and the
+# code is checked, the APK is built and signed with the app's own key, the
+# AppImage is built, and both are attached to a new release of that name. Run
+# it by hand from the Actions tab to build them without releasing: they are
+# then kept with the run, for a week.
 #
 # The key comes from four repository secrets (Settings, Secrets and variables,
 # Actions). Without them the workflow stops: an APK signed with any other key
@@ -13,7 +14,7 @@
 #   ANDROID_KEYSTORE_PASSWORD storePassword in key.properties
 #   ANDROID_KEY_ALIAS         keyAlias
 #   ANDROID_KEY_PASSWORD      keyPassword
-name: Release APK
+name: Release
 
 on:
   push:
@@ -28,9 +29,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  apk:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
 
@@ -44,6 +47,27 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Check the code
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  apk:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
 
       - name: Check that the signing key is there
         env:
@@ -70,13 +94,6 @@ jobs:
           flutter-version: 3.50.1
           cache: true
 
-      - run: flutter pub get
-
-      - name: Check the code
-        run: |
-          flutter analyze
-          flutter test
-
       - name: Put the signing key in place
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -96,33 +113,91 @@ jobs:
       - name: Build the APK
         run: |
           flutter build apk --release --target-platform android-arm64
-          mv build/app/outputs/flutter-apk/app-release.apk "alice-${{ steps.version.outputs.version }}.apk"
-          sha256sum "alice-${{ steps.version.outputs.version }}.apk" > "alice-${{ steps.version.outputs.version }}.apk.sha256"
+          mkdir -p out
+          mv build/app/outputs/flutter-apk/app-release.apk "out/alice-$VERSION.apk"
+          (cd out && sha256sum "alice-$VERSION.apk" > "alice-$VERSION.apk.sha256")
 
       - name: Show the signing certificate
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          "$apksigner" verify --print-certs "alice-${{ steps.version.outputs.version }}.apk" | grep -i "SHA-256"
+          "$apksigner" verify --print-certs "out/alice-$VERSION.apk" | grep -i "SHA-256"
 
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/alice.jks" "$RUNNER_TEMP/key.properties"
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: out/*
+          retention-days: 7
+
+  appimage:
+    needs: check
+    # A fixed release of Ubuntu, so that the oldest Linux the AppImage runs on
+    # does not change from one release of Alice to the next.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install what a Linux build needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev librsvg2-bin
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Build for Linux
+        run: flutter build linux --release
+
+      - name: Get appimagetool
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  $RUNNER_TEMP/appimagetool" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/appimagetool"
+
+      - name: Make the AppImage
+        run: |
+          tool/make_appimage.sh "$RUNNER_TEMP/appimagetool"
+          mkdir -p out
+          mv "build/Alice-$VERSION-x86_64.AppImage" out/
+          (cd out && sha256sum "Alice-$VERSION-x86_64.AppImage" > "Alice-$VERSION-x86_64.AppImage.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: out/*
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [check, apk, appimage]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
       - name: Publish the release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "alice-${{ steps.version.outputs.version }}.apk" \
-            "alice-${{ steps.version.outputs.version }}.apk.sha256" \
-            --title "Alice ${{ steps.version.outputs.version }}" \
-            --generate-notes
-
-      - name: Keep the APK with the run
-        if: github.ref_type != 'tag'
-        uses: actions/upload-artifact@v4
-        with:
-          name: alice-${{ steps.version.outputs.version }}
-          path: alice-${{ steps.version.outputs.version }}.apk*
-          retention-days: 7
+          ls -l out
+          # A release that is there already, from a run that is being run
+          # again, gets the files; otherwise one is made.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+              --title "Alice $VERSION" --generate-notes
+          fi

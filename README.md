@@ -60,11 +60,24 @@ There is no analytics and no account.
 
 ## Installing
 
-Alice is not in any app store. The Android app is on the
-[Releases](../../releases) page; everything else is built from source with
-[Flutter](https://docs.flutter.dev/get-started/install) 3.50 (Dart 3.14).
+Alice is not in any app store. Each version is on the [Releases](../../releases)
+page as an AppImage for Linux and an APK for Android. To build it yourself,
+you need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (Dart 3.14).
 
-**Linux.** Flutter's [Linux requirements](https://docs.flutter.dev/platform-integration/linux/setup)
+**Linux, the AppImage.** Download `Alice-<version>-x86_64.AppImage`, make it
+executable and start it:
+
+```sh
+chmod +x Alice-*-x86_64.AppImage
+./Alice-*-x86_64.AppImage
+```
+
+It is one file with everything in it except GTK, which every Linux desktop
+has. It is built on Ubuntu 24.04 and runs on that or anything newer. It does
+not add itself to the menu or to "Open with"; an AppImage manager such as
+Gear Lever does that, or install from source as below.
+
+**Linux, from source.** Flutter's [Linux requirements](https://docs.flutter.dev/platform-integration/linux/setup)
 (clang, CMake, Ninja, pkg-config and the GTK 3 headers), then:
 
 ```sh
@@ -93,13 +106,14 @@ app it has, so keep the key safe.
 
 ## Releases
 
-Pushing a version tag builds a signed APK on GitHub and attaches it to a new
-release ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+Pushing a version tag builds the AppImage and a signed APK on GitHub and
+attaches both to a new release
+([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
 1. Raise the version in `pubspec.yaml` and in `lib/app/version.dart`; a test
    checks that the two agree.
 2. Commit, then tag the commit with that version and push both:
-   `git tag v1.5.9 && git push origin main v1.5.9`.
+   `git tag v1.6.1 && git push origin main v1.6.1`.
 
 The workflow runs the analyzer and the tests first, and stops if the tag and
 the version differ. It signs with the app's own key, which it reads from four
@@ -107,7 +121,10 @@ repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file, as
 base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
 `ANDROID_KEY_PASSWORD`. Without them it stops, since an APK signed with any
 other key cannot update the app on a phone. Started by hand from the Actions
-tab, it builds the APK without releasing it.
+tab, it builds both without releasing them.
+
+`tool/make_appimage.sh` makes the same AppImage from a local Linux build, with
+[appimagetool](https://github.com/AppImage/appimagetool).
 
 ## Setting up sync
 
