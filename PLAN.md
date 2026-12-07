@@ -2,7 +2,7 @@
 
 **Alice** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
 
-The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The icon is still the feather, and is to be redrawn.
+The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The owner kept the icon, a feather, after all (2026-12-07).
 
 Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
@@ -373,7 +373,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] Version 1.5.3 on the phone (2026-12-05), over 1.1.0, after measuring there what the words under the covers cost: 1.3 ms of drawing a frame and 0.03 s of start, and no frame missed for them (`measurements/README.md`). "Feather test" has 1.5.3 too.
 - [x] "Feather test" taken off the phone (2026-12-07), at the owner's wish, with its twenty books and their places; the owner was told that they would go. The phone has the one Feather now. A measurement on the phone installs the measuring build again and has to give it its books again (`tool/measure_phone.py` without `--library` or `--tile`, which measure a library that is already there), and takes it off afterwards.
 - [x] Renamed to Alice (2026-12-07), at the owner's wish: the name on the screens, the app's name on the phone, the desktop's menu and window, the command `alice`. Nothing else was touched: not the icon, not the look, not the hidden ids. Version 1.5.4, installed on the desktop, which no longer has the `feather` command. The phone still has Feather 1.5.3 until the owner says.
-- [ ] The icon and the logo to be redrawn for Alice, as the owner wants (not started)
+- [x] The icon kept, with its feather a little smaller (2026-12-07): 1.1 times on the desktop's tile where it was 1.2, 0.92 on the phone's grid; and the same feather, in the spot colour, before the name at the top of the library (`lib/app/feather_mark.dart`, drawn from the same shapes as the icon, which a test holds together). Version 1.5.5, installed on the desktop.
+- [ ] Version 1.5.5 on the phone, which has Feather 1.5.3: to be installed when the owner says
 
 ## 11. Risks
 
@@ -462,5 +463,5 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
 - Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour. The heading is the largest thing on its card. What a card reports, such as that everything is in sync, stands under it in a strip set into the card, with a small mark; it first had a round mark larger than the heading's, which the owner found out of place. Where the card is wide enough the report is one line with a dot in it, "Everything is in sync · Last synced just now"; on the phone, where it is not, the two stand one under the other.
-- The icon is a feather, the page colour on ruby; "Feather test" has it on grey.
+- The icon is a feather, the page colour on ruby, drawn 1.1 times the size it has on the 108 grid, on the desktop's tile (and 0.92 times on the phone's, where the launcher crops the edges); "Feather test" had it on grey. The same feather stands in the spot colour before the name at the top of the library, 24 px, 8 px from the name.
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

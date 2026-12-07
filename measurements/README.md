@@ -240,3 +240,15 @@ Against version 1.1.0, which the phone had (M7): drawing a frame took 8.7 and 9.
 The reckoning from the desktop had said about 1 ms of drawing and 0.03 s of start. It was near enough.
 
 Feather 1.5.3 was then installed over 1.1.0 and started once, without errors.
+
+## The feather beside the name, 2026-12-07
+
+The library's header got a feather before the name, drawn by a painter from the icon's own shapes. Measured on the desktop, out of sight, as the words under the covers were: the shelf wheeled down and up five times, six runs.
+
+| | With the feather | Before it |
+|---|---|---|
+| Drawing a frame, the middle one | 1.94 ms | 1.97 ms |
+| Drawing a frame, on average | 2.00 ms | 2.00 ms |
+| Building a frame, the middle one | 0.24 ms | 0.25 ms |
+
+No difference. The header does not move while the covers scroll, so it is not drawn again. Not measured on the phone.

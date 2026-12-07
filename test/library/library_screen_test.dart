@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leaf/app/paths.dart';
+import 'package:leaf/app/feather_mark.dart';
 import 'package:leaf/app/settings.dart';
 import 'package:leaf/book/model.dart';
 import 'package:leaf/library/library.dart';
@@ -159,7 +160,10 @@ void main() {
       await start(tester, covers: true, screen: screen, read: {'A Room': 0.5});
       // The card is 4 wider on each side than the covers and the heading over them.
       final card = tester.getTopLeft(find.text('Library')).dx - 4;
-      final name = tester.getTopLeft(find.text('Alice')).dx;
+      // The feather comes first, and the name after it.
+      final name = tester.getTopLeft(find.byType(FeatherMark)).dx;
+      expect(tester.getTopLeft(find.text('Alice')).dx, greaterThan(tester.getTopRight(find.byType(FeatherMark)).dx));
+      expect(tester.getSize(find.byType(FeatherMark)), const Size(24, 24));
       final gear = tester.getTopRight(find.byIcon(Icons.settings_outlined)).dx;
       expect(name - card, 6);
       // The gear is drawn a little inside its own square, which makes up the difference.

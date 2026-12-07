@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/ago.dart';
 import '../app/diagnostics.dart';
+import '../app/feather_mark.dart';
 import '../app/incoming.dart';
 import '../app/settings.dart';
 import '../app/settings_screen.dart';
@@ -440,7 +441,14 @@ class _Header extends StatelessWidget {
           SizedBox(width: inset),
           Expanded(
             child: typed.isEmpty
-                ? Text('Alice', style: titleStyle(22, colors.accent, italic: true, weight: 500))
+                ? Row(
+                    children: [
+                      // The feather of the app's icon, before its name.
+                      FeatherMark(size: 24, color: colors.accent),
+                      const SizedBox(width: 8),
+                      Text('Alice', style: titleStyle(22, colors.accent, italic: true, weight: 500)),
+                    ],
+                  )
                 : Row(
                     children: [
                       Flexible(
