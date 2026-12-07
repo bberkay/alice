@@ -181,7 +181,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       if (meta.format == 'pdf') {
         final file = library.paths.bookFile(meta.hash, 'pdf');
         await Navigator.of(context).push(
-          leafRoute<void>(
+          aliceRoute<void>(
             (context) =>
                 PdfReaderScreen(library: library, settings: settings, translator: translator, meta: meta, file: file),
           ),
@@ -190,7 +190,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final book = await library.open(meta);
         if (!mounted) return;
         await Navigator.of(context).push(
-          leafRoute<void>(
+          aliceRoute<void>(
             (context) =>
                 ReaderScreen(library: library, settings: settings, translator: translator, meta: meta, book: book),
           ),
@@ -211,7 +211,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _openSettings() {
     final settings = widget.settings;
     final syncer = widget.syncer;
-    Navigator.of(context).push(leafRoute<void>((context) => SettingsScreen(settings: settings, syncer: syncer)));
+    Navigator.of(context).push(aliceRoute<void>((context) => SettingsScreen(settings: settings, syncer: syncer)));
   }
 
   void _tell(String message) {
@@ -221,7 +221,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   // What a book is, and removing it.
 
   Future<void> _showMenu(BookMeta meta, Offset at) async {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final screen = MediaQuery.sizeOf(context);
     final chosen = await showMenu<String>(
       context: context,
@@ -255,7 +255,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<bool> _sure(BookMeta meta) async {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -326,7 +326,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     Widget screen = Focus(
       autofocus: true,
       onKeyEvent: _onKey,
@@ -427,7 +427,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final ink = colors.text;
     // The name and the buttons stand a little inside the edges of the card
     // under them. Flush with it they look further out than it is, because
@@ -546,7 +546,7 @@ class _Shelf extends StatelessWidget {
       for (final book in books)
         if (book.hash != current?.hash) book,
     ];
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final phone = constraints.maxWidth < 600;
@@ -683,7 +683,7 @@ class _Continue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final wide = coverWidth > 120;
     final read = this.read;
     return MouseRegion(
@@ -782,7 +782,7 @@ class _Shelved extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final title = this.title;
     final percent = this.percent;
     return MouseRegion(
@@ -839,7 +839,7 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     // A switch for measuring what the shadows and the folds cost.
     final lying = here && !(Diagnostics.instance?.flags.contains('flatcovers') ?? false);

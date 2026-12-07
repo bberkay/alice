@@ -5,14 +5,14 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/ago.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/setup_code.dart';
-import 'package:leaf/sync/sync_engine.dart';
+import 'package:alice/app/ago.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/setup_code.dart';
+import 'package:alice/sync/sync_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../library/library_screen_test.dart' show onePixel;
@@ -33,7 +33,7 @@ void main() {
   /// at [place].
   Future<(FakeRemote, BookMeta)> phoneHasABook(WidgetTester tester, {Position place = const Position(1, 20)}) async {
     final remote = FakeRemote();
-    final folder = Directory.systemTemp.createTempSync('leaf-other-');
+    final folder = Directory.systemTemp.createTempSync('alice-other-');
     addTearDown(() => folder.deleteSync(recursive: true));
     final meta = await tester.runAsync(() async {
       final phone = Library(

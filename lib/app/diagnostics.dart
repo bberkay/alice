@@ -10,17 +10,17 @@ import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Whether this build measures itself. Only builds made with
-/// --dart-define=LEAF_DIAGNOSTICS=true do; the app that is read with has none
+/// --dart-define=ALICE_DIAGNOSTICS=true do; the app that is read with has none
 /// of what is in this file.
-const diagnosticsOn = bool.fromEnvironment('LEAF_DIAGNOSTICS');
+const diagnosticsOn = bool.fromEnvironment('ALICE_DIAGNOSTICS');
 
 /// Measures how long things take and how evenly frames come, and writes it to
-/// the log as lines starting with "LEAF|", for the tools in tool/ to read.
+/// the log as lines starting with "ALICE|", for the tools in tool/ to read.
 ///
 /// Every frame drawn while a book is open is kept, and written out when the
 /// book is closed.
 ///
-/// On the desktop it can instead play a script named by LEAF_SCRIPT: one step
+/// On the desktop it can instead play a script named by ALICE_SCRIPT: one step
 /// a line, such as "wait 500", "wheel 53 20", "tap 400 300", "hover 400 4",
 /// "press 400 300" (a long press), "drag 300 400 700 400" (with the mouse
 /// held down), "shot /tmp/x.png", "record scroll", "dump", "sync" (which
@@ -43,7 +43,7 @@ class Diagnostics {
     _ScriptedTouchBinding();
     final started = Timeline.now;
     final diagnostics = instance = Diagnostics._();
-    final script = Platform.environment['LEAF_SCRIPT'];
+    final script = Platform.environment['ALICE_SCRIPT'];
     diagnostics._scripted = script != null;
     WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
       log('FIRST_FRAME|${_since(started)}');
@@ -55,15 +55,15 @@ class Diagnostics {
   static void log(String line) {
     if (!diagnosticsOn) return;
     // ignore: avoid_print
-    print('LEAF|$line');
+    print('ALICE|$line');
   }
 
   static String _since(int start) => ((Timeline.now - start) / 1000).toStringAsFixed(1);
 
   /// Switches for trying one way of doing a thing against another, without
   /// building the app once for each. On the phone they are read from
-  /// "flags.txt" beside the inbox, on the desktop from LEAF_FLAGS.
-  Set<String> flags = {...?Platform.environment['LEAF_FLAGS']?.split(',')};
+  /// "flags.txt" beside the inbox, on the desktop from ALICE_FLAGS.
+  Set<String> flags = {...?Platform.environment['ALICE_FLAGS']?.split(',')};
 
   /// Wrapped around the whole app, so that pictures of it can be taken.
   final boundary = GlobalKey();
@@ -123,7 +123,7 @@ class Diagnostics {
   /// Adds the books that are waiting to be added. On the phone they are in
   /// the "inbox" folder of the app's own storage, where tool/measure_phone.py
   /// puts them, and are removed from there; on the desktop they are whatever
-  /// books the folder named by LEAF_INBOX holds, which are left alone. [add]
+  /// books the folder named by ALICE_INBOX holds, which are left alone. [add]
   /// takes a file's path and returns the book's title.
   Future<void> importInbox(Future<String> Function(String path) add) async {
     final Directory inbox;
@@ -134,7 +134,7 @@ class Diagnostics {
       if (switches.existsSync()) flags = switches.readAsStringSync().split(RegExp(r'[\s,]+')).toSet();
       inbox = Directory('${storage.path}/inbox')..createSync(recursive: true);
     } else {
-      final named = Platform.environment['LEAF_INBOX'];
+      final named = Platform.environment['ALICE_INBOX'];
       if (named == null) return;
       inbox = Directory(named);
     }

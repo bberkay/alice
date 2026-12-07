@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/sync_engine.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/sync_engine.dart';
 
 import '../library/library_screen_test.dart' show onePixel;
 import '../support/epub_fixture.dart';
@@ -16,7 +16,7 @@ import '../support/fake_remote.dart';
 /// A device for these tests: a library in a folder of its own, and what a
 /// sync told it had changed.
 class Device {
-  Device(this.name, this.remote) : folder = Directory.systemTemp.createTempSync('leaf-sync-$name-') {
+  Device(this.name, this.remote) : folder = Directory.systemTemp.createTempSync('alice-sync-$name-') {
     paths = AppPaths(folder)..create();
     library = open();
   }

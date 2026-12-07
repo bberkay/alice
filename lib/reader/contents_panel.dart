@@ -13,7 +13,7 @@ const _rowHeight = 44.0;
 /// a wide window it slides in from the left.
 Future<TocEntry?> showContents(BuildContext context, {required List<TocEntry> entries, TocEntry? current}) {
   final screen = MediaQuery.sizeOf(context);
-  final colors = LeafColors.of(context);
+  final colors = AliceColors.of(context);
   if (screen.width < 700) {
     final needed = (entries.length * _rowHeight + 72) / screen.height;
     return showModalBottomSheet<TocEntry>(
@@ -98,7 +98,7 @@ class _ContentsListState extends State<_ContentsList> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final entries = widget.entries;
     return ListView.builder(
       controller: _controller,

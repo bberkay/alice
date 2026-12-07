@@ -1,12 +1,12 @@
 // Pictures of the reader's smaller parts, drawn with a made-up book: the note
 // card, the way back after a jump, the contents on a wide window. Saved to the
-// folder named by LEAF_SHOTS, and skipped without it.
+// folder named by ALICE_SHOTS, and skipped without it.
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/settings.dart';
+import 'package:alice/app/settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/book_fixture.dart';
@@ -34,8 +34,8 @@ Offset linkAt(WidgetTester tester, String text) {
 }
 
 void main() {
-  final shots = Platform.environment['LEAF_SHOTS'];
-  final skip = shots == null ? 'set LEAF_SHOTS to a folder to run this' : null;
+  final shots = Platform.environment['ALICE_SHOTS'];
+  final skip = shots == null ? 'set ALICE_SHOTS to a folder to run this' : null;
 
   setUpAll(loadAppFonts);
 

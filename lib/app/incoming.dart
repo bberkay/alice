@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 /// On the desktop: books opened with Alice from the file manager while Alice
 /// is running already. The other half is in linux/runner/my_application.cc.
 class Incoming {
-  static const _channel = MethodChannel('leaf/incoming');
+  static const _channel = MethodChannel('alice/incoming');
 
   /// Calls [onFile] with the path of every book handed over from now on, and
   /// [onSetup] with every setup code; on the phone, first of all with what
@@ -20,7 +20,7 @@ class Incoming {
   static void listen(Future<void> Function(String path) onFile, {required void Function(String code) onSetup}) {
     if (!Platform.isAndroid && !Platform.isLinux) return;
     Future<void> take(String what) async {
-      if (what.startsWith('leaf:')) return onSetup(what);
+      if (what.startsWith('alice:')) return onSetup(what);
       await onFile(what);
       // On the phone the book was copied for Alice alone. On the desktop it
       // is the reader's own file, where they keep it.

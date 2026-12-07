@@ -371,7 +371,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
 
   /// Turns white paper into the dark page colour and black ink into the
   /// light text colour, and everything between accordingly.
-  static ColorFilter _darkPages(LeafColors colors) {
+  static ColorFilter _darkPages(AliceColors colors) {
     List<double> row(double paper, double ink, int channel) {
       final scale = (paper - ink) / 255;
       return [for (var i = 0; i < 4; i++) i == channel ? scale : 0, ink];
@@ -393,7 +393,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     return PopScope(
       canPop: false,

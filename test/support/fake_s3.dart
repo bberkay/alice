@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:leaf/sync/s3_remote.dart';
+import 'package:alice/sync/s3_remote.dart';
 
 /// A stand-in for the storage that listens on this machine and speaks the
 /// little of S3 that Alice uses. It checks every request's signature against

@@ -1,20 +1,20 @@
 // Draws the reader with the owner's own books and saves pictures of it, for
 // looking at. The pictures show book text, so they go to a folder outside the
-// repository, named by LEAF_SHOTS. Skipped without it.
+// repository, named by ALICE_SHOTS. Skipped without it.
 //
-//   LEAF_SHOTS=/tmp/shots flutter test test/visual/real_books_test.dart
+//   ALICE_SHOTS=/tmp/shots flutter test test/visual/real_books_test.dart
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/screens.dart';
 
 void main() {
-  final shots = Platform.environment['LEAF_SHOTS'];
+  final shots = Platform.environment['ALICE_SHOTS'];
   final folder = Directory('${Platform.environment['HOME']}/Books');
   final skip = shots == null || !folder.existsSync();
   final books = skip
@@ -54,7 +54,7 @@ void main() {
   }
 
   if (skip) {
-    test("pictures of the owner's books", skip: 'set LEAF_SHOTS to a folder to run this', () {});
+    test("pictures of the owner's books", skip: 'set ALICE_SHOTS to a folder to run this', () {});
     return;
   }
 

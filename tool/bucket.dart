@@ -4,15 +4,15 @@
 // things in the bucket that are not books, such as the copy of the key the
 // phone's app is signed with. Says nothing about the bucket's own key.
 //
-//   dart run tool/bucket.dart ~/.config/leaf/b2.json list ""
-//   dart run tool/bucket.dart ~/.config/leaf/b2.json delete check
-//   dart run tool/bucket.dart ~/.config/leaf/b2.json put leaf.jks keys/leaf.jks
-//   dart run tool/bucket.dart ~/.config/leaf/b2.json get keys/leaf.jks leaf.jks
+//   dart run tool/bucket.dart ~/.config/alice/b2.json list ""
+//   dart run tool/bucket.dart ~/.config/alice/b2.json delete check
+//   dart run tool/bucket.dart ~/.config/alice/b2.json put alice.jks keys/alice.jks
+//   dart run tool/bucket.dart ~/.config/alice/b2.json get keys/alice.jks alice.jks
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/s3_remote.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/s3_remote.dart';
 
 Future<void> main(List<String> arguments) async {
   if (arguments.length < 3 || !const {'list', 'delete', 'put', 'get'}.contains(arguments[1])) {

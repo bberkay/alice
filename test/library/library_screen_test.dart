@@ -4,14 +4,14 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/app/app_mark.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/library/library_screen.dart';
-import 'package:leaf/main.dart';
-import 'package:leaf/sync/syncer.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/app/app_mark.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/library/library_screen.dart';
+import 'package:alice/main.dart';
+import 'package:alice/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/epub_fixture.dart';
@@ -45,7 +45,7 @@ void main() {
     ({Size size, double pixelRatio}) screen = desktop,
   }) async {
     useScreen(tester, screen);
-    folder = Directory.systemTemp.createTempSync('leaf-library-');
+    folder = Directory.systemTemp.createTempSync('alice-library-');
     addTearDown(() => folder.deleteSync(recursive: true));
     paths = AppPaths(folder)..create();
     library = Library(
@@ -82,7 +82,7 @@ void main() {
     );
     addTearDown(syncer.dispose);
     await tester.pumpWidget(
-      LeafApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator(), syncer: syncer),
+      AliceApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator(), syncer: syncer),
     );
     await tester.pump();
   }

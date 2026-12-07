@@ -1,8 +1,8 @@
 // The pictures in README.md, of the app with a library of books that are in
-// the public domain, their covers drawn here. Skipped unless LEAF_README_SHOTS
+// the public domain, their covers drawn here. Skipped unless ALICE_README_SHOTS
 // names the folder they go to:
 //
-//   LEAF_README_SHOTS=docs/screenshots flutter test test/visual/readme_test.dart
+//   ALICE_README_SHOTS=docs/screenshots flutter test test/visual/readme_test.dart
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -10,9 +10,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/epub_fixture.dart';
@@ -111,7 +111,7 @@ Future<Uint8List> _cover(String title, String writer, Color ground, Color ink) a
 }
 
 void main() {
-  final shots = Platform.environment['LEAF_README_SHOTS'];
+  final shots = Platform.environment['ALICE_README_SHOTS'];
 
   setUpAll(loadAppFonts);
 
@@ -179,7 +179,7 @@ void main() {
   }
 
   if (shots == null) {
-    test('the pictures in README.md', skip: 'set LEAF_README_SHOTS to the folder they go to', () {});
+    test('the pictures in README.md', skip: 'set ALICE_README_SHOTS to the folder they go to', () {});
     return;
   }
 

@@ -4,9 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/book_fixture.dart';

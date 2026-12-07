@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/version.dart';
+import 'package:alice/app/version.dart';
 
 void main() {
   test('the version the settings page shows is the one the app is built as', () {

@@ -17,7 +17,7 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final top = MediaQuery.paddingOf(context).top;
     return SystemBars(
       color: colors.background,
@@ -55,7 +55,7 @@ class SettingsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          LeafCard(
+                          AliceCard(
                             heading: 'Appearance',
                             icon: Icons.contrast,
                             children: [
@@ -64,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                               // back to the device.
                               ListenableBuilder(
                                 listenable: settings,
-                                builder: (context, child) => LeafSegments<ThemeChoice>(
+                                builder: (context, child) => AliceSegments<ThemeChoice>(
                                   choices: const [
                                     (ThemeChoice.system, 'System'),
                                     (ThemeChoice.light, 'Light'),

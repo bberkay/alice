@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/library/cover_colour.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/library/cover_colour.dart';
+import 'package:alice/library/library.dart';
 
 import '../support/epub_fixture.dart';
 
@@ -25,7 +25,7 @@ Future<List<int>> cover(Color ground, {Color? block, double share = 0}) async {
 void main() {
   late Directory folder;
 
-  setUp(() => folder = Directory.systemTemp.createTempSync('leaf-colour-'));
+  setUp(() => folder = Directory.systemTemp.createTempSync('alice-colour-'));
   tearDown(() => folder.deleteSync(recursive: true));
 
   Future<Color> found(List<int> picture) async {

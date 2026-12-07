@@ -207,7 +207,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   }
 
   ReaderStyle _style(BuildContext context) =>
-      ReaderStyle(size: widget.settings.textSize, colors: LeafColors.of(context));
+      ReaderStyle(size: widget.settings.textSize, colors: AliceColors.of(context));
 
   @override
   Widget build(BuildContext context) {

@@ -16,20 +16,28 @@ void writeWhole(File file, String text) {
 class AppPaths {
   AppPaths(this.root, {this._connection});
 
-  /// Finds the data folder. LEAF_DATA overrides it, for trying things out
+  /// Finds the data folder. ALICE_DATA overrides it, for trying things out
   /// without touching the real library.
   static Future<AppPaths> find() async {
-    final override = Platform.environment['LEAF_DATA'];
+    final override = Platform.environment['ALICE_DATA'];
     if (override != null && override.isNotEmpty) return AppPaths(Directory(override))..create();
-    File? connection;
     if (Platform.isLinux) {
-      // On the desktop the connection is where settings are looked for.
+      // On the desktop the library is where data is looked for, and the
+      // connection where settings are: ~/.local/share/alice, ~/.config/alice.
       final home = Platform.environment['HOME'];
-      final named = Platform.environment['XDG_CONFIG_HOME'];
-      final config = named != null && named.isNotEmpty ? named : (home == null ? null : '$home/.config');
-      if (config != null) connection = File('$config/leaf/b2.json');
+      String? folder(String variable, String otherwise) {
+        final named = Platform.environment[variable];
+        return named != null && named.isNotEmpty ? named : (home == null ? null : '$home/$otherwise');
+      }
+
+      final data = folder('XDG_DATA_HOME', '.local/share');
+      final config = folder('XDG_CONFIG_HOME', '.config');
+      if (data != null) {
+        return AppPaths(Directory('$data/alice'), connection: config == null ? null : File('$config/alice/b2.json'))
+          ..create();
+      }
     }
-    return AppPaths(await getApplicationSupportDirectory(), connection: connection)..create();
+    return AppPaths(await getApplicationSupportDirectory())..create();
   }
 
   final Directory root;

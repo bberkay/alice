@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/sync_engine.dart';
-import 'package:leaf/sync/syncer.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/sync_engine.dart';
+import 'package:alice/sync/syncer.dart';
 
 /// Runs what a [Syncer] wants done right here, against [remote], instead of
 /// in an isolate of its own against the real storage.

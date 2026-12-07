@@ -3,9 +3,9 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/s3_remote.dart';
-import 'package:leaf/sync/setup_code.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/s3_remote.dart';
+import 'package:alice/sync/setup_code.dart';
 
 import '../support/fake_s3.dart';
 
@@ -78,14 +78,14 @@ void main() {
   group('a setup code', () {
     const connection = Connection(
       endpoint: 's3.eu-central-003.backblazeb2.com',
-      bucket: 'leaf-abcdefghij',
+      bucket: 'alice-abcdefghij',
       keyId: '0031234567890ab0000000001',
       key: 'K003abcdefghijklmnopqrstuvwxy/+',
     );
 
     test('carries a connection from one device to the other', () {
       final code = writeSetupCode(connection);
-      expect(code, startsWith('leaf://setup#'));
+      expect(code, startsWith('alice://setup#'));
       expect(code, isNot(contains(connection.key)));
       final read = readSetupCode(code)!;
       expect(read.toJson(), connection.toJson());
@@ -94,7 +94,7 @@ void main() {
 
     test('is found among whatever was copied with it', () {
       final code = writeSetupCode(connection);
-      expect(readSetupCode('Here it is:\n  $code \nBye')!.bucket, 'leaf-abcdefghij');
+      expect(readSetupCode('Here it is:\n  $code \nBye')!.bucket, 'alice-abcdefghij');
     });
 
     test('keeps the folder it is for', () {
@@ -105,11 +105,11 @@ void main() {
     test('that is cut short, or is something else, is no code', () {
       final code = writeSetupCode(connection);
       expect(readSetupCode(code.substring(0, code.length - 20)), isNull);
-      expect(readSetupCode('leaf://setup#'), isNull);
+      expect(readSetupCode('alice://setup#'), isNull);
       expect(readSetupCode('https://example.com/#abc'), isNull);
       expect(readSetupCode(''), isNull);
       final hollow = base64Url.encode(utf8.encode('{"e":"x","b":"","i":"i","k":"k"}'));
-      expect(readSetupCode('leaf://setup#$hollow'), isNull);
+      expect(readSetupCode('alice://setup#$hollow'), isNull);
     });
   });
 
@@ -121,7 +121,7 @@ void main() {
     setUp(() async {
       s3 = await FakeS3.start();
       remote = S3Remote(s3.connection());
-      folder = Directory.systemTemp.createTempSync('leaf-s3-');
+      folder = Directory.systemTemp.createTempSync('alice-s3-');
     });
 
     tearDown(() async {

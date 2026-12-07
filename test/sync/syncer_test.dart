@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/s3_remote.dart';
-import 'package:leaf/sync/setup_code.dart';
-import 'package:leaf/sync/syncer.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/s3_remote.dart';
+import 'package:alice/sync/setup_code.dart';
+import 'package:alice/sync/syncer.dart';
 
 import '../library/library_screen_test.dart' show onePixel;
 import '../support/fake_remote.dart';
@@ -23,7 +23,7 @@ void main() {
   final syncers = <Syncer>[];
 
   Library libraryOf(String device) {
-    final folder = Directory.systemTemp.createTempSync('leaf-syncer-$device-');
+    final folder = Directory.systemTemp.createTempSync('alice-syncer-$device-');
     folders.add(folder);
     return Library(
       AppPaths(folder)..create(),

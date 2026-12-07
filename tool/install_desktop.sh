@@ -8,11 +8,10 @@
 #
 # Run it again to update. "tool/install_desktop.sh --remove" takes all of it
 # away. Either way the library and the settings stay where they are, in
-# ~/.local/share/io.github.bberkay.leaf and ~/.config/leaf. Those still carry
-# the app's first name, Leaf, as everything out of sight does.
+# ~/.local/share/alice and ~/.config/alice.
 set -eu
 
-id="io.github.bberkay.leaf"
+id="io.github.bberkay.alice"
 here="$(cd "$(dirname "$0")/.." && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 app="$HOME/.local/lib/alice"
@@ -20,14 +19,26 @@ launcher="$HOME/.local/bin/alice"
 entry="$data/applications/$id.desktop"
 icons="$data/icons/hicolor"
 
-# What was installed while the app was called Leaf or Feather goes, whichever
-# way. A Feather that is still running carries on with the files it has open,
-# but it would get the book a file manager hands over, being the same app by
-# its id: it has to be closed for Alice to start.
-forget_leaf() {
+# The app's id before it was called Alice everywhere.
+old_ids="io.github.bberkay.leaf"
+
+# What was installed under the app's earlier names and id goes, whichever way.
+forget_old_names() {
   rm -rf "$HOME/.local/lib/leaf" "$HOME/.local/lib/feather"
-  if [ -L "$HOME/.local/bin/leaf" ]; then rm -f "$HOME/.local/bin/leaf"; fi
-  if [ -L "$HOME/.local/bin/feather" ]; then rm -f "$HOME/.local/bin/feather"; fi
+  for name in leaf feather; do
+    if [ -L "$HOME/.local/bin/$name" ]; then rm -f "$HOME/.local/bin/$name"; fi
+  done
+  for old in $old_ids; do
+    rm -f "$data/applications/$old.desktop" "$icons/scalable/apps/$old.svg" "$icons/256x256/apps/$old.png"
+  done
+}
+
+# Whether a menu entry is this app's own under an earlier id.
+was_ours() {
+  for old in $old_ids; do
+    if [ "$1" = "$old.desktop" ]; then return 0; fi
+  done
+  return 1
 }
 
 # Tells the desktop that its menu and its icons have changed.
@@ -40,7 +51,7 @@ refresh() {
 if [ "${1:-}" = "--remove" ]; then
   rm -rf "$app"
   rm -f "$launcher" "$entry" "$icons/scalable/apps/$id.svg" "$icons/256x256/apps/$id.png"
-  forget_leaf
+  forget_old_names
   refresh
   echo "Alice is removed. Its library and its settings were left alone."
   exit 0
@@ -67,7 +78,7 @@ if [ -e "$app" ]; then mv "$app" "$app.old"; fi
 mv "$app.new" "$app"
 rm -rf "$app.old"
 ln -sfn "$app/alice" "$launcher"
-forget_leaf
+forget_old_names
 
 cp "$here/assets/icon/icon.svg" "$icons/scalable/apps/$id.svg"
 if command -v rsvg-convert > /dev/null; then
@@ -91,8 +102,13 @@ EOF
 
 refresh
 
-# Whatever opened these files before still does, now by name.
+# Whatever opened these files before still does, now by name; and what
+# opened with the app under an earlier id opens with it under this one.
 keep() {
+  if was_ours "$2"; then
+    xdg-mime default "$id.desktop" "$1" 2> /dev/null || true
+    return 0
+  fi
   if [ -n "$2" ] && [ "$2" != "$id.desktop" ] && [ "$(opens_with "$1")" = "$id.desktop" ]; then
     xdg-mime default "$2" "$1" 2> /dev/null || true
   fi

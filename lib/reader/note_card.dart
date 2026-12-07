@@ -27,7 +27,7 @@ Future<void> showNote(
   required Position target,
   required ReaderStyle style,
 }) {
-  final colors = LeafColors.of(context);
+  final colors = AliceColors.of(context);
   final blocks = noteBlocks(book, target);
   final noteStyle = ReaderStyle(size: (style.size - 1).clamp(14, 22), colors: colors);
   return showModalBottomSheet<void>(

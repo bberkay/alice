@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/translate/translating.dart';
-import 'package:leaf/translate/translation_cache.dart';
-import 'package:leaf/translate/translator.dart';
+import 'package:alice/translate/translating.dart';
+import 'package:alice/translate/translation_cache.dart';
+import 'package:alice/translate/translator.dart';
 
 import '../support/fake_translator.dart';
 
@@ -14,7 +14,7 @@ void main() {
   late FakeTranslator translator;
 
   setUp(() {
-    folder = Directory.systemTemp.createTempSync('leaf-translating-');
+    folder = Directory.systemTemp.createTempSync('alice-translating-');
     file = File('${folder.path}/translations/book.json');
     translator = FakeTranslator();
   });

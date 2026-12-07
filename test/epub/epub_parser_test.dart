@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/epub_parser.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/epub_parser.dart';
 
 import '../support/epub_fixture.dart';
 

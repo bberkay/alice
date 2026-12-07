@@ -85,7 +85,7 @@ class _TranslationPanelState extends State<TranslationPanel> {
     // Nothing is shown before there is something to say: a panel that only
     // says "wait" would cover the page for no reason.
     if (at == null || (translating.result == null && translating.failure == null)) return const SizedBox.shrink();
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final screen = MediaQuery.sizeOf(context);
     final insets = MediaQuery.paddingOf(context);
     final content = _Content(result: translating.result, failure: translating.failure, copied: _copied);
@@ -185,7 +185,7 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final result = this.result;
     if (result == null) return Text(failure ?? '', style: interface(14, colors.secondary, height: 1.45));
     return Column(

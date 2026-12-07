@@ -16,11 +16,11 @@ Future<void> main(List<String> arguments) async {
   Diagnostics.start();
   final paths = await AppPaths.find();
   final settings = Settings(paths.settings);
-  // LEAF_DEVICE gives this device another name, for trying sync out with two
+  // ALICE_DEVICE gives this device another name, for trying sync out with two
   // libraries on one machine.
-  final library = Library(paths, device: Platform.environment['LEAF_DEVICE']);
+  final library = Library(paths, device: Platform.environment['ALICE_DEVICE']);
   final syncer = Syncer(library);
-  final app = LeafApp(
+  final app = AliceApp(
     library: library,
     settings: settings,
     translator: GoogleTranslator(),
@@ -35,8 +35,8 @@ Future<void> main(List<String> arguments) async {
   WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) => syncer.start());
 }
 
-class LeafApp extends StatelessWidget {
-  const LeafApp({
+class AliceApp extends StatelessWidget {
+  const AliceApp({
     super.key,
     required this.library,
     required this.settings,
@@ -64,8 +64,8 @@ class LeafApp extends StatelessWidget {
         // The percentage in the bar says where the reader is; a scrollbar on
         // a list that only knows the blocks near the screen would not.
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
-        theme: leafTheme(Brightness.light),
-        darkTheme: leafTheme(Brightness.dark),
+        theme: aliceTheme(Brightness.light),
+        darkTheme: aliceTheme(Brightness.dark),
         themeMode: switch (settings.theme) {
           ThemeChoice.system => ThemeMode.system,
           ThemeChoice.light => ThemeMode.light,

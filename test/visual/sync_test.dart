@@ -1,16 +1,16 @@
 // Pictures of what syncing adds to the screens, on the phone: the settings
 // page in its two states, a book that has not come over yet among those
 // that have, and the offer to go back after following the other device.
-// Saved to the folder named by LEAF_SHOTS, and skipped without it.
+// Saved to the folder named by ALICE_SHOTS, and skipped without it.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/sync/sync_engine.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/sync/sync_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/book_fixture.dart';
@@ -19,7 +19,7 @@ import '../support/fake_remote.dart';
 import '../support/screens.dart';
 
 void main() {
-  final shots = Platform.environment['LEAF_SHOTS'];
+  final shots = Platform.environment['ALICE_SHOTS'];
   final skip = shots == null;
 
   setUpAll(loadAppFonts);
@@ -59,7 +59,7 @@ void main() {
       useScreen(tester, phone);
       // The other device has three books, one of them with a place.
       final remote = FakeRemote();
-      final folder = Directory.systemTemp.createTempSync('leaf-other-');
+      final folder = Directory.systemTemp.createTempSync('alice-other-');
       addTearDown(() => folder.deleteSync(recursive: true));
       late BookMeta read;
       await tester.runAsync(() async {

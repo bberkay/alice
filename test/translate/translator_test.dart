@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/translate/translator.dart';
+import 'package:alice/translate/translator.dart';
 
 /// Answers the way Google does, shortened.
 String answer(String translated, {String from = 'en', List<Map<String, Object>> dict = const []}) {

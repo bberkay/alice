@@ -3,10 +3,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/epub_parser.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/epub_parser.dart';
+import 'package:alice/library/library.dart';
 
 import '../support/epub_fixture.dart';
 
@@ -34,7 +34,7 @@ void main() {
   Library newLibrary() => Library(paths, makeCover: (paths, meta) async => false);
 
   setUp(() {
-    temp = Directory.systemTemp.createTempSync('leaf-test-');
+    temp = Directory.systemTemp.createTempSync('alice-test-');
     paths = AppPaths(temp)..create();
   });
 

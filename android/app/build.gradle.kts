@@ -8,7 +8,7 @@ plugins {
 
 // The build that measures itself is installed as its own app, "Alice test",
 // so the Alice that is read with and its library are never touched by a test.
-val diagnostics = System.getenv("LEAF_DIAGNOSTICS") == "1"
+val diagnostics = System.getenv("ALICE_DIAGNOSTICS") == "1"
 
 // Alice is signed with a key of its own, so that it can always be updated in
 // place, from whatever machine. The key is kept outside the repository, with
@@ -16,13 +16,13 @@ val diagnostics = System.getenv("LEAF_DIAGNOSTICS") == "1"
 // none, as on anyone else's machine, the debug key signs instead; and "Alice
 // test" is always signed with that.
 val keyFile = File(
-    System.getenv("LEAF_KEY_PROPERTIES") ?: "${System.getProperty("user.home")}/.config/leaf/signing/key.properties",
+    System.getenv("ALICE_KEY_PROPERTIES") ?: "${System.getProperty("user.home")}/.config/alice/signing/key.properties",
 )
 val ownKey = keyFile.exists() && !diagnostics
 val keyProperties = Properties().apply { if (ownKey) keyFile.inputStream().use { load(it) } }
 
 android {
-    namespace = "io.github.bberkay.leaf"
+    namespace = "io.github.bberkay.alice"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -38,7 +38,7 @@ android {
 
     signingConfigs {
         if (ownKey) {
-            create("leaf") {
+            create("alice") {
                 storeFile = file(keyProperties.getProperty("storeFile"))
                 storePassword = keyProperties.getProperty("storePassword")
                 keyAlias = keyProperties.getProperty("keyAlias")
@@ -48,7 +48,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.bberkay.leaf"
+        applicationId = "io.github.bberkay.alice"
         if (diagnostics) applicationIdSuffix = ".diag"
         manifestPlaceholders["appLabel"] = if (diagnostics) "Alice test" else "Alice"
         // The two are told apart on the phone by the colour behind the leaf.
@@ -67,7 +67,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (ownKey) "leaf" else "debug")
+            signingConfig = signingConfigs.getByName(if (ownKey) "alice" else "debug")
         }
     }
 }

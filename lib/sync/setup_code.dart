@@ -7,7 +7,7 @@ import 's3_remote.dart';
 /// a camera at, or copied and pasted. It looks like a link, so that a camera
 /// app offers to open it in Alice; what it carries comes after the "#", which
 /// the phone's own records of opened links leave out.
-const _start = 'leaf://setup#';
+const _start = 'alice://setup#';
 
 String writeSetupCode(Connection connection) {
   final json = jsonEncode({

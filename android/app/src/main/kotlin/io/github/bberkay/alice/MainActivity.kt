@@ -1,4 +1,4 @@
-package io.github.bberkay.leaf
+package io.github.bberkay.alice
 
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -14,7 +14,7 @@ import kotlin.concurrent.thread
 // Alice's own cache, off the main thread, and its path passed to the Dart side
 // (lib/app/incoming.dart), which adds it to the library.
 //
-// Also takes the setup code for syncing, which arrives as a "leaf:" link that
+// Also takes the setup code for syncing, which arrives as a "alice:" link that
 // a camera app has read off the other device's screen, and says whether the
 // connection in use may cost by the megabyte.
 class MainActivity : FlutterActivity() {
@@ -26,7 +26,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         waiting = handedOver(intent)
-        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "leaf/incoming").apply {
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "alice/incoming").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "take" -> {
@@ -53,7 +53,7 @@ class MainActivity : FlutterActivity() {
     // A setup code is passed on as it is, and not kept where it came in. A
     // book is copied first.
     private fun pass(uri: Uri, done: (String?) -> Unit) {
-        if (uri.scheme == "leaf") {
+        if (uri.scheme == "alice") {
             setIntent(Intent(this, MainActivity::class.java))
             done(uri.toString())
         } else {

@@ -1,23 +1,23 @@
 // Pictures of the whole app with the owner's own books in the library, light
 // and dark, on the phone and on the desktop: for seeing a change of design
 // whole. They show covers and book text, so they go to a folder outside the
-// repository, named by LEAF_SHOTS. Skipped without it.
+// repository, named by ALICE_SHOTS. Skipped without it.
 //
-//   LEAF_SHOTS=/tmp/design flutter test test/visual/design_test.dart
+//   ALICE_SHOTS=/tmp/design flutter test test/visual/design_test.dart
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/library/library.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/library/library.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/epub_fixture.dart';
 import '../support/screens.dart';
 
 void main() {
-  final shots = Platform.environment['LEAF_SHOTS'];
+  final shots = Platform.environment['ALICE_SHOTS'];
   final folder = Directory('${Platform.environment['HOME']}/Books');
   final skip = shots == null || !folder.existsSync();
   final files = skip
@@ -85,7 +85,7 @@ void main() {
   }
 
   if (skip) {
-    test('pictures of the design', skip: "set LEAF_SHOTS to a folder, with the owner's books in ~/Books", () {});
+    test('pictures of the design', skip: "set ALICE_SHOTS to a folder, with the owner's books in ~/Books", () {});
     return;
   }
 

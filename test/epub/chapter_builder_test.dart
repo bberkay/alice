@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html;
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/chapter_builder.dart';
-import 'package:leaf/epub/style_hints.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/chapter_builder.dart';
+import 'package:alice/epub/style_hints.dart';
 
 Chapter build(String body, {String css = ''}) {
   final builder = ChapterBuilder(

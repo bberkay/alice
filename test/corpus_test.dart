@@ -5,8 +5,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/epub_parser.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/epub_parser.dart';
 
 void main() {
   final folder = Directory('${Platform.environment['HOME']}/Books');

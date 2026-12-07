@@ -4,12 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/app/paths.dart';
-import 'package:leaf/app/settings.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/main.dart';
-import 'package:leaf/sync/s3_remote.dart';
-import 'package:leaf/sync/syncer.dart';
+import 'package:alice/app/paths.dart';
+import 'package:alice/app/settings.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/main.dart';
+import 'package:alice/sync/s3_remote.dart';
+import 'package:alice/sync/syncer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_remote.dart';
@@ -54,7 +54,7 @@ class TestApp {
     String device = 'desktop',
     bool covers = true,
   }) {
-    final folder = Directory.systemTemp.createTempSync('leaf-screens-');
+    final folder = Directory.systemTemp.createTempSync('alice-screens-');
     final paths = AppPaths(folder)..create();
     final library = covers ? Library(paths, device: device) : Library(paths, device: device, makeCover: noCover);
     final storage = remote ?? FakeRemote();
@@ -81,7 +81,7 @@ class TestApp {
 
   Widget get widget => RepaintBoundary(
     key: _boundary,
-    child: LeafApp(library: library, settings: settings, translator: translator, syncer: syncer),
+    child: AliceApp(library: library, settings: settings, translator: translator, syncer: syncer),
   );
 
   /// Lets work that happens outside the test's own clock finish: files,

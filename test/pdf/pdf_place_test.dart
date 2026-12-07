@@ -1,8 +1,8 @@
 import 'dart:ui' show Rect;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/pdf/pdf_place.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/pdf/pdf_place.dart';
 
 void main() {
   // Three pages of different heights, one under the other.

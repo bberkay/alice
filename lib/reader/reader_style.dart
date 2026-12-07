@@ -15,7 +15,7 @@ class ReaderStyle {
 
   /// The size of body text in logical pixels.
   final double size;
-  final LeafColors colors;
+  final AliceColors colors;
 
   double get paragraphGap => size * 0.85;
   double get indentStep => size * 1.5;

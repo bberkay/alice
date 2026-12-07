@@ -86,8 +86,8 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
 The APK is signed with the key described in
-`~/.config/leaf/signing/key.properties`, or in the file named by
-`LEAF_KEY_PROPERTIES` (`storeFile`, `storePassword`, `keyAlias`,
+`~/.config/alice/signing/key.properties`, or in the file named by
+`ALICE_KEY_PROPERTIES` (`storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`), if there is one, and with Android's debug key if not. A phone only accepts an update signed with the same key as the
 app it has, so keep the key safe.
 
@@ -115,7 +115,7 @@ tab, it builds the APK without releasing it.
    and an application key limited to that bucket. In B2, set the bucket's
    lifecycle to "Keep only the last version of the file": reading positions
    are rewritten often.
-2. On the desktop, write the connection to `~/.config/leaf/b2.json` and make
+2. On the desktop, write the connection to `~/.config/alice/b2.json` and make
    it readable only by you (`chmod 600`):
 
    ```json
@@ -127,7 +127,7 @@ tab, it builds the APK without releasing it.
    }
    ```
 
-   `dart run tool/remote_check.dart ~/.config/leaf/b2.json` checks that it
+   `dart run tool/remote_check.dart ~/.config/alice/b2.json` checks that it
    works.
 3. To bring in the phone, open Settings on the desktop and choose
    **Show the code** under "Another device". Point the phone's camera at the
@@ -137,8 +137,8 @@ tab, it builds the APK without releasing it.
 
 | | Linux | Android |
 |---|---|---|
-| Books, covers, positions | `~/.local/share/io.github.bberkay.leaf` | the app's private storage |
-| Sync connection | `~/.config/leaf/b2.json` | the app's private storage |
+| Books, covers, positions | `~/.local/share/alice` | the app's private storage |
+| Sync connection | `~/.config/alice/b2.json` | the app's private storage |
 
 ## Licence
 

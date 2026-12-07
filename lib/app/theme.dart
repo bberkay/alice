@@ -18,8 +18,8 @@ import 'package:material_ui/material_ui.dart';
 /// The colour on a screen comes from the books themselves:
 /// the one being read lies on a ground the colour of its own cover (see
 /// cover_colour.dart).
-class LeafColors extends ThemeExtension<LeafColors> {
-  const LeafColors({
+class AliceColors extends ThemeExtension<AliceColors> {
+  const AliceColors({
     required this.background,
     required this.surface,
     required this.card,
@@ -34,7 +34,7 @@ class LeafColors extends ThemeExtension<LeafColors> {
     required this.trouble,
   });
 
-  static const light = LeafColors(
+  static const light = AliceColors(
     background: Color(0xFFF6EBE9),
     surface: Color(0xFFFBF6F5),
     card: Color(0xFFFFFCFB),
@@ -49,7 +49,7 @@ class LeafColors extends ThemeExtension<LeafColors> {
     trouble: Color(0xFF9A5B00),
   );
 
-  static const dark = LeafColors(
+  static const dark = AliceColors(
     background: Color(0xFF171112),
     surface: Color(0xFF1A1415),
     card: Color(0xFF261E1F),
@@ -94,14 +94,14 @@ class LeafColors extends ThemeExtension<LeafColors> {
   /// For saying that something has gone wrong.
   final Color trouble;
 
-  static LeafColors of(BuildContext context) => Theme.of(context).extension<LeafColors>()!;
+  static AliceColors of(BuildContext context) => Theme.of(context).extension<AliceColors>()!;
 
   @override
-  LeafColors copyWith() => this;
+  AliceColors copyWith() => this;
 
   // The app changes between light and dark at once, never by degrees.
   @override
-  LeafColors lerp(LeafColors? other, double t) => other == null || t < 0.5 ? this : other;
+  AliceColors lerp(AliceColors? other, double t) => other == null || t < 0.5 ? this : other;
 }
 
 /// Corner radii: 10 on controls, 14 on cards.
@@ -136,8 +136,8 @@ class SystemBars extends StatelessWidget {
 
 /// A button for the one thing a card is there to do, filled with ink; or,
 /// [quiet], for something beside it, with an edge only.
-class LeafButton extends StatelessWidget {
-  const LeafButton({super.key, required this.label, required this.onPressed, this.quiet = false, this.icon});
+class AliceButton extends StatelessWidget {
+  const AliceButton({super.key, required this.label, required this.onPressed, this.quiet = false, this.icon});
 
   final String label;
   final VoidCallback? onPressed;
@@ -146,7 +146,7 @@ class LeafButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final off = onPressed == null;
     final ink = quiet ? (off ? colors.secondary : colors.text) : colors.background;
     return Material(
@@ -175,8 +175,8 @@ class LeafButton extends StatelessWidget {
 
 /// A group of things on the settings page that belong together, on a ground
 /// of their own, under a heading with a small picture in the spot colour.
-class LeafCard extends StatelessWidget {
-  const LeafCard({super.key, required this.heading, required this.icon, required this.children});
+class AliceCard extends StatelessWidget {
+  const AliceCard({super.key, required this.heading, required this.icon, required this.children});
 
   final String heading;
   final IconData icon;
@@ -184,7 +184,7 @@ class LeafCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -218,8 +218,8 @@ class LeafCard extends StatelessWidget {
 
 /// A few choices that exclude each other, side by side in one frame, the one
 /// in force filled with ink.
-class LeafSegments<T> extends StatelessWidget {
-  const LeafSegments({super.key, required this.choices, required this.chosen, required this.onChosen});
+class AliceSegments<T> extends StatelessWidget {
+  const AliceSegments({super.key, required this.choices, required this.chosen, required this.onChosen});
 
   final List<(T, String)> choices;
   final T chosen;
@@ -227,7 +227,7 @@ class LeafSegments<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: colors.background, borderRadius: const BorderRadius.all(Radius.circular(12))),
@@ -265,7 +265,7 @@ class LeafSegments<T> extends StatelessWidget {
 /// The way to a new screen: it is simply there. On the phone the first frame
 /// of a book is the costly one, so a fade would only hide that frame and show
 /// the text one frame later.
-Route<T> leafRoute<T>(WidgetBuilder builder) {
+Route<T> aliceRoute<T>(WidgetBuilder builder) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondary) => builder(context),
     transitionDuration: Duration.zero,
@@ -301,8 +301,8 @@ TextStyle titleStyle(double size, Color color, {int weight = 600, double? height
   );
 }
 
-ThemeData leafTheme(Brightness brightness) {
-  final colors = brightness == Brightness.dark ? LeafColors.dark : LeafColors.light;
+ThemeData aliceTheme(Brightness brightness) {
+  final colors = brightness == Brightness.dark ? AliceColors.dark : AliceColors.light;
   final scheme = ColorScheme.fromSeed(seedColor: colors.accent, brightness: brightness).copyWith(
     primary: colors.accent,
     surface: colors.card,

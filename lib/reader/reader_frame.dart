@@ -178,7 +178,7 @@ class ReaderFrameState extends State<ReaderFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final settings = widget.settings;
     return SystemBars(
       color: colors.surface,
@@ -304,7 +304,7 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     VoidCallback? keepingOpen(VoidCallback? action) => action == null
         ? null
@@ -385,7 +385,7 @@ class _BarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return IconButton(
       icon: Icon(icon, size: 22),
       tooltip: tooltip,
@@ -409,7 +409,7 @@ class _BackPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return Material(
       color: colors.card,
       shape: StadiumBorder(side: BorderSide(color: colors.border)),

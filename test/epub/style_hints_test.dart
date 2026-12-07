@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/style_hints.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/style_hints.dart';
 
 void main() {
   test('finds emphasis set through classes and tags', () {

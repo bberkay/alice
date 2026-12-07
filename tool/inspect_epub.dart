@@ -7,8 +7,8 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
 
-import 'package:leaf/book/model.dart';
-import 'package:leaf/epub/epub_parser.dart';
+import 'package:alice/book/model.dart';
+import 'package:alice/epub/epub_parser.dart';
 
 void main(List<String> arguments) {
   if (arguments.isEmpty) {

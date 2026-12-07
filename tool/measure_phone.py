@@ -25,7 +25,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PACKAGE = "io.github.bberkay.leaf.diag"
+PACKAGE = "io.github.bberkay.alice.diag"
 INBOX = f"/sdcard/Android/data/{PACKAGE}/files/inbox"
 APK = os.path.join(ROOT, "build/app/outputs/flutter-apk/app-release.apk")
 FLUTTER = os.environ.get("FLUTTER") or shutil.which("flutter") or os.path.expanduser("~/.local/share/flutter/bin/flutter")
@@ -46,7 +46,7 @@ class Phone:
 
     def log_lines(self):
         lines = self.adb("logcat", "-d", "-v", "raw", "-s", "flutter:V").splitlines()
-        return [line.split("LEAF|", 1)[1] for line in lines if "LEAF|" in line]
+        return [line.split("ALICE|", 1)[1] for line in lines if "ALICE|" in line]
 
     def wait_for(self, pattern, timeout):
         """Returns the first log line of the app matching [pattern], or None."""
@@ -76,7 +76,7 @@ class Phone:
         self.shell(f"am force-stop {PACKAGE}")
         self.adb("logcat", "-c")
         try:
-            started = self.shell(f"am start -W -n {PACKAGE}/io.github.bberkay.leaf.MainActivity", timeout=40)
+            started = self.shell(f"am start -W -n {PACKAGE}/io.github.bberkay.alice.MainActivity", timeout=40)
         except subprocess.TimeoutExpired:
             # Android waits for the app's first picture, which never comes with the screen off.
             sys.exit("The app did not come up: " + self.trouble())
@@ -91,10 +91,10 @@ class Phone:
 
 
 def build():
-    env = dict(os.environ, LEAF_DIAGNOSTICS="1")
+    env = dict(os.environ, ALICE_DIAGNOSTICS="1")
     env.pop("ARGV0", None)
     command = [FLUTTER, "build", "apk", "--release", "--target-platform", "android-arm64"]
-    command.append("--dart-define=LEAF_DIAGNOSTICS=true")
+    command.append("--dart-define=ALICE_DIAGNOSTICS=true")
     done = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         sys.exit(done.stdout[-3000:] + done.stderr[-3000:])

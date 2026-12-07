@@ -67,7 +67,7 @@ class _SyncPanelState extends State<SyncPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = LeafColors.of(context);
+    final colors = AliceColors.of(context);
     return ListenableBuilder(
       listenable: _syncer,
       builder: (context, child) => Column(
@@ -78,7 +78,7 @@ class _SyncPanelState extends State<SyncPanel> {
   }
 
   Widget _state(
-    LeafColors colors, {
+    AliceColors colors, {
     required IconData icon,
     required String says,
     String? under,
@@ -135,13 +135,13 @@ class _SyncPanelState extends State<SyncPanel> {
     );
   }
 
-  List<Widget> _connected(LeafColors colors) {
+  List<Widget> _connected(AliceColors colors) {
     final last = _syncer.lastSynced;
     final failure = _syncer.failure;
     final code = _code;
     final when = last == null ? 'Not synced yet' : 'Last synced ${ago(last)}';
     return [
-      LeafCard(
+      AliceCard(
         heading: 'Syncing',
         icon: Icons.sync,
         children: [
@@ -163,11 +163,11 @@ class _SyncPanelState extends State<SyncPanel> {
             style: interface(13, colors.secondary, height: 1.45),
           ),
           const SizedBox(height: 14),
-          LeafButton(label: 'Sync now', icon: Icons.sync, onPressed: _syncer.running ? null : _syncer.sync),
+          AliceButton(label: 'Sync now', icon: Icons.sync, onPressed: _syncer.running ? null : _syncer.sync),
         ],
       ),
       const SizedBox(height: 14),
-      LeafCard(
+      AliceCard(
         heading: 'Another device',
         icon: Icons.devices_other,
         children: [
@@ -178,7 +178,7 @@ class _SyncPanelState extends State<SyncPanel> {
           ),
           const SizedBox(height: 14),
           if (code == null)
-            LeafButton(label: 'Show the code', icon: Icons.qr_code_2, quiet: true, onPressed: _toggleCode)
+            AliceButton(label: 'Show the code', icon: Icons.qr_code_2, quiet: true, onPressed: _toggleCode)
           else ...[
             Container(
               decoration: const BoxDecoration(
@@ -198,8 +198,8 @@ class _SyncPanelState extends State<SyncPanel> {
               spacing: 10,
               runSpacing: 10,
               children: [
-                LeafButton(label: _copied ? 'Copied' : 'Copy the code', quiet: true, onPressed: _copy),
-                LeafButton(label: 'Hide the code', quiet: true, onPressed: _toggleCode),
+                AliceButton(label: _copied ? 'Copied' : 'Copy the code', quiet: true, onPressed: _copy),
+                AliceButton(label: 'Hide the code', quiet: true, onPressed: _toggleCode),
               ],
             ),
           ],
@@ -208,9 +208,9 @@ class _SyncPanelState extends State<SyncPanel> {
     ];
   }
 
-  List<Widget> _alone(LeafColors colors) {
+  List<Widget> _alone(AliceColors colors) {
     return [
-      LeafCard(
+      AliceCard(
         heading: 'Syncing',
         icon: Icons.sync,
         children: [
@@ -223,7 +223,7 @@ class _SyncPanelState extends State<SyncPanel> {
             style: interface(13, colors.secondary, height: 1.45),
           ),
           const SizedBox(height: 14),
-          LeafButton(
+          AliceButton(
             label: _trying ? 'Trying the storage…' : 'Paste the code',
             icon: Icons.content_paste,
             onPressed: _trying ? null : _paste,

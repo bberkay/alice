@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 Future<bool> connectionIsMetered() async {
   if (!Platform.isAndroid) return false;
   try {
-    return await const MethodChannel('leaf/incoming').invokeMethod<bool>('metered') ?? true;
+    return await const MethodChannel('alice/incoming').invokeMethod<bool>('metered') ?? true;
   } on Object {
     return true;
   }

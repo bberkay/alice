@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:leaf/translate/translator.dart';
+import 'package:alice/translate/translator.dart';
 
 /// A translator for tests: it answers with the text and " in Turkish", remembers what it
 /// was asked, and can be told to take its time, to fail, or to wait until

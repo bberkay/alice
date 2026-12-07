@@ -2,13 +2,13 @@
 // it, reads it back, sends a larger one from disk, and removes both. Says what
 // worked and nothing about the key.
 //
-//   dart run tool/remote_check.dart ~/.config/leaf/b2.json
+//   dart run tool/remote_check.dart ~/.config/alice/b2.json
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:leaf/sync/remote.dart';
-import 'package:leaf/sync/s3_remote.dart';
+import 'package:alice/sync/remote.dart';
+import 'package:alice/sync/s3_remote.dart';
 
 Future<void> main(List<String> arguments) async {
   if (arguments.isEmpty) {
@@ -52,7 +52,7 @@ Future<void> main(List<String> arguments) async {
       'read a file that is not there: ${await remote.read('check/none-$tag') == null ? 'null, as it should be' : 'SOMETHING'} (${took()})',
     );
 
-    final folder = Directory.systemTemp.createTempSync('leaf-check-');
+    final folder = Directory.systemTemp.createTempSync('alice-check-');
     final file = File('${folder.path}/large.bin')..writeAsBytesSync(List.generate(3 << 20, (i) => (i * 31) & 0xFF));
     final sent = await remote.send(file, large);
     stdout.writeln('send 3 MB from a file: ok, mark ${sent.length} characters (${took()})');

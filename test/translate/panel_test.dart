@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leaf/library/library.dart';
-import 'package:leaf/translate/translator.dart';
+import 'package:alice/library/library.dart';
+import 'package:alice/translate/translator.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/book_fixture.dart';
