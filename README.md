@@ -10,8 +10,7 @@ that were run on the phone and the desktop before building started.
 
 The app was called Leaf at first, then Feather, and is called Alice since
 2026-12-07. It is still called Leaf wherever nobody looks: in its id, in the
-names of its folders, in the code. The icon is a feather, kept from its second
-name.
+names of its folders, in the code. The icon is a leaf, as it was at first.
 
 ## Installing
 
@@ -67,7 +66,7 @@ tool/headless.sh script.txt               # the real app out of sight, playing a
 python3 -I tool/measure_phone.py --help   # the real app on the phone, timed
 ```
 
-The icon is drawn in `assets/icon/feather.svg`; `tool/make_icons.sh` makes the
+The icon is drawn in `assets/icon/icon.svg`; `tool/make_icons.sh` makes the
 phone's plain icons from it.
 
 ## Licence

@@ -2,7 +2,7 @@
 
 **Alice** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
 
-The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The owner kept a feather for the icon after all, redrawn as a quill feather (2026-12-07).
+The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The icon was a feather for a while and is a leaf again (2026-12-07).
 
 Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
@@ -377,6 +377,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The feather before the name redrawn (2026-12-07): the icon's feather, small and in one colour, "does not look like a feather", the owner said. Now a slim quill feather with splits between its barbs, drawn for that place; 4 px from the name where it was 8, and 3 px lower. The icon keeps its own feather, which the owner likes, until the owner says otherwise. Version 1.5.6, installed on the desktop.
 - [x] One feather for both (2026-12-07): the owner chose, of the three quill feathers drawn, the one with two splits on each side, and wanted it on the icon too. It is now the feather before the name, the desktop's icon and the phone's, from the same two shapes. Version 1.5.7, installed on the desktop.
 - [x] Version 1.5.7 on the phone (2026-12-07), over Feather 1.5.3: the app is Alice there too, with the new feather on its icon and before its name. Started once, without errors. Not measured again: the measuring build is no longer on the phone, and on the desktop the feather cost nothing (`measurements/README.md`).
+- [x] A leaf for the icon (2026-12-07): the owner did not like the feather after all. A leaf on a short stem, with its midrib and three veins to each side, the first of three drawn; on the icon and before the name, from the same two shapes (`lib/app/app_mark.dart`, `assets/icon/icon.svg`). Version 1.5.8, installed on the desktop first, as the owner asked.
+- [ ] Version 1.5.8 on the phone, which has 1.5.7 with the feather: when the owner says
 
 ## 11. Risks
 
@@ -465,5 +467,5 @@ The design is "paper and ink": a book printed in two colours. The owner chose it
 - Reader: centred text column up to about 730 px wide on the desktop, full width with side margins on the phone.
 - Translation panel: a card with a soft shadow under the selection on the desktop, a bottom sheet with rounded top corners on the phone, with a rule in the spot colour along its top.
 - Settings: a bar, and a card for each group of things, each heading with a small picture in the spot colour. The heading is the largest thing on its card. What a card reports, such as that everything is in sync, stands under it in a strip set into the card, with a small mark; it first had a round mark larger than the heading's, which the owner found out of place. Where the card is wide enough the report is one line with a dot in it, "Everything is in sync · Last synced just now"; on the phone, where it is not, the two stand one under the other.
-- The icon is a quill feather, the page colour on ruby: a vane on a curved shaft with two splits between its barbs on each side, and the bare quill below. The first feather was broad and read as a leaf when small; the owner chose this one from three. It is drawn on a grid of 100 and set on the icon's 108 grid, 60 high on the desktop's tile and 48 on the phone's, where the launcher crops the edges. The same feather stands in the spot colour before the name at the top of the library, 24 px, 4 px from the name and 3 px below the middle of the bar (`lib/app/feather_mark.dart`; a test holds the three drawings together).
+- The icon is a leaf, the page colour on ruby: a blade on a curved midrib with three veins to each side, and a short stem. The app's first icon was a leaf too, then came two feathers (a broad one that read as a leaf, and a quill feather the owner chose from three and then tired of). It is drawn on a grid of 100 and set on the icon's 108 grid, 56 high on the desktop's tile and 46 on the phone's, where the launcher crops the edges. The same leaf stands in the spot colour before the name at the top of the library, 24 px, 5 px from the name and 3 px below the middle of the bar (`lib/app/app_mark.dart`; a test holds the three drawings together).
 - `LEAF_SHOTS=<folder> flutter test test/visual/design_test.dart` draws every screen with the owner's books, light and dark, phone and desktop.

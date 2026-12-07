@@ -69,9 +69,9 @@ rm -rf "$app.old"
 ln -sfn "$app/alice" "$launcher"
 forget_leaf
 
-cp "$here/assets/icon/feather.svg" "$icons/scalable/apps/$id.svg"
+cp "$here/assets/icon/icon.svg" "$icons/scalable/apps/$id.svg"
 if command -v rsvg-convert > /dev/null; then
-  rsvg-convert -w 256 -h 256 "$here/assets/icon/feather.svg" -o "$icons/256x256/apps/$id.png"
+  rsvg-convert -w 256 -h 256 "$here/assets/icon/icon.svg" -o "$icons/256x256/apps/$id.png"
 fi
 
 cat > "$entry" <<EOF

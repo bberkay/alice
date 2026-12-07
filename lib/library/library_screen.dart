@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/ago.dart';
+import '../app/app_mark.dart';
 import '../app/diagnostics.dart';
-import '../app/feather_mark.dart';
 import '../app/incoming.dart';
 import '../app/settings.dart';
 import '../app/settings_screen.dart';
@@ -443,13 +443,14 @@ class _Header extends StatelessWidget {
             child: typed.isEmpty
                 ? Row(
                     children: [
-                      // A feather before the name: close to it, and a little
-                      // low, so that it stands on the line the name is written on.
+                      // The leaf of the icon before the name: close to it, and
+                      // a little low, so that it stands on the line the name is
+                      // written on.
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: FeatherMark(size: 24, color: colors.accent),
+                        child: AppMark(size: 24, color: colors.accent),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: 5),
                       Text('Alice', style: titleStyle(22, colors.accent, italic: true, weight: 500)),
                     ],
                   )
