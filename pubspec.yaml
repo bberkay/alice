@@ -1,7 +1,7 @@
 name: leaf
 description: "A personal e-book reader."
 publish_to: 'none'
-version: 1.5.5+12
+version: 1.5.6+13
 
 environment:
   sdk: ^3.14.0

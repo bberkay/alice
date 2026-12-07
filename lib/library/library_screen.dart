@@ -443,9 +443,13 @@ class _Header extends StatelessWidget {
             child: typed.isEmpty
                 ? Row(
                     children: [
-                      // The feather of the app's icon, before its name.
-                      FeatherMark(size: 24, color: colors.accent),
-                      const SizedBox(width: 8),
+                      // A feather before the name: close to it, and a little
+                      // low, so that it stands on the line the name is written on.
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: FeatherMark(size: 24, color: colors.accent),
+                      ),
+                      const SizedBox(width: 4),
                       Text('Alice', style: titleStyle(22, colors.accent, italic: true, weight: 500)),
                     ],
                   )

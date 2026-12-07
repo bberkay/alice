@@ -1,13 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-/// The feather of the app's icon, drawn in one colour: beside the name at the
-/// top of the library.
+/// A feather, drawn in one colour: beside the name at the top of the library.
 ///
-/// It is the same drawing as assets/icon/feather.svg (a test holds the two
-/// together), on the 108 grid that the icon is drawn on. Its outline is made
-/// once, when it is first needed; drawing it afterwards is two fills, and
-/// the library's header does not move, so it is not drawn again as the covers
-/// scroll.
+/// It is a quill feather: a slim vane on a curved shaft, split between its
+/// barbs, with the bare quill below. The feather of the app's icon was here
+/// first; small and in one colour it looked like a leaf, the owner found
+/// (2026-12-07), so this one was drawn for the place, with splits wide
+/// enough to show at 24 pixels. The icon still has the first one
+/// (assets/icon/feather.svg).
+///
+/// Its outline is made once, when it is first needed; drawing it afterwards
+/// is two fills, and the library's header does not move, so it is not drawn
+/// again as the covers scroll.
 class FeatherMark extends StatelessWidget {
   const FeatherMark({super.key, required this.size, required this.color});
 
@@ -27,39 +31,47 @@ class FeatherMark extends StatelessWidget {
   }
 }
 
-/// The vane, with its shaft cut out of it, and the quill.
+/// The vane, with the shaft cut out of it as a fine line, on a grid of 100.
 const featherVane =
-    'M38.55 66.95 L36.09 62.94 L35.52 60.82 L35.28 59.03 L35.22 57.42 L35.28 55.93 L35.44 54.54 '
-    'L35.67 53.22 L35.97 51.97 L36.33 50.78 L36.74 49.64 L37.2 48.55 L37.71 47.51 L38.26 46.51 L38.84 '
-    '45.54 L39.47 44.62 L40.13 43.73 L40.83 42.88 L41.56 42.06 L42.32 41.27 L43.11 40.51 L43.94 39.79 '
-    'L44.79 39.09 L45.67 38.42 L46.58 37.78 L47.52 37.17 L48.48 36.58 L49.47 36.02 L50.48 35.48 '
-    'L51.51 34.96 L52.57 34.47 L53.66 34.01 L54.76 33.56 L55.89 33.14 L57.04 32.74 L58.21 32.36 '
-    'L59.41 32.01 L60.62 31.67 L61.86 31.36 L63.13 31.08 L64.42 30.82 L65.73 30.58 L67.07 30.37 '
-    'L68.45 30.2 L69.88 30.08 L71.35 30 L72.91 30.01 L74.61 30.16 L77 31 L77 31 L77.32 32.87 L77.08 '
-    '34.18 L76.74 35.39 L76.33 36.53 L75.87 37.62 L75.39 38.69 L74.88 39.73 L74.35 40.75 L73.81 41.76 '
-    'L73.25 42.75 L72.68 43.73 L72.09 44.69 L71.49 45.64 L70.88 46.58 L70.26 47.51 L69.63 48.43 '
-    'L68.99 49.34 L68.34 50.24 L67.68 51.13 L66.9 52.15 L57.45 50.88 L65.75 53.6 L65.05 54.45 L64.34 '
-    '55.29 L63.62 56.12 L62.88 56.93 L62.13 57.74 L61.37 58.53 L60.6 59.3 L59.11 60.72 L49.18 58.98 '
-    'L57.72 61.94 L56.88 62.65 L56.01 63.33 L55.12 63.99 L54.21 64.63 L53.28 65.25 L52.32 65.84 '
-    'L51.33 66.4 L50.3 66.92 L49.23 67.4 L48.12 67.84 L46.95 68.22 L45.7 68.52 L44.34 68.71 L42.82 '
-    '68.74 L40.92 68.39 L38.55 66.95 Z M39.94 67.21 L41.8 64.91 L43.69 62.64 L45.61 60.41 L47.56 '
-    '58.21 L49.56 56.06 L51.59 53.94 L53.67 51.87 L55.79 49.84 L57.95 47.85 L60.12 45.86 L62.22 43.77 '
-    'L64.35 41.71 L66.53 39.68 L68.73 37.67 L68.35 37.17 L65.86 38.84 L63.4 40.54 L60.96 42.27 L58.54 '
-    '44.04 L56.28 45.99 L54.08 48.01 L51.93 50.08 L49.81 52.18 L47.74 54.34 L45.72 56.53 L43.73 58.76 '
-    'L41.78 61.03 L39.87 63.33 L37.99 65.65 Z';
+    'M29.02 76.22 L27.22 73.13 L26.87 71.25 L26.8 69.59 L26.89 68.05 L27.1 66.59 L27.4 65.19 L27.76 '
+    '63.83 L28.19 62.5 L28.67 61.21 L29.19 59.94 L29.76 58.7 L30.37 57.47 L31.02 56.26 L31.69 55.06 '
+    'L32.41 53.87 L33.15 52.7 L33.92 51.54 L34.72 50.39 L35.55 49.24 L36.41 48.11 L37.29 46.98 L38.19 '
+    '45.86 L39.12 44.75 L40.08 43.64 L41.06 42.54 L42.06 41.44 L43.08 40.35 L44.13 39.27 L45.2 38.19 '
+    'L46.29 37.11 L47.4 36.04 L48.53 34.97 L49.69 33.91 L50.86 32.85 L51.64 32.17 L52.91 43.04 L54.96 '
+    '29.34 L55.78 28.67 L57.06 27.63 L58.36 26.6 L59.69 25.57 L61.03 24.55 L62.4 23.53 L63.79 22.52 '
+    'L65.2 21.51 L66.63 20.51 L68.09 19.52 L69.57 18.53 L71.07 17.55 L72.6 16.58 L74.16 15.61 L75.74 '
+    '14.66 L77.35 13.72 L78.99 12.79 L80.66 11.88 L82.37 10.99 L84.13 10.13 L85.95 9.3 L87.85 8.54 '
+    'L90 8 L90.04 10.57 L89.73 12.8 L89.31 14.91 L88.84 16.95 L88.32 18.93 L87.76 20.86 L87.17 22.75 '
+    'L86.56 24.6 L85.93 26.41 L85.28 28.19 L84.61 29.94 L83.92 31.66 L83.22 33.34 L82.51 35 L81.79 '
+    '36.63 L81.46 37.35 L66.4 40 L79.42 41.59 L78.77 42.88 L77.99 44.37 L77.19 45.85 L76.39 47.29 '
+    'L75.58 48.71 L74.75 50.11 L73.92 51.48 L73.08 52.82 L72.48 53.75 L54.1 53.72 L69.86 57.58 L69.59 '
+    '57.95 L68.7 59.16 L67.79 60.35 L66.87 61.52 L65.93 62.66 L64.99 63.77 L64.03 64.85 L63.05 65.91 '
+    'L62.06 66.94 L61.06 67.94 L60.14 68.82 L41.53 67.15 L56.98 71.55 L56.88 71.64 L55.78 72.48 '
+    'L54.66 73.29 L53.52 74.07 L52.35 74.8 L51.15 75.5 L49.92 76.15 L48.65 76.76 L47.33 77.31 L45.97 '
+    '77.81 L44.56 78.25 L43.07 78.62 L41.5 78.91 L39.83 79.09 L38.01 79.13 L35.97 78.98 L33.53 78.48 '
+    'Z M27.41 74.86 L29.14 72.94 L30.9 70.98 L32.7 68.99 L34.54 66.96 L36.42 64.89 L38.34 62.8 L40.29 '
+    '60.66 L42.29 58.5 L44.32 56.29 L46.39 54.06 L48.51 51.79 L50.66 49.48 L52.85 47.14 L55.08 44.77 '
+    'L57.35 42.36 L59.66 39.91 L62.01 37.44 L64.4 34.93 L66.83 32.38 L69.3 29.81 L71.82 27.2 L74.37 '
+    '24.56 L76.98 21.89 L79.65 19.22 L79.65 19.22 L77.22 22.12 L74.8 24.95 L72.4 27.73 L70.04 30.48 '
+    'L67.72 33.19 L65.43 35.86 L63.17 38.49 L60.96 41.08 L58.78 43.64 L56.63 46.16 L54.53 48.64 '
+    'L52.46 51.08 L50.43 53.49 L48.44 55.86 L46.49 58.2 L44.57 60.5 L42.69 62.76 L40.85 64.98 L39.05 '
+    '67.17 L37.29 69.33 L35.56 71.44 L33.88 73.52 L32.23 75.57 L30.62 77.57 Z';
 
+/// The bare quill, with a round end.
 const featherQuill =
-    'M31.49 78.26 L40.78 66.16 A1.25 1.25 0 0 0 38.8 64.64 L29.51 76.74 A1.25 1.25 0 0 0 31.49 78.26 '
-    'Z';
+    'M14.2 90.56 L15.52 88.92 L16.88 87.24 L18.28 85.53 L19.71 83.78 L21.18 82 L22.69 80.18 L24.24 '
+    '78.33 L25.82 76.44 L27.44 74.52 L29.1 72.56 L32.61 75.54 L30.96 77.49 L29.34 79.4 L27.76 81.28 '
+    'L26.23 83.12 L24.73 84.93 L23.26 86.7 L21.84 88.44 L20.45 90.14 L19.11 91.81 L17.8 93.44 L17.11 '
+    '94.01 L16.25 94.29 L15.36 94.21 L14.56 93.8 L13.99 93.11 L13.71 92.25 L13.79 91.36 Z';
 
-/// The part of the 108 grid the feather fills, a little over: a square from
-/// its top left.
-const featherBox = Rect.fromLTWH(29, 29.5, 49.5, 49.5);
+/// The square of the grid that the feather fills.
+const featherBox = Rect.fromLTWH(7.9, 7.1, 88, 88);
 
+/// Reads an outline written as "M x y L x y … Z", as often as it is there.
 Path _outline(String data, {bool evenOdd = false}) {
   final path = Path();
   if (evenOdd) path.fillType = PathFillType.evenOdd;
-  final words = RegExp(r'[MLAZ]|-?\d*\.?\d+').allMatches(data).map((match) => match[0]!).toList();
+  final words = RegExp(r'[MLZ]|-?\d*\.?\d+').allMatches(data).map((match) => match[0]!).toList();
   var at = 0;
   double number() => double.parse(words[at++]);
   while (at < words.length) {
@@ -70,17 +82,6 @@ Path _outline(String data, {bool evenOdd = false}) {
       case 'L':
         final x = number(), y = number();
         path.lineTo(x, y);
-      case 'A':
-        final rx = number(), ry = number(), turn = number();
-        final large = number() == 1, clockwise = number() == 1;
-        final x = number(), y = number();
-        path.arcToPoint(
-          Offset(x, y),
-          radius: Radius.elliptical(rx, ry),
-          rotation: turn,
-          largeArc: large,
-          clockwise: clockwise,
-        );
       case 'Z':
         path.close();
     }
@@ -90,6 +91,9 @@ Path _outline(String data, {bool evenOdd = false}) {
 
 final _vane = _outline(featherVane, evenOdd: true);
 final _quill = _outline(featherQuill);
+
+/// The part of the grid that has ink on it.
+Rect get featherBounds => _vane.getBounds().expandToInclude(_quill.getBounds());
 
 class _FeatherPainter extends CustomPainter {
   const _FeatherPainter(this.color);
