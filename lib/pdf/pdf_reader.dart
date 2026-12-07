@@ -448,7 +448,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> with WidgetsBindingOb
                       calculateInitialPageNumber: (document, controller) => _position.chapter + 1,
                       onViewerReady: _onReady,
                       // Only the links the PDF itself has: a web address spotted
-                      // in the text is nothing Feather could open.
+                      // in the text is nothing Alice could open.
                       linkHandlerParams: PdfLinkHandlerParams(onLinkTap: _onLink, enableAutoLinkDetection: false),
                       textSelectionParams: PdfTextSelectionParams(
                         // A switch for measuring what selectable text costs.

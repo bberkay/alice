@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                           const SizedBox(height: 14),
                           SyncPanel(syncer: syncer),
                           const SizedBox(height: 22),
-                          Center(child: Text('Feather $appVersion', style: interface(12.5, colors.secondary))),
+                          Center(child: Text('Alice $appVersion', style: interface(12.5, colors.secondary))),
                         ],
                       ),
                     ),

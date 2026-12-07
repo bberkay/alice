@@ -89,7 +89,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     super.dispose();
   }
 
-  /// A book was opened with Feather from elsewhere. Whatever is on screen makes
+  /// A book was opened with Alice from elsewhere. Whatever is on screen makes
   /// way for it.
   Future<void> _handedOver(String path) async {
     if (!mounted) return;
@@ -440,7 +440,7 @@ class _Header extends StatelessWidget {
           SizedBox(width: inset),
           Expanded(
             child: typed.isEmpty
-                ? Text('Feather', style: titleStyle(22, colors.accent, italic: true, weight: 500))
+                ? Text('Alice', style: titleStyle(22, colors.accent, italic: true, weight: 500))
                 : Row(
                     children: [
                       Flexible(

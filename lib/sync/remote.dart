@@ -23,7 +23,7 @@ class RemoteFailure implements Exception {
 }
 
 /// The place where the books are kept besides this device. Files there have
-/// the same names as in Feather's own folder: a book's details are in "meta/",
+/// the same names as in Alice's own folder: a book's details are in "meta/",
 /// under its fingerprint, and so on.
 ///
 /// There is one such place, a Backblaze B2 bucket; it sits behind this so

@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:leaf/sync/s3_remote.dart';
 
 /// A stand-in for the storage that listens on this machine and speaks the
-/// little of S3 that Feather uses. It checks every request's signature against
+/// little of S3 that Alice uses. It checks every request's signature against
 /// what was really sent, so a request that is signed for one thing and asks
 /// another is refused, as the real storage would.
 class FakeS3 {

@@ -1,5 +1,7 @@
 # Measurements on the phone
 
+The app was called Feather when these were measured, and is called Alice since 2026-12-07; the numbers keep the old name.
+
 Made with `tool/measure_phone.py`, which installs the measuring build as its own app ("Feather test"), adds books to it and plays scripted swipes. The files here hold sizes and times, never titles or text.
 
 The phone: G301, Android 11, 720 by 1560 at 60 Hz, PowerVR GE8320.

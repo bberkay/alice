@@ -11,7 +11,7 @@ import 'library/library_screen.dart';
 import 'sync/syncer.dart';
 import 'translate/translator.dart';
 
-/// Starts Feather. On the desktop a book's path can be given to add and open it.
+/// Starts Alice. On the desktop a book's path can be given to add and open it.
 Future<void> main(List<String> arguments) async {
   Diagnostics.start();
   final paths = await AppPaths.find();
@@ -56,7 +56,7 @@ class LeafApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, child) => MaterialApp(
-        title: 'Feather',
+        title: 'Alice',
         debugShowCheckedModeBanner: false,
         // Light and dark swap at once: fading would set every line anew for
         // each frame of the fade.

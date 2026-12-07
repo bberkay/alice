@@ -11,7 +11,7 @@ import java.io.File
 import kotlin.concurrent.thread
 
 // Takes the books other apps hand over ("Open with"): each is copied to
-// Feather's own cache, off the main thread, and its path passed to the Dart side
+// Alice's own cache, off the main thread, and its path passed to the Dart side
 // (lib/app/incoming.dart), which adds it to the library.
 //
 // Also takes the setup code for syncing, which arrives as a "leaf:" link that

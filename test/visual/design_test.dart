@@ -111,7 +111,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // A word marked with the mouse, which brings no menu of the phone's
-      // own with it: the picture is of Feather's part.
+      // own with it: the picture is of Alice's part.
       await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tapAt(const Offset(165, 201), kind: PointerDeviceKind.mouse);

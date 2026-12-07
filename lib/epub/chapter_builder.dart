@@ -6,7 +6,7 @@ import 'package:html/dom.dart' as dom;
 import '../book/model.dart';
 import 'style_hints.dart';
 
-/// Registers the image at [source] and returns its block, or null if Feather
+/// Registers the image at [source] and returns its block, or null if Alice
 /// cannot show it.
 typedef ImageResolver = ImageBlock? Function(String source, String? alt);
 

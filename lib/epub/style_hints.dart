@@ -1,8 +1,8 @@
-/// The little of a book's CSS that Feather honours.
+/// The little of a book's CSS that Alice honours.
 ///
 /// Many EPUBs mark emphasis only through classes, such as a span with the
 /// class "calibre5", so the stylesheet has to be read to know that the span is
-/// italic. Feather takes a handful of meanings from it (italic, bold, centred,
+/// italic. Alice takes a handful of meanings from it (italic, bold, centred,
 /// set in, small, raised, hidden) and ignores everything else: fonts, colours,
 /// spacing.
 library;
@@ -104,7 +104,7 @@ class StyleHints {
     }
   }
 
-  /// The selector as a lookup key, or null if Feather cannot apply it safely.
+  /// The selector as a lookup key, or null if Alice cannot apply it safely.
   static String? _key(String selector) {
     if (selector.isEmpty || selector.contains(':') || selector.contains('[') || selector.contains('#')) return null;
     final compounds = selector.split(_combinator);

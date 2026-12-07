@@ -7,7 +7,7 @@ book and to open one, and how evenly it scrolls under a finger.
 Which books are measured is said by size: --epub 1,mid --pdf 1,2,mid takes the
 largest EPUB and a middling one, and the two largest PDFs and a middling one.
 
-The diagnostics build is installed as its own app, "Feather test", so the Feather
+The diagnostics build is installed as its own app, "Alice test", so the Alice
 that is read with and its library are left alone. The phone has to be unlocked
 and stay awake. The books are copied to that app's own folder on the phone and
 stay in its library afterwards, for trying it by hand.

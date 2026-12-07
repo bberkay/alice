@@ -1,6 +1,8 @@
-# Feather: e-book reader plan
+# Alice: e-book reader plan
 
-**Feather** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
+**Alice** is a personal e-book reader for Linux and Android with cloud sync and translation, costing nothing to run.
+
+The app was called Leaf, then Feather, and is called **Alice** since 2026-12-07. Older parts of this file and of `measurements/` still say Feather, and "Feather test" for the measuring build; they are left as they were written. The icon is still the feather, and is to be redrawn.
 
 Last updated: 2026-12-01. This version replaces the Rust and Slint plan, which is kept in git history (commit `47e6994`).
 
@@ -370,6 +372,8 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 - [x] The name and the buttons at the top of the library moved in (2026-12-05), to stand inside the round corners of the card under them. Version 1.5.3, installed on the desktop.
 - [x] Version 1.5.3 on the phone (2026-12-05), over 1.1.0, after measuring there what the words under the covers cost: 1.3 ms of drawing a frame and 0.03 s of start, and no frame missed for them (`measurements/README.md`). "Feather test" has 1.5.3 too.
 - [x] "Feather test" taken off the phone (2026-12-07), at the owner's wish, with its twenty books and their places; the owner was told that they would go. The phone has the one Feather now. A measurement on the phone installs the measuring build again and has to give it its books again (`tool/measure_phone.py` without `--library` or `--tile`, which measure a library that is already there), and takes it off afterwards.
+- [x] Renamed to Alice (2026-12-07), at the owner's wish: the name on the screens, the app's name on the phone, the desktop's menu and window, the command `alice`. Nothing else was touched: not the icon, not the look, not the hidden ids. Version 1.5.4, installed on the desktop, which no longer has the `feather` command. The phone still has Feather 1.5.3 until the owner says.
+- [ ] The icon and the logo to be redrawn for Alice, as the owner wants (not started)
 
 ## 11. Risks
 
@@ -395,7 +399,7 @@ Asked for by the owner on 2026-12-04, once everything worked: the app had next t
 
 | Topic | Decision |
 |---|---|
-| Name | Feather, since 2026-12-04. It was Leaf before, and still is wherever nobody looks: the app's id, its folders, the code |
+| Name | Alice, since 2026-12-07, chosen by the owner from a list; it was Feather from 2026-12-04 and Leaf before, and still is Leaf wherever nobody looks: the app's id, its folders, the code. The owner did not want a Turkish name, and `Anna` was dropped because of Anna's Archive |
 | Design | Paper and ink, as a book printed in two colours: page tones that lean towards the ruby, ink, one spot colour (ruby), and the colour of the cover of the book being read. No green (section 14) |
 | Users | One person, personal use, designed for that person's comfort |
 | Platforms | Linux desktop and Android only |

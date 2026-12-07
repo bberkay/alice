@@ -1,20 +1,22 @@
-# Feather
+# Alice
 
 A personal e-book reader for Linux and Android. It opens EPUB and PDF files,
 keeps the books and the reading place the same on both devices, and
 translates selected text.
 
-`PLAN.md` describes what Feather is and how it was built. `measurements/` holds
+`PLAN.md` describes what Alice is and how it was built. `measurements/` holds
 what was measured on the phone at the end of each step, and `probe/` the tests
 that were run on the phone and the desktop before building started.
 
-The app was called Leaf at first, and still is wherever nobody looks: in its
-id, in the names of its folders, in the code.
+The app was called Leaf at first, then Feather, and is called Alice since
+2026-12-07. It is still called Leaf wherever nobody looks: in its id, in the
+names of its folders, in the code. The icon is a feather, a leftover from its
+second name, to be redrawn.
 
 ## Installing
 
-**On the desktop**, `tool/install_desktop.sh` builds Feather and puts it in
-`~/.local/lib/feather`, with the command `feather`, an entry in the menu and its
+**On the desktop**, `tool/install_desktop.sh` builds Alice and puts it in
+`~/.local/lib/alice`, with the command `alice`, an entry in the menu and its
 icon. It offers itself for EPUB and PDF files under "Open with" and leaves
 alone what they open with by default. Run it again to update;
 `tool/install_desktop.sh --remove` takes all of it away. The library and the
@@ -34,7 +36,7 @@ signed with the same key as the app it has, so the key is worth keeping.
 
 ## Syncing
 
-Books and places are kept in a bucket that speaks the S3 protocol; Feather was
+Books and places are kept in a bucket that speaks the S3 protocol; Alice was
 built against Backblaze B2. Make a private bucket and a key limited to it, and
 write them to `~/.config/leaf/b2.json`, readable by you alone:
 

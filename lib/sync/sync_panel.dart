@@ -173,7 +173,7 @@ class _SyncPanelState extends State<SyncPanel> {
         children: [
           Text(
             'A new phone or computer gets your books by a code. Show the code here, then point that device’s '
-            'camera at it, or copy it and paste it in Feather’s settings there.',
+            'camera at it, or copy it and paste it in Alice’s settings there.',
             style: interface(13, colors.secondary, height: 1.45),
           ),
           const SizedBox(height: 14),
@@ -217,7 +217,7 @@ class _SyncPanelState extends State<SyncPanel> {
           _state(colors, icon: Icons.cloud_off_outlined, says: 'This device keeps its books to itself'),
           const SizedBox(height: 14),
           Text(
-            'To have the same books here as on your other device, open Feather there, go to its settings and '
+            'To have the same books here as on your other device, open Alice there, go to its settings and '
             'show the code under “Another device”. Point this device’s camera at the code, or copy it and '
             'paste it here.',
             style: interface(13, colors.secondary, height: 1.45),

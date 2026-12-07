@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the diagnostics build of Feather where nobody sees it: inside a KWin that
+# Runs the diagnostics build of Alice where nobody sees it: inside a KWin that
 # has no screen, with its own session bus, so the desktop in use is left alone.
 # The app plays the script given first (lib/app/diagnostics.dart lists the
 # steps) and its log comes out here. Unless LEAF_DATA names a folder, the app
@@ -16,7 +16,7 @@ trap 'rm -rf "$work"' EXIT
 export LEAF_SCRIPT="$(realpath "$1")"
 export LEAF_BOOK="${2:+$(realpath "$2")}"
 export LEAF_DATA="${LEAF_DATA:-$work/data}"
-export LEAF_BINARY="$here/build/linux/x64/release/bundle/feather"
+export LEAF_BINARY="$here/build/linux/x64/release/bundle/alice"
 export LEAF_LOG="$work/log"
 mkdir -p "$LEAF_DATA"
 
