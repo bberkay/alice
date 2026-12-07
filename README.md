@@ -140,36 +140,6 @@ tab, it builds the APK without releasing it.
 | Books, covers, positions | `~/.local/share/io.github.bberkay.leaf` | the app's private storage |
 | Sync connection | `~/.config/leaf/b2.json` | the app's private storage |
 
-## Working on it
-
-```sh
-flutter analyze
-flutter test
-flutter run -d linux
-dart run tool/inspect_epub.dart book.epub    # what the parser makes of a book
-```
-
-Some tests also read real books from `~/Books` when that folder exists, and
-are skipped when it does not. `LEAF_README_SHOTS=docs/screenshots flutter
-test test/visual/readme_test.dart` redraws the pictures above, from books in
-the public domain. `tool/headless.sh` plays a script against the real
-desktop app without showing a window, and `tool/measure_phone.py` times the
-app on a phone connected over adb.
-
-| Folder | What is in it |
-|---|---|
-| `lib/book`, `lib/epub`, `lib/pdf`, `lib/reader` | opening and showing books |
-| `lib/library` | the library, covers and their colours |
-| `lib/sync` | the bucket, the sync itself and the setup code |
-| `lib/translate` | translation and its cache |
-| `lib/app` | theme, settings, paths, the measuring build |
-| `measurements/` | what was measured on the phone at each step |
-| `PLAN.md` | the plan the app was built from, and every decision along the way |
-
-The app was first called Leaf, then Feather. The old name lives on where
-nobody looks: the app id `io.github.bberkay.leaf`, the Dart package, and the
-`~/.config/leaf` folder.
-
 ## Licence
 
 [MIT](LICENSE). The bundled fonts, Literata and Inter, are under the SIL Open
