@@ -28,7 +28,7 @@ Future<bool> makeCover(AppPaths paths, BookMeta meta) async {
     if (bytes == null) return false;
     final fresh = File('${target.path}.new');
     await fresh.writeAsBytes(bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
-    fresh.renameSync(target.path);
+    insist(() => fresh.renameSync(target.path));
     return true;
   } on Object {
     return false;

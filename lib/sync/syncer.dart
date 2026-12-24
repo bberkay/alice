@@ -253,7 +253,8 @@ class Syncer extends ChangeNotifier {
     final file = _paths.connection;
     file.parent.createSync(recursive: true);
     writeWhole(file, jsonEncode(connection.toJson()));
-    // Only for the eyes of whoever uses this device.
+    // Only for the eyes of whoever uses this device. On Windows the folder it
+    // is in is closed to other users already.
     if (Platform.isLinux) Process.runSync('chmod', ['600', file.path]);
     // What is remembered of one storage says nothing about another.
     final was = _connection;
@@ -280,7 +281,7 @@ class Syncer extends ChangeNotifier {
     _soon?.cancel();
     _soon = null;
     _moved.clear();
-    if (_paths.connection.existsSync()) _paths.connection.deleteSync();
+    if (_paths.connection.existsSync()) insist(_paths.connection.deleteSync);
     _forgetRecords();
     notifyListeners();
   }
@@ -288,7 +289,7 @@ class Syncer extends ChangeNotifier {
   void _forgetRecords() {
     _lastSynced = null;
     for (final file in [_paths.syncRecords, _paths.synced]) {
-      if (file.existsSync()) file.deleteSync();
+      if (file.existsSync()) insist(file.deleteSync);
     }
   }
 

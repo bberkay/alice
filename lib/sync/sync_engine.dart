@@ -81,12 +81,12 @@ class SyncEngine {
           if (there.remove(name) != null) await remote.delete(name);
           _records.remove(name);
           final file = _file(name);
-          if (file.existsSync()) file.deleteSync();
+          if (file.existsSync()) insist(file.deleteSync);
         }
         final translations = paths.translationFile(gone.hash);
-        if (translations.existsSync()) translations.deleteSync();
+        if (translations.existsSync()) insist(translations.deleteSync);
         final parsed = paths.parsedFolder(gone.hash);
-        if (parsed.existsSync()) parsed.deleteSync(recursive: true);
+        if (parsed.existsSync()) insist(() => parsed.deleteSync(recursive: true));
       }
 
       // Where each book was left.
@@ -162,9 +162,9 @@ class SyncEngine {
       await remote.fetch(name, arriving);
       final found = (await sha256.bind(arriving.openRead()).first).toString();
       if (found != hash) throw const RemoteFailure('A book arrived damaged');
-      arriving.renameSync(file.path);
+      insist(() => arriving.renameSync(file.path));
     } finally {
-      if (arriving.existsSync()) arriving.deleteSync();
+      if (arriving.existsSync()) insist(arriving.deleteSync);
     }
     _onChange(name);
   }
@@ -297,9 +297,8 @@ class SyncEngine {
   }
 
   static void _write(File file, List<int> bytes) {
-    File('${file.path}.new')
-      ..writeAsBytesSync(bytes)
-      ..renameSync(file.path);
+    final fresh = File('${file.path}.new')..writeAsBytesSync(bytes);
+    insist(() => fresh.renameSync(file.path));
   }
 
   /// The time a small file speaks of: when the place was left, or when the

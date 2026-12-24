@@ -369,7 +369,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         },
       ),
     );
-    if (Platform.isLinux) {
+    if (Platform.isLinux || Platform.isWindows) {
       screen = DropTarget(
         onDragDone: (dropped) => _add([for (final file in dropped.files) () => _library.addFile(file.path)]),
         child: screen,

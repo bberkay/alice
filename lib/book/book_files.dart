@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import '../app/paths.dart';
 import '../epub/epub_parser.dart';
 import 'model.dart';
 
@@ -16,7 +17,7 @@ void writeParsedBook(Directory folder, ParsedBook book) {
   // Written beside the final place and moved in, so a half-written book is
   // never mistaken for a whole one.
   final work = Directory('${folder.path}.new');
-  if (work.existsSync()) work.deleteSync(recursive: true);
+  if (work.existsSync()) insist(() => work.deleteSync(recursive: true));
   Directory('${work.path}/chapters').createSync(recursive: true);
   for (var number = 0; number < book.chapters.length; number++) {
     File('${work.path}/chapters/$number.json').writeAsStringSync(jsonEncode(book.chapters[number].toJson()));
@@ -27,8 +28,8 @@ void writeParsedBook(Directory folder, ParsedBook book) {
     file.writeAsBytesSync(image.value);
   }
   File('${work.path}/index.json').writeAsStringSync(jsonEncode(book.index.toJson()));
-  if (folder.existsSync()) folder.deleteSync(recursive: true);
-  work.renameSync(folder.path);
+  if (folder.existsSync()) insist(() => folder.deleteSync(recursive: true));
+  insist(() => work.renameSync(folder.path));
 }
 
 /// The index of the parsed book in [folder], or null if there is none that

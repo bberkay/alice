@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - android/**
     - linux/**
+    - windows/**
     # The scroll probe is a separate project with its own settings.
     - probe/**
 

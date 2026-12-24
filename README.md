@@ -1,6 +1,6 @@
 # Alice
 
-A quiet e-book reader for Linux and Android. It opens EPUB and PDF files,
+A quiet e-book reader for Linux, Windows and Android. It opens EPUB and PDF files,
 keeps your books and your place in each one the same on your phone and your
 computer, and translates whatever text you select.
 
@@ -61,7 +61,8 @@ There is no analytics and no account.
 ## Installing
 
 Alice is not in any app store. Each version is on the [Releases](../../releases)
-page as an AppImage, a .deb and an .rpm for Linux, and an APK for Android. To build it yourself,
+page as an AppImage, a .deb and an .rpm for Linux, an installer and a .zip for
+Windows, and an APK for Android. To build it yourself,
 you need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (Dart 3.14).
 
 **Linux, the AppImage.** Download `Alice-<version>-x86_64.AppImage`, make it
@@ -103,6 +104,22 @@ offers itself for EPUB and PDF files without changing what they open with by
 default. Run it again to update; `tool/install_desktop.sh --remove` takes it
 all away again. Your library is kept elsewhere and is not touched by either.
 
+**Windows.** Download `Alice-<version>-x64-setup.exe` and run it. It needs
+64-bit Windows 10 or newer and no administrator: Alice is installed for your
+user, in the Start menu and under "Open with" for EPUB and PDF files. Alice is
+not signed, so Windows may warn that it does not know the publisher; "More
+info" and then "Run anyway" goes on. Removing Alice in Windows' settings leaves
+your library where it is.
+
+`Alice-<version>-x64.zip` is the same without the installer: unpack it anywhere
+and start `alice.exe`. It does not add itself to "Open with".
+
+To build it yourself, you need Flutter's
+[Windows requirements](https://docs.flutter.dev/platform-integration/windows/setup)
+(Visual Studio with "Desktop development with C++"), then
+`flutter build windows --release`. The app is then in
+`build\windows\x64\runner\Release`.
+
 **Android.** Download the APK from [Releases](../../releases) and open it on
 the phone, or build it yourself with the Android SDK installed:
 
@@ -119,8 +136,8 @@ app it has, so keep the key safe.
 
 ## Releases
 
-Pushing a version tag builds the AppImage, the .deb, the .rpm and a signed APK
-on GitHub and attaches them to a new release
+Pushing a version tag builds the AppImage, the .deb, the .rpm, the Windows
+installer and .zip, and a signed APK on GitHub and attaches them to a new release
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)):
 
 1. Raise the version in `pubspec.yaml` and in `lib/app/version.dart`; a test
@@ -139,7 +156,9 @@ tab, it builds them without releasing them.
 `tool/make_appimage.sh` and `tool/make_packages.sh` make the same AppImage,
 .deb and .rpm from a local Linux build, with patchelf,
 [appimagetool](https://github.com/AppImage/appimagetool) and
-[nfpm](https://nfpm.goreleaser.com).
+[nfpm](https://nfpm.goreleaser.com). On Windows,
+`tool\make_windows_packages.ps1` makes the installer and the .zip, with
+[Inno Setup](https://jrsoftware.org/isinfo.php).
 
 ## Setting up sync
 
@@ -148,7 +167,8 @@ tab, it builds them without releasing them.
    lifecycle to "Keep only the last version of the file": reading positions
    are rewritten often.
 2. On the desktop, write the connection to `~/.config/alice/b2.json` and make
-   it readable only by you (`chmod 600`):
+   it readable only by you (`chmod 600`), or on Windows to
+   `%LOCALAPPDATA%\Alice\b2.json`:
 
    ```json
    {
@@ -161,16 +181,16 @@ tab, it builds them without releasing them.
 
    `dart run tool/remote_check.dart ~/.config/alice/b2.json` checks that it
    works.
-3. To bring in the phone, open Settings on the desktop and choose
+3. To bring in the phone, or another computer, open Settings on the desktop and choose
    **Show the code** under "Another device". Point the phone's camera at the
-   code, or copy the text and paste it into Alice's settings on the phone.
+   code, or copy the text and paste it into Alice's settings there.
 
 ## Where things are kept
 
-| | Linux | Android |
-|---|---|---|
-| Books, covers, positions | `~/.local/share/alice` | the app's private storage |
-| Sync connection | `~/.config/alice/b2.json` | the app's private storage |
+| | Linux | Windows | Android |
+|---|---|---|---|
+| Books, covers, positions | `~/.local/share/alice` | `%LOCALAPPDATA%\Alice` | the app's private storage |
+| Sync connection | `~/.config/alice/b2.json` | `%LOCALAPPDATA%\Alice\b2.json` | the app's private storage |
 
 ## Licence
 

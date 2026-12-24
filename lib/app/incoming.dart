@@ -10,7 +10,8 @@ import 'package:flutter/services.dart';
 /// where Alice can read it and passes its path on.
 ///
 /// On the desktop: books opened with Alice from the file manager while Alice
-/// is running already. The other half is in linux/runner/my_application.cc.
+/// is running already. The other half is in linux/runner/my_application.cc,
+/// and in windows/runner/flutter_window.cpp.
 class Incoming {
   static const _channel = MethodChannel('alice/incoming');
 
@@ -18,7 +19,7 @@ class Incoming {
   /// [onSetup] with every setup code; on the phone, first of all with what
   /// the app was started for, if it was started for something.
   static void listen(Future<void> Function(String path) onFile, {required void Function(String code) onSetup}) {
-    if (!Platform.isAndroid && !Platform.isLinux) return;
+    if (!Platform.isAndroid && !Platform.isLinux && !Platform.isWindows) return;
     Future<void> take(String what) async {
       if (what.startsWith('alice:')) return onSetup(what);
       await onFile(what);
@@ -31,6 +32,9 @@ class Incoming {
       final what = call.arguments;
       if (call.method == 'incoming' && what is String) await take(what);
     });
+    // On Windows the books that came before this are kept until it is said
+    // that someone is there to take them.
+    if (Platform.isWindows) _channel.invokeMethod<void>('listening').ignore();
     if (!Platform.isAndroid) return;
     _channel.invokeMethod<String>('take').then((what) {
       if (what != null) take(what);

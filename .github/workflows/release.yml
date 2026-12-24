@@ -1,9 +1,10 @@
-# Builds Alice for Android and for Linux and publishes it as a GitHub release.
+# Builds Alice for Android, Linux and Windows and publishes it as a GitHub release.
 #
 # Push a tag named after the version in pubspec.yaml, such as v1.6.1, and the
 # code is checked; the APK is built and signed with the app's own key; the
 # AppImage, the .deb and the .rpm are built from one Linux build, and the two
-# packages are installed on clean systems to see that nothing is missing; and
+# packages are installed on clean systems to see that nothing is missing; the
+# Windows installer and .zip are built, and the installer is tried out; and
 # all of them are attached to a new release of that name. Run it by hand from
 # the Actions tab to build them without releasing: they are then kept with the
 # run, for a week.
@@ -203,9 +204,54 @@ jobs:
           path: out/*
           retention-days: 7
 
+  windows:
+    needs: check
+    # Fixed, like the Ubuntu above. It has Visual Studio 2022 and Inno Setup 6.
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      # Files behave differently on Windows, so the tests run there as well.
+      - name: Test on Windows
+        run: |
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test
+
+      - name: Build for Windows
+        run: flutter build windows --release
+
+      - name: Make the installer and the .zip
+        run: tool\make_windows_packages.ps1
+
+      - name: Install Alice and open books with it
+        run: tool\try_windows_installer.ps1 "build\packaging\Alice-$env:VERSION-x64-setup.exe"
+
+      - name: Write the checksums
+        shell: bash
+        run: |
+          mkdir -p out
+          mv build/packaging/Alice-* out/
+          cd out && for file in *; do sha256sum --text "$file" > "$file.sha256"; done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/*
+          retention-days: 7
+
   release:
     if: github.ref_type == 'tag'
-    needs: [check, apk, linux]
+    needs: [check, apk, linux, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8

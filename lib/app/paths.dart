@@ -2,13 +2,33 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+/// Does [change], which renames or deletes a file or a folder, and tells what
+/// it gave.
+///
+/// Windows refuses that while anything has the file open, such as the sync
+/// reading it or a virus scanner looking at what was just written. Neither
+/// takes long, so there it is tried again for up to a fifth of a second.
+T insist<T>(T Function() change, {bool? onWindows}) {
+  if (!(onWindows ?? Platform.isWindows)) return change();
+  // Access denied, in use by another process, partly locked, and a folder
+  // whose last file is still on its way out.
+  const passing = {5, 32, 33, 145};
+  for (var tries = 1; ; tries++) {
+    try {
+      return change();
+    } on FileSystemException catch (error) {
+      if (tries == 20 || !passing.contains(error.osError?.errorCode)) rethrow;
+      sleep(const Duration(milliseconds: 10));
+    }
+  }
+}
+
 /// Writes [text] to [file] at once and whole: the text goes to a new file,
 /// which then takes the old one's place. A file written this way is never
 /// found half written, and of two writes the later one always wins.
 void writeWhole(File file, String text) {
-  File('${file.path}.new')
-    ..writeAsStringSync(text)
-    ..renameSync(file.path);
+  final fresh = File('${file.path}.new')..writeAsStringSync(text);
+  insist(() => fresh.renameSync(file.path));
 }
 
 /// Where Alice keeps its files. The layout of books, meta and state is the same
@@ -35,6 +55,14 @@ class AppPaths {
       if (data != null) {
         return AppPaths(Directory('$data/alice'), connection: config == null ? null : File('$config/alice/b2.json'))
           ..create();
+      }
+    }
+    if (Platform.isWindows) {
+      // Not in the roaming folder, which some workplaces copy over the network
+      // at every sign-in: the library may be large.
+      final data = Platform.environment['LOCALAPPDATA'];
+      if (data != null && data.isNotEmpty) {
+        return AppPaths(Directory('$data\\Alice'), connection: File('$data\\Alice\\b2.json'))..create();
       }
     }
     return AppPaths(await getApplicationSupportDirectory())..create();

@@ -279,7 +279,7 @@ class Library extends ChangeNotifier {
 
   void _writePrevious() {
     if (_previous.isEmpty) {
-      if (paths.previous.existsSync()) paths.previous.deleteSync();
+      if (paths.previous.existsSync()) insist(paths.previous.deleteSync);
     } else {
       writeWhole(paths.previous, jsonEncode({for (final entry in _previous.entries) entry.key: entry.value.toJson()}));
     }
@@ -323,7 +323,7 @@ class Library extends ChangeNotifier {
     } else {
       // The book was removed while its cover was being made.
       final cover = paths.coverFile(meta.hash);
-      if (cover.existsSync()) cover.deleteSync();
+      if (cover.existsSync()) insist(cover.deleteSync);
     }
   }
 
@@ -354,10 +354,20 @@ class Library extends ChangeNotifier {
       paths.translationFile(hash),
     ];
     for (final file in files) {
-      if (file.existsSync()) file.deleteSync();
+      if (file.existsSync()) _delete(file);
     }
     final parsed = paths.parsedFolder(hash);
-    if (parsed.existsSync()) parsed.deleteSync(recursive: true);
+    if (parsed.existsSync()) _delete(parsed);
+  }
+
+  /// Deletes what is left of a removed book. On Windows another program may
+  /// have it open; then it stays behind, and the book is gone all the same.
+  void _delete(FileSystemEntity left) {
+    try {
+      insist(() => left.deleteSync(recursive: true));
+    } on FileSystemException {
+      if (!Platform.isWindows) rethrow;
+    }
   }
 
   /// Adds the book in [bytes], named [name] where it came from. Adding a book
