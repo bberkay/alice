@@ -227,13 +227,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           flutter test
 
+      # Built and tried out even if a test failed, to learn all that is wrong
+      # from one run. The job fails all the same.
       - name: Build for Windows
+        id: build
+        if: ${{ !cancelled() }}
         run: flutter build windows --release
 
       - name: Make the installer and the .zip
+        id: pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tool\make_windows_packages.ps1
 
       - name: Install Alice and open books with it
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
         run: tool\try_windows_installer.ps1 "build\packaging\Alice-$env:VERSION-x64-setup.exe"
 
       - name: Write the checksums

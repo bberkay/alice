@@ -34,6 +34,21 @@ void main() {
   late FakeRemote remote;
   late Syncer syncer;
 
+  /// Lets the covers be read to the end: for their colours, and to be shown.
+  /// Until then their files are open, and Windows does not delete them.
+  Future<void> readCovers(WidgetTester tester) async {
+    bool read() => library.books.every((book) => library.colourOf(book.hash) != null);
+    for (var step = 0; step < 400 && !read(); step++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump();
+    }
+    expect(read(), isTrue, reason: 'the covers were not read');
+    for (var step = 0; step < 5; step++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+  }
+
   /// Starts the app with three books in its library. [covers] says whether
   /// a picture of each cover gets made, [connected] whether the device syncs,
   /// [read] how far which books have been read, the last of them last.
@@ -46,7 +61,15 @@ void main() {
   }) async {
     useScreen(tester, screen);
     folder = Directory.systemTemp.createTempSync('alice-library-');
-    addTearDown(() => folder.deleteSync(recursive: true));
+    addTearDown(() {
+      try {
+        folder.deleteSync(recursive: true);
+      } on FileSystemException {
+        // Windows keeps a folder while a cover in it is being read, and a
+        // test may end in the middle of that.
+        if (!Platform.isWindows) rethrow;
+      }
+    });
     paths = AppPaths(folder)..create();
     library = Library(
       paths,
@@ -85,6 +108,7 @@ void main() {
       AliceApp(library: library, settings: Settings(paths.settings), translator: FakeTranslator(), syncer: syncer),
     );
     await tester.pump();
+    if (covers) await readCovers(tester);
   }
 
   Finder cover(String title) => find.byKey(ValueKey(books[title]!.hash));

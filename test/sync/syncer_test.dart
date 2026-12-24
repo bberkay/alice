@@ -166,6 +166,21 @@ void main() {
     expect(remote.files.keys.where((name) => name.startsWith('books/')), hasLength(1));
   });
 
+  test('when a sync ends, the time of it is on disk already and its file is let go of', () async {
+    final library = libraryOf('desktop');
+    final syncer = syncerOf(library);
+    // Forgetting the connection right then deletes the file, which Windows
+    // refuses while it is still being written.
+    final found = <String>[];
+    syncer.addListener(() {
+      if (syncer.lastSynced == null) return;
+      final file = library.paths.synced;
+      found.add(file.existsSync() ? file.readAsStringSync() : 'nothing');
+    });
+    await syncer.sync();
+    expect(found, [syncer.lastSynced!.toUtc().toIso8601String()]);
+  });
+
   test('a sync asked for during a sync is followed by another', () async {
     final library = libraryOf('desktop');
     final syncer = syncerOf(library);

@@ -197,7 +197,7 @@ class Syncer extends ChangeNotifier {
       await _runner(connection, _paths, moveBooks: moveBooks, work: _whole, onChange: _onChange);
       _lastSynced = DateTime.now();
       _failure = null;
-      _paths.synced.writeAsString(_lastSynced!.toUtc().toIso8601String()).ignore();
+      _noteLast();
     } on RemoteFailure catch (failure) {
       _failure = failure;
     } on FileSystemException catch (failure) {
@@ -300,6 +300,16 @@ class Syncer extends ChangeNotifier {
       return connection.isComplete ? connection : null;
     } on Object {
       return null;
+    }
+  }
+
+  /// Written at once and not in passing: [_forgetRecords] may come right
+  /// after, and Windows deletes no file that is still being written.
+  void _noteLast() {
+    try {
+      _paths.synced.writeAsStringSync(_lastSynced!.toUtc().toIso8601String());
+    } on FileSystemException {
+      // Only what the settings page says after the next start is lost.
     }
   }
 
